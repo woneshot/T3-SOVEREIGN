@@ -61,6 +61,7 @@ import {
   type DiscoveredLocalServerList,
   type EditorId,
   type ExecutionEnvironmentCapabilities,
+  type ExecutionProfileId,
   type FileManagerRevealKind,
   type OrchestrationV2Command,
   type GitActionProgressEvent,
@@ -95,6 +96,7 @@ import {
   type OrchestrationV2ThreadStreamItem,
   type ApplicationStoredEvent,
   type ProjectEntriesFailure,
+  type ProjectId,
   type ProjectFileFailure,
   type ProjectFileOperation,
   type ProjectMutation,
@@ -220,6 +222,7 @@ import {
   threadStreamEventItem,
 } from "./orchestration-v2/WireProjection.ts";
 import { dedupeSnapshotBodies } from "@t3tools/shared/orchestrationV2DedupedBodies";
+import { mergeExecutionProfileContext } from "@t3tools/shared/executionProfiles";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
 import * as ThreadSearch from "./orchestration-v2/ThreadSearch.ts";
 import * as OrchestrationEventStore from "./persistence/OrchestrationEventStore.ts";
@@ -278,6 +281,11 @@ import { linkCreatedPullRequest } from "./git/linkCreatedPullRequest.ts";
 import * as ReviewService from "./review/ReviewService.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
 import * as ProjectService from "./project/ProjectService.ts";
+import {
+  ExecutionProfileResolutionError,
+  resolveStoredExecutionProfile,
+  type StoredExecutionProfileResolution,
+} from "./executionProfiles/resolveStoredExecutionProfile.ts";
 import { threadWorkspaceRoot } from "./project/threadWorkspaceRoot.ts";
 import * as ManagedProjectFolders from "./project/ManagedProjectFolders.ts";
 import * as ProjectIntelligence from "./intelligence/ProjectIntelligence.ts";
@@ -2676,6 +2684,57 @@ export const layerWsRpc = (
         },
       );
 
+      const resolveExecutionProfileFor = (input: {
+        readonly profileId: ExecutionProfileId;
+        readonly projectId: ProjectId | null;
+        readonly cwd?: string | null | undefined;
+      }) =>
+        resolveStoredExecutionProfile(input).pipe(
+          Effect.provideService(ServerSettings.ServerSettingsService, serverSettings),
+          Effect.provideService(ProviderRegistry.ProviderRegistry, providerRegistry),
+        );
+
+      const applyExecutionProfileToDispatchCommand = Effect.fn(
+        "ws.applyExecutionProfileToDispatchCommand",
+      )(function* (
+        incomingCommand: OrchestrationV2Command,
+      ): Effect.fn.Return<OrchestrationV2Command, ExecutionProfileResolutionError> {
+        if (
+          incomingCommand.type !== "message.dispatch" ||
+          incomingCommand.executionProfileId === undefined
+        ) {
+          return incomingCommand;
+        }
+        const profileId = incomingCommand.executionProfileId;
+        const shell = yield* threadManagement.getThreadShell(incomingCommand.threadId).pipe(
+          Effect.mapError(
+            (cause) =>
+              new ExecutionProfileResolutionError({
+                profileId,
+                reasons: ["The thread could not be read for execution profile resolution."],
+                cause,
+              }),
+          ),
+        );
+        if (shell === null) {
+          return yield* new ExecutionProfileResolutionError({
+            profileId,
+            reasons: ["The thread was not found."],
+          });
+        }
+        const resolution = yield* resolveExecutionProfileFor({
+          profileId,
+          projectId: shell.projectId,
+          cwd: shell.worktreePath,
+        });
+        const { executionProfileId: _ignored, ...command } = incomingCommand;
+        return {
+          ...command,
+          modelSelection: resolution.modelSelection,
+          context: mergeExecutionProfileContext(command.context, resolution.profile),
+        };
+      });
+
       const handlers = ServerWsRpcGroup.of({
         [WS_METHODS.issuesList]: (input) => issues.list(input),
         [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -2691,60 +2750,77 @@ export const layerWsRpc = (
         [WS_METHODS.issueTrackersList]: () => issueTrackers.list,
         [WS_METHODS.issueTrackersConnect]: (input) => issueTrackers.connect(input),
         [WS_METHODS.issueTrackersBindProject]: (input) => issueTrackers.bindProject(input),
-        [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: (command) =>
-          Effect.annotateCurrentSpan({
-            "orchestration_v2.command_id": command.commandId,
-            "orchestration_v2.command_type": command.type,
-            "orchestration_v2.thread_id":
-              command.type === "thread.fork" || command.type === "thread.merge_back"
-                ? command.targetThreadId
-                : command.type === "delegated_task.request" ||
-                    command.type === "delegated_task.wake-policy" ||
-                    command.type === "delegated_task.completion-delivery.acknowledge" ||
-                    command.type === "delegated_task.completion-delivery.dispose" ||
-                    command.type === "thread.created.record"
-                  ? command.parentThreadId
-                  : command.threadId,
-            ...(command.type === "thread.fork" || command.type === "thread.merge_back"
-              ? { "orchestration_v2.source_thread_id": command.sourceThreadId }
-              : {}),
-          }).pipe(
-            Effect.andThen(
-              startup
-                .enqueueCommand(
-                  (command.type === "prepared-run.retry"
-                    ? threadLaunch.retryPreparation(command)
-                    : ThreadMessageIntake.dispatchCommand(
-                        ThreadManagementService.withCreationProvenance(command, {
-                          createdBy: "user",
-                          creationSource:
-                            ("creationSource" in command ? command.creationSource : undefined) ??
-                            "web",
-                        }),
-                        {
-                          managesProviders:
-                            currentSession.scopes.includes(AuthProvidersManageScope),
-                        },
-                      )
-                  ).pipe(Effect.provide(intakeContext)),
-                )
-                .pipe(
-                  Effect.tap((result) =>
-                    result.replayed ? Effect.void : recordClientCommandAnalytics(command),
-                  ),
-                  Effect.map((result) => ({ sequence: result.sequence })),
-                  Effect.mapError((cause) => {
-                    if (cause._tag === "EnvironmentAuthorizationError") return cause;
-                    const detail = userFacingDispatchErrorMessage(cause);
-                    return new OrchestrationV2DispatchCommandError({
-                      commandId: command.commandId,
-                      commandType: command.type,
-                      message: detail ?? "Failed to dispatch orchestration V2 command",
-                      ...(detail === undefined ? {} : { detail }),
-                      cause,
-                    });
+        [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: (incomingCommand) =>
+          applyExecutionProfileToDispatchCommand(incomingCommand).pipe(
+            Effect.catchTags({
+              ExecutionProfileResolutionError: (cause: ExecutionProfileResolutionError) =>
+                Effect.fail(
+                  new OrchestrationV2DispatchCommandError({
+                    commandId: incomingCommand.commandId,
+                    commandType: incomingCommand.type,
+                    message: cause.message,
+                    detail: cause.message,
+                    cause,
                   }),
                 ),
+            }),
+            Effect.flatMap((command) =>
+              Effect.annotateCurrentSpan({
+                "orchestration_v2.command_id": command.commandId,
+                "orchestration_v2.command_type": command.type,
+                "orchestration_v2.thread_id":
+                  command.type === "thread.fork" || command.type === "thread.merge_back"
+                    ? command.targetThreadId
+                    : command.type === "delegated_task.request" ||
+                        command.type === "delegated_task.wake-policy" ||
+                        command.type === "delegated_task.completion-delivery.acknowledge" ||
+                        command.type === "delegated_task.completion-delivery.dispose" ||
+                        command.type === "thread.created.record"
+                      ? command.parentThreadId
+                      : command.threadId,
+                ...(command.type === "thread.fork" || command.type === "thread.merge_back"
+                  ? { "orchestration_v2.source_thread_id": command.sourceThreadId }
+                  : {}),
+              }).pipe(
+                Effect.andThen(
+                  startup
+                    .enqueueCommand(
+                      (command.type === "prepared-run.retry"
+                        ? threadLaunch.retryPreparation(command)
+                        : ThreadMessageIntake.dispatchCommand(
+                            ThreadManagementService.withCreationProvenance(command, {
+                              createdBy: "user",
+                              creationSource:
+                                ("creationSource" in command
+                                  ? command.creationSource
+                                  : undefined) ?? "web",
+                            }),
+                            {
+                              managesProviders:
+                                currentSession.scopes.includes(AuthProvidersManageScope),
+                            },
+                          )
+                      ).pipe(Effect.provide(intakeContext)),
+                    )
+                    .pipe(
+                      Effect.tap((result) =>
+                        result.replayed ? Effect.void : recordClientCommandAnalytics(command),
+                      ),
+                      Effect.map((result) => ({ sequence: result.sequence })),
+                      Effect.mapError((cause) => {
+                        if (cause._tag === "EnvironmentAuthorizationError") return cause;
+                        const detail = userFacingDispatchErrorMessage(cause);
+                        return new OrchestrationV2DispatchCommandError({
+                          commandId: command.commandId,
+                          commandType: command.type,
+                          message: detail ?? "Failed to dispatch orchestration V2 command",
+                          ...(detail === undefined ? {} : { detail }),
+                          cause,
+                        });
+                      }),
+                    ),
+                ),
+              ),
             ),
           ),
         [ORCHESTRATION_V2_WS_METHODS.stopWorkflow]: (input) => threadManagement.stopWorkflow(input),
@@ -3005,41 +3081,78 @@ export const layerWsRpc = (
                         workspaceStrategy,
                       }),
                     ),
-                    Effect.flatMap((workspaceStrategy) =>
-                      ThreadMessageIntake.launchThread({
-                        commandId: input.commandId,
-                        ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
-                        ...(input.reuseExistingThread === undefined
-                          ? {}
-                          : { reuseExistingThread: input.reuseExistingThread }),
-                        projectId: input.projectId,
-                        title: input.title,
-                        ...(input.generateTitle === undefined
-                          ? {}
-                          : { generateTitle: input.generateTitle }),
-                        modelSelection: input.modelSelection,
-                        runtimeMode: input.runtimeMode,
-                        interactionMode: input.interactionMode,
-                        workspaceStrategy,
-                        ...(input.group === undefined ? {} : { group: input.group }),
-                        ...(input.initialMessage === undefined
-                          ? {}
-                          : {
-                              initialMessage: {
-                                ...(input.initialMessage.messageId === undefined
-                                  ? {}
-                                  : { messageId: input.initialMessage.messageId }),
-                                text: input.initialMessage.text,
-                                attachments: input.initialMessage.attachments,
-                                ...(input.initialMessage.context === undefined
-                                  ? {}
-                                  : { context: input.initialMessage.context }),
-                              },
-                            }),
-                        createdBy: "user",
-                        creationSource: input.creationSource ?? "web",
-                      }),
-                    ),
+                    Effect.flatMap((workspaceStrategy) => {
+                      const executionProfileId = input.executionProfileId;
+                      const resolvedProfile: Effect.Effect<
+                        StoredExecutionProfileResolution | null,
+                        ExecutionProfileResolutionError
+                      > =
+                        executionProfileId === undefined
+                          ? Effect.succeed(null)
+                          : projectService.getById(input.projectId, { includeDeleted: true }).pipe(
+                              Effect.orElseSucceed(() => Option.none()),
+                              Effect.flatMap((project) =>
+                                resolveExecutionProfileFor({
+                                  profileId: executionProfileId,
+                                  projectId: input.projectId,
+                                  cwd:
+                                    workspaceStrategy.type === "existing_worktree"
+                                      ? workspaceStrategy.worktreePath
+                                      : Option.getOrUndefined(
+                                          Option.map(project, (entry) => entry.workspaceRoot),
+                                        ),
+                                }),
+                              ),
+                            );
+                      return resolvedProfile.pipe(
+                        Effect.flatMap((executionProfile) => {
+                          const initialMessageContext =
+                            input.initialMessage === undefined
+                              ? undefined
+                              : executionProfile === null
+                                ? input.initialMessage.context
+                                : mergeExecutionProfileContext(
+                                    input.initialMessage.context,
+                                    executionProfile.profile,
+                                  );
+                          return ThreadMessageIntake.launchThread({
+                            commandId: input.commandId,
+                            ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
+                            ...(input.reuseExistingThread === undefined
+                              ? {}
+                              : { reuseExistingThread: input.reuseExistingThread }),
+                            projectId: input.projectId,
+                            title: input.title,
+                            ...(input.generateTitle === undefined
+                              ? {}
+                              : { generateTitle: input.generateTitle }),
+                            modelSelection:
+                              executionProfile?.modelSelection ?? input.modelSelection,
+                            runtimeMode: executionProfile?.runtimeMode ?? input.runtimeMode,
+                            interactionMode:
+                              executionProfile?.interactionMode ?? input.interactionMode,
+                            workspaceStrategy,
+                            ...(input.group === undefined ? {} : { group: input.group }),
+                            ...(input.initialMessage === undefined
+                              ? {}
+                              : {
+                                  initialMessage: {
+                                    ...(input.initialMessage.messageId === undefined
+                                      ? {}
+                                      : { messageId: input.initialMessage.messageId }),
+                                    text: input.initialMessage.text,
+                                    attachments: input.initialMessage.attachments,
+                                    ...(initialMessageContext === undefined
+                                      ? {}
+                                      : { context: initialMessageContext }),
+                                  },
+                                }),
+                            createdBy: "user",
+                            creationSource: input.creationSource ?? "web",
+                          });
+                        }),
+                      );
+                    }),
                     Effect.provide(intakeContext),
                   ),
                 )
@@ -3067,6 +3180,13 @@ export const layerWsRpc = (
                     projection: projectThreadProjectionForWire(result.projection),
                   })),
                   Effect.catchTags({
+                    ExecutionProfileResolutionError: (cause) =>
+                      new OrchestrationV2ThreadLaunchError({
+                        commandId: input.commandId,
+                        projectId: input.projectId,
+                        message: cause.message,
+                        cause,
+                      }),
                     AttachmentClaimError: (cause) =>
                       new OrchestrationV2ThreadLaunchError({
                         commandId: input.commandId,

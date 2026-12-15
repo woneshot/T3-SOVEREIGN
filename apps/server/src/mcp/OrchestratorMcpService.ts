@@ -1,5 +1,6 @@
 import {
   CommandId,
+  type ExecutionProfile,
   ProviderDriverKind,
   type RunId,
   idleCompactionOf,
@@ -73,6 +74,11 @@ import {
   SECRET_REQUEST_UNSAVED_NOTE,
 } from "@t3tools/contracts";
 import { getProviderOptionCurrentValue, withLegacyUltracodeEffort } from "@t3tools/shared/model";
+import {
+  applyExecutionProfileToPrompt,
+  resolveExecutionProfile,
+  resolveExecutionProfiles,
+} from "@t3tools/shared/executionProfiles";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
@@ -202,6 +208,9 @@ function promptTitle(prompt: string): string {
 interface ResolvedTarget {
   readonly modelSelection: ModelSelection;
   readonly supportedRuntimeModes: ReadonlyArray<RuntimeMode> | undefined;
+  readonly executionProfile?: ExecutionProfile;
+  readonly profileRuntimeMode?: RuntimeMode;
+  readonly profileInteractionMode?: ProviderInteractionMode;
 }
 
 type TerminalTaskStatus = Extract<
@@ -1912,6 +1921,62 @@ const make = Effect.gen(function* () {
     const requestedInstanceId = input.target?.providerInstanceId;
     const requestedDriver = input.target?.driverKind;
     const orchestrationCapableInstanceIds = yield* loadOrchestrationCapableInstanceIds();
+    const executionProfileId = input.target?.executionProfileId;
+    if (executionProfileId !== undefined) {
+      const hasExplicitTarget =
+        requestedInstanceId !== undefined ||
+        requestedDriver !== undefined ||
+        input.target?.model !== undefined ||
+        (input.target?.options !== undefined && input.target.options.length > 0);
+      if (hasExplicitTarget) {
+        return yield* failure(
+          "invalid_request",
+          "Use executionProfileId or provider/model/options, not both.",
+        );
+      }
+      const settings = yield* serverSettings.getSettings.pipe(
+        Effect.mapError(() => failure("orchestration_error", "Unable to read server settings.")),
+      );
+      const profile = settings.executionProfiles.find(
+        (candidate) => candidate.id === executionProfileId,
+      );
+      if (profile === undefined) {
+        return yield* failure(
+          "invalid_request",
+          `Execution profile ${executionProfileId} was not found in this environment.`,
+        );
+      }
+      const resolution = resolveExecutionProfile({
+        profile,
+        providers: input.providers,
+        settings,
+        projectId:
+          input.skipProjectEnablementFilter === true ? null : input.parent.thread.projectId,
+      });
+      if (
+        resolution.status !== "ready" ||
+        resolution.modelSelection === null ||
+        resolution.provider === null
+      ) {
+        return yield* failure(
+          "model_unavailable",
+          `Execution profile ${profile.name} cannot run: ${resolution.reasons.join(" ")}`,
+        );
+      }
+      if (!orchestrationCapableInstanceIds.has(resolution.provider.instanceId)) {
+        return yield* failure(
+          "provider_unavailable",
+          `Provider instance ${resolution.provider.instanceId} has no V2 provider adapter.`,
+        );
+      }
+      return {
+        modelSelection: resolution.modelSelection,
+        supportedRuntimeModes: resolution.provider.supportedRuntimeModes,
+        executionProfile: profile,
+        profileRuntimeMode: resolution.runtimeMode,
+        profileInteractionMode: resolution.interactionMode,
+      };
+    }
     let instanceId = requestedInstanceId;
 
     if (instanceId === undefined && requestedDriver !== undefined) {
@@ -3180,6 +3245,39 @@ const make = Effect.gen(function* () {
             constraints: [...constraints],
           };
         }),
+        executionProfiles: resolveExecutionProfiles({
+          profiles: settings.executionProfiles,
+          providers,
+          settings,
+          projectId: parent?.thread.projectId ?? null,
+          cwd,
+        }).map((resolution) => {
+          const lacksV2Adapter =
+            resolution.status === "ready" &&
+            resolution.provider !== null &&
+            !orchestrationCapableInstanceIds.has(resolution.provider.instanceId);
+          return {
+            id: resolution.profile.id,
+            name: resolution.profile.name,
+            description: resolution.profile.description,
+            role: resolution.profile.role,
+            status: lacksV2Adapter ? ("unavailable" as const) : resolution.status,
+            unavailableReasons: [
+              ...resolution.reasons,
+              ...(lacksV2Adapter && resolution.provider !== null
+                ? [
+                    `Provider instance ${resolution.provider.instanceId} has no V2 provider adapter.`,
+                  ]
+                : []),
+            ],
+            warnings: [...resolution.warnings],
+            modelSelection: resolution.modelSelection,
+            reasoningPreference: resolution.profile.reasoningPreference,
+            reasoningLabel: resolution.reasoning.label,
+            runtimeMode: resolution.runtimeMode,
+            interactionMode: resolution.interactionMode,
+          };
+        }),
         features: {
           appOwnedSubagents: true,
           asyncPolling: true,
@@ -3252,13 +3350,17 @@ const make = Effect.gen(function* () {
       });
       const runtimeMode = yield* resolveRuntimeMode(
         parent.thread.runtimeMode,
-        input.runtimeMode,
+        input.runtimeMode ?? target.profileRuntimeMode,
         target,
       );
       const interactionMode = yield* resolveInteractionMode(
         parent.thread.interactionMode,
-        input.interactionMode,
+        input.interactionMode ?? target.profileInteractionMode,
       );
+      const task =
+        target.executionProfile === undefined
+          ? taskPrompt(input)
+          : applyExecutionProfileToPrompt(taskPrompt(input), target.executionProfile);
       let workspaceStrategy: OrchestrationV2ThreadLaunchWorkspaceStrategy | undefined;
       if (
         input.isolation === "worktree" &&
@@ -3346,7 +3448,7 @@ const make = Effect.gen(function* () {
               parentThreadId: scope.thread.threadId,
               parentRunId: parentRun.id,
               parentNodeId,
-              task: taskPrompt(input),
+              task,
               ...(title === undefined ? {} : { title }),
               modelSelection: target.modelSelection,
               runtimeMode,
@@ -3669,10 +3771,12 @@ const make = Effect.gen(function* () {
                 target:
                   committedThread === null
                     ? request.target
-                    : {
-                        ...request.target,
-                        providerInstanceId: committedThread.modelSelection.instanceId,
-                      },
+                    : request.target?.executionProfileId !== undefined
+                      ? request.target
+                      : {
+                          ...request.target,
+                          providerInstanceId: committedThread.modelSelection.instanceId,
+                        },
                 providers,
                 cwd,
                 skipProjectEnablementFilter: isRetryOfAcceptedCreation,
@@ -3680,12 +3784,12 @@ const make = Effect.gen(function* () {
               });
               const runtimeMode = yield* resolveRuntimeMode(
                 parent.thread.runtimeMode,
-                request.runtimeMode,
+                request.runtimeMode ?? target.profileRuntimeMode,
                 target,
               );
               const interactionMode = yield* resolveInteractionMode(
                 parent.thread.interactionMode,
-                request.interactionMode,
+                request.interactionMode ?? target.profileInteractionMode,
               );
               yield* assertTargetEnabledForProject(parent, commandId, target);
               const title = threadTitle({
@@ -3704,7 +3808,10 @@ const make = Effect.gen(function* () {
                         requestKey: key,
                         index,
                       }),
-                      text: request.prompt,
+                      text:
+                        target.executionProfile === undefined
+                          ? request.prompt
+                          : applyExecutionProfileToPrompt(request.prompt, target.executionProfile),
                       attachments: [],
                     };
               const created = yield* threadManagement

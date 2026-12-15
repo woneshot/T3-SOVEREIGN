@@ -40,6 +40,7 @@ import * as ServerSettings from "../../../serverSettings.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as DateTime from "effect/DateTime";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
+import { applyExecutionProfileToPrompt } from "@t3tools/shared/executionProfiles";
 import {
   resolveProjectFileBackedSetting,
   resolveProjectSettings,
@@ -49,8 +50,13 @@ import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 import {
   providerOptionDescriptors,
   refuseAgentModePick,
+  resolveInteractionMode,
   resolveRuntimeMode,
 } from "../../delegatedTaskModes.ts";
+import {
+  resolveStoredExecutionProfile,
+  type StoredExecutionProfileResolution,
+} from "../../../executionProfiles/resolveStoredExecutionProfile.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
@@ -391,6 +397,11 @@ const launchesThread = McpToolAccess.startsThreads(
               ),
             )).projectId
           : yield* resolveProjectId(context, input.projectId);
+      if (input.executionProfileId !== undefined && input.modelSelection !== undefined)
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message: "Use executionProfileId or modelSelection, not both. No thread was created.",
+        });
       // A retry of an accepted launch replays it: it keeps the model it started
       // with and skips the checks only a new launch needs, which the project
       // may no longer pass, such as a base branch deleted since.
@@ -435,8 +446,29 @@ const launchesThread = McpToolAccess.startsThreads(
               ),
             }
           : input.workspaceStrategy;
-      let validatedModelSelection = input.modelSelection;
-      if (!replaying && input.modelSelection !== undefined) {
+      let resolvedProfile: StoredExecutionProfileResolution | null = null;
+      if (!replaying && input.executionProfileId !== undefined) {
+        resolvedProfile = yield* resolveStoredExecutionProfile({
+          profileId: input.executionProfileId,
+          projectId,
+          cwd:
+            workspaceStrategy?.type === "existing_worktree"
+              ? workspaceStrategy.worktreePath
+              : project?.workspaceRoot,
+        }).pipe(
+          Effect.mapError(
+            (error) =>
+              new OrchestratorMcpFailure({
+                code: error.reasons.some((reason) => reason.includes("not found"))
+                  ? "invalid_request"
+                  : "model_unavailable",
+                message: `${error.message} No thread was created.`,
+              }),
+          ),
+        );
+      }
+      let validatedModelSelection = resolvedProfile?.modelSelection ?? input.modelSelection;
+      if (!replaying && resolvedProfile === null && input.modelSelection !== undefined) {
         const requestedSelection = input.modelSelection;
         const { instanceId, model } = requestedSelection;
         const registry = yield* ProviderRegistry.ProviderRegistry;
@@ -571,11 +603,13 @@ const launchesThread = McpToolAccess.startsThreads(
             "Pass modelSelection: the project has no default model. orchestrator_capabilities lists providers and models.",
         });
       let startedRuntimeMode =
-        projectDefaults !== undefined && input.runtimeMode === undefined
-          ? yield* resolveRuntimeMode(runtimeMode, projectDefaults.defaultRuntimeMode).pipe(
-              Effect.orElseSucceed(() => runtimeMode),
-            )
-          : runtimeMode;
+        resolvedProfile !== null && input.runtimeMode === undefined
+          ? yield* resolveRuntimeMode(runtimeMode, resolvedProfile.runtimeMode)
+          : projectDefaults !== undefined && input.runtimeMode === undefined
+            ? yield* resolveRuntimeMode(runtimeMode, projectDefaults.defaultRuntimeMode).pipe(
+                Effect.orElseSucceed(() => runtimeMode),
+              )
+            : runtimeMode;
       if (!replaying) {
         const providers = yield* (yield* ProviderRegistry.ProviderRegistry).getProviders;
         startedRuntimeMode = yield* resolveRuntimeMode(startedRuntimeMode, input.runtimeMode, {
@@ -585,6 +619,10 @@ const launchesThread = McpToolAccess.startsThreads(
           )?.supportedRuntimeModes,
         });
       }
+      const startedInteractionMode =
+        resolvedProfile !== null && input.interactionMode === undefined
+          ? yield* resolveInteractionMode(interactionMode, resolvedProfile.interactionMode)
+          : interactionMode;
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,
@@ -594,7 +632,7 @@ const launchesThread = McpToolAccess.startsThreads(
         ...(input.generateTitle === true ? {} : { titleRenamed: true }),
         modelSelection,
         runtimeMode: startedRuntimeMode,
-        interactionMode,
+        interactionMode: startedInteractionMode,
         // A worker gets its caller's tools as they are now; later changes stay with the caller.
         ...(caller?.toolOverrides === undefined ? {} : { toolOverrides: caller.toolOverrides }),
         workspaceStrategy: strategy ?? { type: "root" },
@@ -605,7 +643,10 @@ const launchesThread = McpToolAccess.startsThreads(
               initialMessage: {
                 messageId,
                 ...(caller === undefined ? {} : { senderThreadId: caller.id }),
-                text: input.message ?? "",
+                text:
+                  resolvedProfile === null
+                    ? (input.message ?? "")
+                    : applyExecutionProfileToPrompt(input.message ?? "", resolvedProfile.profile),
                 attachments,
                 ...(input.outputSchema === undefined ? {} : { outputSchema: input.outputSchema }),
               },

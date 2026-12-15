@@ -15,6 +15,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 
 import { expandAssistantCitationsForProvider } from "./assistantCitations.ts";
+import { EXECUTION_PROFILE_CONTEXT_KIND } from "./executionProfiles.ts";
 import { graphemeCutIndex, trimCutPrefix } from "./String.ts";
 import { replaceThreadLinks, threadLinkCandidates, threadLinkLabelText } from "./threadLinks.ts";
 
@@ -470,14 +471,44 @@ function formatEnvelopeEntry(
   return `${open}>\n${escapeComposerContextPayloadText(body)}\n</${CONTEXT_ENTRY_TAG}>`;
 }
 
+function formatExecutionProfileRecord(record: ComposerContextRecord): string | null {
+  if (record.kind !== EXECUTION_PROFILE_CONTEXT_KIND || !("payload" in record)) return null;
+  const payload =
+    typeof record.payload === "object" && record.payload !== null
+      ? (record.payload as Readonly<Record<string, unknown>>)
+      : {};
+  const name =
+    typeof payload.name === "string" && payload.name.trim().length > 0
+      ? payload.name.trim()
+      : record.label.trim() || "Execution profile";
+  const role = typeof payload.role === "string" ? payload.role : "general";
+  const instructions = typeof payload.instructions === "string" ? payload.instructions.trim() : "";
+  const attributes = `name="${escapeAttribute(name)}" role="${escapeAttribute(role)}"`;
+  return instructions.length === 0
+    ? `<execution_profile ${attributes} />`
+    : `<execution_profile ${attributes}>\n${instructions}\n</execution_profile>`;
+}
+
 export function projectComposerContextForProvider(input: {
   text: string;
   records: ReadonlyArray<ComposerContextRecord>;
 }): string {
+  const executionProfileBlock =
+    input.records
+      .flatMap((record) => {
+        const block = formatExecutionProfileRecord(record);
+        return block === null ? [] : [block];
+      })
+      .at(-1) ?? null;
+  const withExecutionProfile = (text: string) =>
+    executionProfileBlock === null ? text : `${executionProfileBlock}\n\n${text}`;
   const occurrences = collectComposerContextReferences(input.text);
-  if (occurrences.length === 0) return expandAssistantCitationsForProvider(input.text);
+  if (occurrences.length === 0) {
+    return withExecutionProfile(expandAssistantCitationsForProvider(input.text));
+  }
   const recordsById = new Map<ComposerContextId, ComposerContextRecord | undefined>();
   for (const record of input.records) {
+    if (record.kind === EXECUTION_PROFILE_CONTEXT_KIND) continue;
     recordsById.set(record.contextId, recordsById.has(record.contextId) ? undefined : record);
   }
   // Drafts keep a chip the user wrapped in backticks; only an unbound link there is an example.
@@ -508,8 +539,10 @@ export function projectComposerContextForProvider(input: {
     );
     entries.push(entry);
   }
-  if (entries.length === 0) return body;
-  return `${body}\n\n<${CONTEXT_ENVELOPE_TAG} version="1">\n${entries.join("\n")}\n</${CONTEXT_ENVELOPE_TAG}>`;
+  if (entries.length === 0) return withExecutionProfile(body);
+  return withExecutionProfile(
+    `${body}\n\n<${CONTEXT_ENVELOPE_TAG} version="1">\n${entries.join("\n")}\n</${CONTEXT_ENVELOPE_TAG}>`,
+  );
 }
 
 const ENVELOPE_CLOSE = `</${CONTEXT_ENVELOPE_TAG}>`;

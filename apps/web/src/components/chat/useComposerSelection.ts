@@ -1,6 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { UnifiedSettings } from "@t3tools/contracts";
-import { useMessages } from "gt-react";
+import type { ExecutionProfileId, ProjectId, UnifiedSettings } from "@t3tools/contracts";
+import { resolveExecutionProfile } from "@t3tools/shared/executionProfiles";
+import { msg, useMessages } from "gt-react";
 import type { Dispatch } from "react";
 import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -44,6 +45,8 @@ interface ComposerSelectionInput {
   readonly activeProjectSettings: {
     readonly settings: { readonly newWorktreesStartFromOrigin: boolean };
   };
+  readonly activeProjectId: ProjectId | null;
+  readonly workspaceCwd: string | null;
   readonly settings: UnifiedSettings;
   readonly providerStatuses: ReadonlyArray<ServerProvider>;
   readonly lockedProvider: ReturnType<typeof deriveLockedProvider>;
@@ -73,6 +76,8 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     activeThread,
     activeRuntime,
     activeProjectSettings,
+    activeProjectId,
+    workspaceCwd,
     settings,
     providerStatuses,
     lockedProvider,
@@ -92,12 +97,19 @@ export function useComposerSelection(input: ComposerSelectionInput) {
   );
   const setComposerDraftModelSelection = useComposerDraftStore((store) => store.setModelSelection);
   const setComposerDraftRuntimeMode = useComposerDraftStore((store) => store.setRuntimeMode);
+  const setComposerDraftInteractionMode = useComposerDraftStore(
+    (store) => store.setInteractionMode,
+  );
+  const setComposerDraftExecutionProfileId = useComposerDraftStore(
+    (store) => store.setExecutionProfileId,
+  );
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
   const applyThreadModelPick = useApplyThreadModelPick();
 
   const handleRuntimeModeChange = (mode: RuntimeMode) => {
     if (mode === runtimeMode) return;
     cancelHeldComposerSend(composerTargetKey(composerDraftTarget));
+    setComposerDraftExecutionProfileId(composerDraftTarget, null);
     setComposerDraftRuntimeMode(composerDraftTarget, mode);
     if (isLocalDraftThread) {
       setDraftThreadContext(composerDraftTarget, { runtimeMode: mode });
@@ -237,6 +249,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       if (options?.focusComposer !== false) scheduleComposerFocus();
       return;
     }
+    setComposerDraftExecutionProfileId(composerDraftTarget, null);
     setComposerDraftModelSelection(composerDraftTarget, nextModelSelection, {
       explicit: true,
       replaceOptions: true,
@@ -246,6 +259,83 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     if (options?.focusComposer !== false) scheduleComposerFocus();
   };
   const onProviderModelSelectStable = useStableCallback(onProviderModelSelect);
+  const applyExecutionProfile = (profileId: ExecutionProfileId | null) => {
+    if (profileId === null) {
+      setComposerDraftExecutionProfileId(composerDraftTarget, null);
+      scheduleComposerFocus();
+      return;
+    }
+    const profile = settings.executionProfiles.find((candidate) => candidate.id === profileId);
+    if (profile === undefined) {
+      setComposerDraftExecutionProfileId(composerDraftTarget, null);
+      toastManager.add({
+        type: "error",
+        title: messages(msg("Execution profile not found")),
+        description: messages(
+          msg("This profile was removed. Open execution profile settings to choose another."),
+        ),
+      });
+      return;
+    }
+    const resolution = resolveExecutionProfile({
+      profile,
+      providers: providerStatuses,
+      settings,
+      projectId: activeProjectId,
+      cwd: workspaceCwd,
+    });
+    if (resolution.status !== "ready" || resolution.modelSelection === null) {
+      toastManager.add({
+        type: "error",
+        title: messages(msg`${{ profile: profile.name }} cannot run`),
+        description: resolution.reasons.join(" "),
+      });
+      return;
+    }
+    cancelHeldComposerSend(composerTargetKey(composerDraftTarget));
+    if (activeThread) {
+      const modelChangeBlockReason = getStartedThreadModelChangeBlockReason({
+        hasStartedSession: activeRuntime !== null,
+        supportsProviderSwitchingViaHandoff,
+        currentModelSelection: activeThread.modelSelection,
+        currentProviderInstanceId: activeRuntime?.providerInstanceId ?? null,
+        nextModelSelection: resolution.modelSelection,
+      });
+      if (modelChangeBlockReason) {
+        toastManager.add({
+          type: "warning",
+          title: messages(modelChangeBlockReason.title),
+          description: messages(modelChangeBlockReason.description),
+        });
+        return;
+      }
+    }
+    setComposerDraftModelSelection(composerDraftTarget, resolution.modelSelection, {
+      explicit: true,
+      replaceOptions: true,
+    });
+    setStickyComposerModelSelection(resolution.modelSelection);
+    setComposerDraftRuntimeMode(composerDraftTarget, resolution.runtimeMode);
+    setComposerDraftInteractionMode(composerDraftTarget, resolution.interactionMode);
+    if (isLocalDraftThread) {
+      setDraftThreadContext(composerDraftTarget, {
+        runtimeMode: resolution.runtimeMode,
+        interactionMode: resolution.interactionMode,
+      });
+    } else {
+      applyThreadModelPick(composerDraftTarget);
+    }
+    setComposerDraftExecutionProfileId(composerDraftTarget, profile.id);
+    if (resolution.warnings.length > 0) {
+      toastManager.add({
+        type: "warning",
+        title: messages(msg`${{ profile: profile.name }} applied with adjustments`),
+        description: resolution.warnings.join(" "),
+      });
+    }
+    scheduleComposerFocus();
+  };
+  const applyExecutionProfileStable = useStableCallback(applyExecutionProfile);
   const onEnvModeChange = (mode: DraftThreadEnvMode) => {
     if (multipleModelSelections !== null) return;
     cancelHeldComposerSend(composerTargetKey(composerDraftTarget));
@@ -291,6 +381,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
   };
   return {
     getModelDisabledReason,
+    applyExecutionProfileStable,
     handleRuntimeModeChangeStable,
     onEnvModeChangeStable,
     onProviderModelSelectStable,

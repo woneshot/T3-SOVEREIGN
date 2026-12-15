@@ -51,6 +51,11 @@ import {
   ProviderOptionSelectionValue,
 } from "./model.ts";
 import { ModelSelection } from "./modelSelection.ts";
+import {
+  ExecutionProfileId,
+  ExecutionProfileRole,
+  ExecutionReasoningPreference,
+} from "./executionProfiles.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 
 const OrchestratorMcpPrompt = TrimmedNonEmptyString.check(Schema.isMaxLength(120_000));
@@ -132,6 +137,12 @@ export const OrchestratorMcpTarget = Schema.Struct({
     OrchestratorMcpTargetOptions.annotate({
       description:
         "Ids vary by provider; see `orchestrator_capabilities`. Given values override inherited. [] or {} clears.",
+    }),
+  ),
+  executionProfileId: Schema.optional(
+    ExecutionProfileId.annotate({
+      description:
+        "Execution profile id from `orchestrator_capabilities`. Resolves provider, model, reasoning, runtime policy, and instructions. Omit provider/model/options when set.",
     }),
   ),
   environmentId: Schema.optional(
@@ -891,6 +902,24 @@ export const OrchestratorMcpCapabilitiesResult = Schema.Struct({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
   providers: Schema.Array(OrchestratorMcpProviderCapability),
+  executionProfiles: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        id: ExecutionProfileId,
+        name: Schema.String,
+        description: Schema.String,
+        role: ExecutionProfileRole,
+        status: Schema.Literals(["ready", "unavailable"]),
+        unavailableReasons: Schema.Array(Schema.String),
+        warnings: Schema.Array(Schema.String),
+        modelSelection: Schema.NullOr(ModelSelection),
+        reasoningPreference: ExecutionReasoningPreference,
+        reasoningLabel: Schema.NullOr(Schema.String),
+        runtimeMode: RuntimeMode,
+        interactionMode: ProviderInteractionMode,
+      }),
+    ),
+  ),
   features: Schema.Struct({
     appOwnedSubagents: Schema.Boolean,
     asyncPolling: Schema.Boolean,

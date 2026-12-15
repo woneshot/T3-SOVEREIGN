@@ -88,6 +88,10 @@
       "types": "./src/model.ts",
       "import": "./src/model.ts"
     },
+    "./executionProfiles": {
+      "types": "./src/executionProfiles.ts",
+      "import": "./src/executionProfiles.ts"
+    },
     "./advertisedEndpoint": {
       "types": "./src/advertisedEndpoint.ts",
       "import": "./src/advertisedEndpoint.ts"
