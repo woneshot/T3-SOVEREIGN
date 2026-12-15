@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "generator": "t3-code/project-intelligence",
+  "updatedAt": "2026-12-15T23:08:18.752Z",
+  "source": "t3-code",
+  "git": {
+    "available": true,
+    "branch": "nexus",
+    "headSha": "a90573801e79551770173417c3e34b176198169d",
+    "headSubject": "fix(server): refine project intelligence detection",
+    "dirty": true,
+    "changedFileCount": 1,
+    "changedFiles": [
+      {
+        "path": "AGENTS.md",
+        "insertions": 7,
+        "deletions": 0
+      }
+    ],
+    "insertions": 7,
+    "deletions": 0,
+    "fingerprint": "49189df1caf6c50a8f53ff433247e9bfb15a88aa03dff7e2bd0c1c0bd0acfd6e",
+    "capturedAt": "2026-12-15T23:08:18.753Z"
+  },
+  "files": {
+    ".ai/START_HERE.md": {
+      "sha256": "5579da635f323bc86fb5ebd67e264cee462a37abf9a6dcce2b87d0253fb1a1d3",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": true
+    },
+    ".ai/PROJECT_STATE.md": {
+      "sha256": "9d7e682c084524e1d3959257d3839d2e78539c4e9a345fc5177b39990ea90702",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": true
+    },
+    ".ai/ARCHITECTURE.md": {
+      "sha256": "a2d2a580db572153759a1c81cef2439215e38fa194dcf66052514f1bbbbb86d0",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": true
+    },
+    ".ai/DECISIONS.jsonl": {
+      "sha256": "40c966f1d60f90890294881941165a7af27c2db7596943a1af10def101671368",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": false
+    },
+    ".ai/TASKS.json": {
+      "sha256": "5fea3c132e7880ec9d537924ff37a057bff789e09f3fc3731ac06b5e6648d63c",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": false
+    },
+    ".ai/ACTIVE_WORK.json": {
+      "sha256": "8bd19d8f2607043f251c0773934d5afbf72b2d24ce9a3117a7b81357b955fffd",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": true
+    },
+    ".ai/CHANGELOG.jsonl": {
+      "sha256": "cfb3068adf435e747d569f0ad0ca66402d27a105adf0b799df157a7984680809",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": true
+    },
+    ".ai/BLOCKERS.json": {
+      "sha256": "3a31e1a91ecaf19aac463b1be751a73a62e695c22cd890e069eb5fc8c31b6f76",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": false
+    },
+    ".ai/VALIDATION.json": {
+      "sha256": "fdd1ca4f694807f440c841b2ecbf1a6b8b1c8279652a22dd813db2df8ed1bfb6",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": false
+    },
+    ".ai/HANDOFF.md": {
+      "sha256": "3f6cdd1aec79354f9d7cd808f9f9025a296b7d7e9266155102db19ca5c80b812",
+      "updatedAt": "2026-12-15T23:08:18.752Z",
+      "generated": true
+    }
+  }
+}

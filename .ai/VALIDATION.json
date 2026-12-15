@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "checks": [
+    {
+      "name": "project-intelligence-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/intelligence/ProjectIntelligence.test.ts",
+      "summary": "5 tests passed.",
+      "checkedAt": "2026-12-15T22:57:00.000Z"
+    },
+    {
+      "name": "changed-file-checks",
+      "status": "partial",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, typecheck, Knip, GraphQL, i18n, Astro, and React Compiler passed. 260 of 261 affected tests passed; one pre-existing Windows symlink test failed with EPERM in apps/server/src/ws.test.ts.",
+      "checkedAt": "2026-12-15T22:57:00.000Z"
+    },
+    {
+      "name": "i18n-check",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop.",
+      "checkedAt": "2026-12-15T22:50:00.000Z"
+    }
+  ]
+}

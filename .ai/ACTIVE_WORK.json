@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-15T23:08:18.752Z",
+  "source": "t3-code",
+  "workspace": {
+    "root": "C:\\Users\\woneshot\\Documents\\t3-code-theme",
+    "branch": "nexus",
+    "headSha": "a90573801e79551770173417c3e34b176198169d",
+    "dirty": true
+  },
+  "modifiedFiles": ["AGENTS.md"],
+  "t3Sessions": []
+}
