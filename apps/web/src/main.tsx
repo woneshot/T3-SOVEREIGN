@@ -1,7 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import "@fontsource/barlow-condensed/800-italic.css";
 import "@fontsource-variable/inter";
 import "./index.css";
 import "./nexus/nexus.css";

@@ -78,6 +78,7 @@ import {
   LinkIcon,
   MessageSquareIcon,
   PaletteIcon,
+  PanelsTopLeftIcon,
   RotateCcwIcon,
   SettingsIcon,
   MonitorIcon,
@@ -2016,6 +2017,17 @@ function OpenCommandPaletteDialog(props: {
             ? paletteRouteTarget.threadRef.environmentId
             : null),
       );
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:agents",
+    searchTerms: ["agents", "parallel", "subagents", "orchestration", "windows", "sessions"],
+    title: gt`Open agents`,
+    icon: <PanelsTopLeftIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/agents" });
     },
   });
 

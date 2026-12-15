@@ -2,7 +2,6 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import {
   scopeProjectRef,
   scopedProjectKey,
@@ -14,12 +13,13 @@ import {
 } from "@t3tools/client-runtime/state/project-grouping";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { Link } from "@tanstack/react-router";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import {
-  ArrowRightIcon,
+  ArrowUpIcon,
   ArrowUpRightIcon,
   CommandIcon,
   FolderPlusIcon,
+  PanelsTopLeftIcon,
   PlusIcon,
 } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
@@ -54,25 +54,21 @@ import {
 import { sortScopedProjectsForSidebar } from "~/components/Sidebar.logic";
 import { buildThreadRouteParams } from "~/threadRoutes";
 
-import { nexusAgentStateForStatus, resolveNexusThreadStatus, sortNexusThreads } from "./nexusData";
-import styles from "./NexusHome.module.css";
+import {
+  nexusAgentStateForStatus,
+  resolveNexusThreadStatus,
+  sortNexusThreads,
+  THREAD_STATUS_LABELS,
+  type NexusAgentState,
+} from "./nexusData";
 
-const STATUS_LABELS: Record<ThreadListStatus, string> = {
-  approval: msg("Approval needed"),
-  input: msg("Input needed"),
-  request: msg("Request"),
-  connecting: msg("Connecting"),
-  reconnecting: msg("Reconnecting"),
-  offline: msg("Offline"),
-  preparing: msg("Preparing"),
-  working: msg("Working"),
-  waiting: msg("Waiting"),
-  failed: msg("Failed"),
-  limited: msg("Limit reached"),
-  ready: msg("Ready"),
+const DOT_CLASS: Record<NexusAgentState, string> = {
+  working: "bg-primary",
+  attention: "bg-warning",
+  error: "bg-destructive",
+  ready: "bg-muted-foreground/50",
+  offline: "bg-muted-foreground/35",
 };
-
-const QUICK_PROJECT_TONES = ["chalk", "ink", "deep"] as const;
 
 function projectKey(project: Pick<EnvironmentProject, "environmentId" | "id">) {
   return scopedProjectKey(scopeProjectRef(project.environmentId, project.id));
@@ -82,9 +78,17 @@ function projectThreadKey(environmentId: string, projectId: string) {
   return `${environmentId}:${projectId}`;
 }
 
+function isMainThread(thread: EnvironmentThreadShell) {
+  return (
+    thread.archivedAt === null &&
+    thread.deletedAt === null &&
+    thread.lineage.relationshipToParent !== "subagent" &&
+    thread.lineage.sideChat !== true
+  );
+}
+
 export function NexusHome() {
   const gt = useGT();
-  const messages = useMessages();
   const projects = useProjects();
   const threads = useVisibleThreadShells();
   const projectsReady = useAllEnvironmentProjectSnapshotsReady();
@@ -106,8 +110,12 @@ export function NexusHome() {
     sortedProjects.find((project) => projectKey(project) === selectedProjectKey) ??
     sortedProjects[0] ??
     null;
-  const sortedThreads = sortNexusThreads(threads);
-  const recentThreads = sortedThreads.slice(0, 4);
+  const sortedThreads = sortNexusThreads(threads).filter(isMainThread);
+  const recentThreads = sortedThreads.slice(0, 6);
+  const activeAgentCount = sortedThreads.filter((thread) => {
+    const state = nexusAgentStateForStatus(resolveNexusThreadStatus(thread));
+    return state === "working" || state === "attention";
+  }).length;
   const scratchTargetEnvironmentId = environmentsReady
     ? scratchEnvironmentId(primaryEnvironmentId)
     : null;
@@ -119,11 +127,10 @@ export function NexusHome() {
     if (existing) existing.push(thread);
     else threadsByProject.set(key, [thread]);
   }
-  const quickProjects = sortedProjects.slice(0, 3).map((project, index) => ({
+  const projectRows = sortedProjects.slice(0, 5).map((project) => ({
     project,
     latestThread:
       threadsByProject.get(projectThreadKey(project.environmentId, project.id))?.[0] ?? null,
-    tone: QUICK_PROJECT_TONES[index % QUICK_PROJECT_TONES.length]!,
   }));
 
   const startSession = async (project: EnvironmentProject, includePrompt: boolean) => {
@@ -170,14 +177,24 @@ export function NexusHome() {
       className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
       data-nexus-home=""
     >
-      <WorkspacePageHeader electron={isElectron} className={styles.homeHeader}>
-        <div className={styles.headerTitle}>
-          <span aria-hidden="true" className={styles.headerMark} />
+      <WorkspacePageHeader electron={isElectron} className="border-b border-border bg-background">
+        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
           <span>
             <T>Home</T>
           </span>
         </div>
-        <div className={styles.headerActions}>
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          <Button size="sm" variant="ghost" render={<Link to="/agents" />}>
+            <PanelsTopLeftIcon />
+            <span className="hidden sm:inline">
+              <T>Agents</T>
+            </span>
+            {activeAgentCount > 0 ? (
+              <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-2xs font-medium text-primary tabular-nums">
+                {activeAgentCount}
+              </span>
+            ) : null}
+          </Button>
           <Button
             size="sm"
             variant="ghost"
@@ -191,6 +208,7 @@ export function NexusHome() {
           </Button>
           <Button
             size="sm"
+            variant="outline"
             onClick={() => openCommandPalette({ open: "add-project" })}
             aria-label={gt`Add project`}
           >
@@ -202,18 +220,18 @@ export function NexusHome() {
         </div>
       </WorkspacePageHeader>
 
-      <div className={cn(styles.homeScroll, "min-h-0 flex-1 overflow-y-auto")}>
-        <section className={styles.hero} aria-labelledby="nexus-home-session-heading">
-          <div className={styles.promptPane}>
-            <div className={styles.promptHead}>
-              <div className={styles.titleGroup}>
-                <span aria-hidden="true" className={styles.titleMark} />
-                <h1 id="nexus-home-session-heading" className={styles.promptTitle}>
-                  <T>New session</T>
-                </h1>
-              </div>
-              {selectedProject === null ? null : (
-                <div className={styles.projectSelect}>
+      <div className="min-h-0 flex-1 overflow-y-auto bg-background scrollbar-gutter-both">
+        <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+          <section aria-labelledby="home-session-heading" className="mx-auto w-full max-w-3xl">
+            <div className="mb-3 flex min-w-0 items-center justify-between gap-3">
+              <h1
+                id="home-session-heading"
+                className="truncate text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+              >
+                <T>New session</T>
+              </h1>
+              {selectedProject === null || !projectsReady ? null : (
+                <div className="w-44 shrink-0 sm:w-56">
                   <Select
                     value={projectKey(selectedProject)}
                     onValueChange={(value) => {
@@ -225,7 +243,7 @@ export function NexusHome() {
                       className="w-full"
                       aria-label={gt`Project for the new session`}
                     >
-                      <span className={styles.projectSelectValue}>
+                      <span className="flex min-w-0 items-center gap-2">
                         <ProjectFavicon project={selectedProject} className="size-4" defer />
                         <SelectValue>
                           {resolveProjectDisplayTitle(selectedProject, projects, groupingSettings)}
@@ -250,18 +268,21 @@ export function NexusHome() {
             </div>
 
             {!projectsReady ? (
-              <div className={styles.promptState} role="status">
+              <p
+                className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground"
+                role="status"
+              >
                 <T>Loading projects…</T>
-              </div>
+              </p>
             ) : sortedProjects.length === 0 ? (
-              <div className={styles.promptEmpty}>
-                <p className={styles.emptyTitle}>
+              <div className="rounded-xl border border-border bg-card p-4">
+                <p className="text-sm font-medium text-foreground">
                   <T>No projects yet</T>
                 </p>
-                <p className={styles.emptyText}>
+                <p className="mt-1 text-sm text-muted-foreground">
                   <T>Add a project to start a session.</T>
                 </p>
-                <div className={styles.emptyActions}>
+                <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" onClick={() => openCommandPalette({ open: "add-project" })}>
                     <PlusIcon />
                     <T>Add project</T>
@@ -279,206 +300,114 @@ export function NexusHome() {
                 </div>
               </div>
             ) : (
-              <form className={styles.composer} onSubmit={submitPrompt}>
-                <div className={styles.promptField}>
-                  <Textarea
-                    unstyled
-                    rows={3}
-                    value={prompt}
-                    onChange={(event) => setPrompt(event.currentTarget.value)}
-                    onKeyDown={handlePromptKeyDown}
-                    aria-label={gt`Prompt for the new session`}
-                    placeholder={gt`Describe the task`}
-                  />
-                </div>
-                <div className={styles.composerFoot}>
-                  <span className={styles.hint}>
-                    <T>Enter to start · Shift+Enter for a new line</T>
-                  </span>
-                  <div className={styles.composerActions}>
-                    {launchState === "error" ? (
-                      <span className={styles.errorText} role="alert">
-                        <T>Could not open a session. Try again.</T>
-                      </span>
-                    ) : null}
-                    <Button type="submit" size="lg" disabled={launchState === "launching"}>
-                      {launchState === "launching" ? (
-                        <T>Starting…</T>
-                      ) : prompt.trim().length > 0 ? (
-                        <T>Start session</T>
-                      ) : (
-                        <T>Open session</T>
-                      )}
-                      <ArrowUpRightIcon />
-                    </Button>
+              <form onSubmit={submitPrompt}>
+                <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-colors focus-within:border-primary/60">
+                  <div className="px-1 pb-0.5 pt-1.5">
+                    <Textarea
+                      unstyled
+                      rows={3}
+                      value={prompt}
+                      onChange={(event) => setPrompt(event.currentTarget.value)}
+                      onKeyDown={handlePromptKeyDown}
+                      aria-label={gt`Prompt for the new session`}
+                      placeholder={gt`Describe the task`}
+                      className="block w-full"
+                    />
+                  </div>
+                  <div className="flex min-w-0 items-center justify-between gap-3 px-3 pb-3">
+                    <span className="hidden text-xs text-muted-foreground sm:inline">
+                      <T>Enter to start · Shift+Enter for a new line</T>
+                    </span>
+                    <div className="ml-auto flex min-w-0 items-center gap-2">
+                      {launchState === "error" ? (
+                        <span className="text-xs text-destructive" role="alert">
+                          <T>Could not open a session. Try again.</T>
+                        </span>
+                      ) : null}
+                      <Button type="submit" size="sm" disabled={launchState === "launching"}>
+                        {launchState === "launching" ? (
+                          <T>Starting…</T>
+                        ) : prompt.trim().length > 0 ? (
+                          <T>Start session</T>
+                        ) : (
+                          <T>Open session</T>
+                        )}
+                        <ArrowUpIcon />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </form>
             )}
-          </div>
+          </section>
 
-          <aside className={styles.projectsPane} aria-labelledby="nexus-home-projects-heading">
-            <div className={styles.projectsPaneInner}>
-              <div className={styles.paneHead}>
-                <div className={styles.titleGroup}>
-                  <span aria-hidden="true" className={styles.paneTitleMark} />
-                  <h2 id="nexus-home-projects-heading" className={styles.paneTitle}>
-                    <T>Projects</T>
-                  </h2>
-                </div>
-                <Link to="/settings/projects" className={styles.manageLink}>
-                  <T>Manage</T>
-                  <ArrowRightIcon aria-hidden="true" />
-                </Link>
+          <div className="mx-auto mt-10 grid max-w-4xl gap-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.95fr)]">
+            <section aria-labelledby="home-recent-heading">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <h2 id="home-recent-heading" className="text-sm font-medium text-foreground">
+                  <T>Recent sessions</T>
+                </h2>
+                {shellsBootstrapped ? (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    <Var>{sortedThreads.length}</Var>
+                  </span>
+                ) : null}
               </div>
-
-              {launchState === "error" ? (
-                <p className={styles.paneError} role="alert">
-                  <T>Could not open a session. Try again.</T>
-                </p>
-              ) : null}
-
-              {!projectsReady ? (
-                <div className={styles.paneState} role="status">
-                  <T>Loading projects…</T>
-                </div>
-              ) : quickProjects.length === 0 ? (
-                <div className={styles.paneEmpty}>
-                  <p>
-                    <T>No projects yet</T>
-                  </p>
+              {!shellsBootstrapped ? (
+                <div className="h-32 rounded-xl border border-border bg-card" aria-hidden="true" />
+              ) : recentThreads.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+                  <T>No sessions yet</T>
                 </div>
               ) : (
-                <ul className={styles.quickList}>
-                  {quickProjects.map(({ project, latestThread, tone }) => {
-                    const displayName = resolveProjectDisplayTitle(
-                      project,
-                      projects,
-                      groupingSettings,
-                    );
-                    const latestStatus =
-                      latestThread === null ? null : resolveNexusThreadStatus(latestThread);
-                    const latestState =
-                      latestStatus === null ? null : nexusAgentStateForStatus(latestStatus);
-                    return (
-                      <li key={projectKey(project)} className={styles.quickProject}>
-                        <span
-                          aria-hidden="true"
-                          className={styles.quickProjectTile}
-                          data-tone={tone}
-                        >
-                          <ProjectFavicon
-                            project={project}
-                            className={styles.quickProjectIcon}
-                            defer
-                          />
-                        </span>
-                        <span className={styles.quickProjectBody}>
-                          {latestThread === null ? (
-                            <span className={styles.quickProjectName}>{displayName}</span>
-                          ) : (
-                            <Link
-                              to="/$environmentId/$threadId"
-                              params={buildThreadRouteParams(
-                                scopeThreadRef(latestThread.environmentId, latestThread.id),
-                              )}
-                              className={styles.quickProjectName}
-                            >
-                              {displayName}
-                            </Link>
-                          )}
-                          <span className={styles.quickProjectMeta}>
-                            {latestThread === null ||
-                            latestStatus === null ||
-                            latestState === null ? (
-                              <T>No sessions yet</T>
-                            ) : latestState === "ready" ? (
-                              <span className={styles.quickProjectLatest}>
-                                {latestThread.title || gt`Untitled session`}
-                              </span>
-                            ) : (
-                              <>
-                                <span
-                                  className={styles.statusDiamond}
-                                  data-agent-state={latestState}
-                                  aria-hidden="true"
-                                />
-                                <span className={styles.quickProjectStatus}>
-                                  {messages(STATUS_LABELS[latestStatus])}
-                                </span>
-                                <span aria-hidden="true">·</span>
-                                <span className={styles.quickProjectLatest}>
-                                  {latestThread.title || gt`Untitled session`}
-                                </span>
-                              </>
-                            )}
-                          </span>
-                        </span>
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label={gt`Start a new session in ${{ project: displayName }}`}
-                          onClick={() => void startSession(project, false)}
-                        >
-                          <PlusIcon />
-                        </Button>
-                      </li>
-                    );
-                  })}
+                <ul className="overflow-hidden rounded-xl border border-border bg-card">
+                  {recentThreads.map((thread) => (
+                    <NexusSessionRow key={`${thread.environmentId}:${thread.id}`} thread={thread} />
+                  ))}
                 </ul>
               )}
-            </div>
-          </aside>
-        </section>
+            </section>
 
-        <section className={styles.recent} aria-labelledby="nexus-home-sessions-heading">
-          <div className={styles.recentHead}>
-            <div className={styles.titleGroup}>
-              <span aria-hidden="true" className={styles.titleMark} />
-              <h2 id="nexus-home-sessions-heading" className={styles.sectionTitle}>
-                <T>Recent sessions</T>
-              </h2>
-              {shellsBootstrapped ? (
-                <span className={styles.sessionCount}>
-                  <Var>{sortedThreads.length}</Var>
-                </span>
-              ) : null}
-            </div>
+            <section aria-labelledby="home-projects-heading">
+              <div className="mb-2 flex items-center justify-between px-1">
+                <h2 id="home-projects-heading" className="text-sm font-medium text-foreground">
+                  <T>Projects</T>
+                </h2>
+                <Link
+                  to="/settings/projects"
+                  className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <T>Manage</T>
+                </Link>
+              </div>
+              {!projectsReady ? (
+                <div className="h-32 rounded-xl border border-border bg-card" aria-hidden="true" />
+              ) : projectRows.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+                  <T>No projects yet</T>
+                </div>
+              ) : (
+                <ul className="overflow-hidden rounded-xl border border-border bg-card">
+                  {projectRows.map(({ project, latestThread }) => (
+                    <NexusProjectRow
+                      key={projectKey(project)}
+                      project={project}
+                      displayName={resolveProjectDisplayTitle(project, projects, groupingSettings)}
+                      latestThread={latestThread}
+                      onStart={() => void startSession(project, false)}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
-
-          {!shellsBootstrapped ? (
-            <div className={styles.sessionLoading} role="status">
-              <span />
-              <span />
-              <span />
-              <span />
-              <span className="sr-only">
-                <T>Loading sessions…</T>
-              </span>
-            </div>
-          ) : recentThreads.length === 0 ? (
-            <div className={styles.sessionsEmpty}>
-              <p className={styles.emptyTitle}>
-                <T>No sessions yet</T>
-              </p>
-              <p className={styles.emptyText}>
-                <T>Start a session above and it will appear here.</T>
-              </p>
-            </div>
-          ) : (
-            <div className={styles.sessionGrid}>
-              {recentThreads.map((thread) => (
-                <NexusSessionCard key={`${thread.environmentId}:${thread.id}`} thread={thread} />
-              ))}
-            </div>
-          )}
-        </section>
+        </div>
       </div>
     </SidebarInset>
   );
 }
 
-function NexusSessionCard({ thread }: { readonly thread: EnvironmentThreadShell }) {
+function NexusSessionRow({ thread }: { readonly thread: EnvironmentThreadShell }) {
   const gt = useGT();
   const messages = useMessages();
   const projects = useProjects();
@@ -493,34 +422,87 @@ function NexusSessionCard({ thread }: { readonly thread: EnvironmentThreadShell 
     ? resolveProjectDisplayTitle(project, projects, groupingSettings)
     : (readEnvironment(thread.environmentId)?.label ?? gt`Unknown project`);
   const routeParams = buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id));
-  const modelLabel = formatModelSlugName(thread.modelSelection.model);
 
   return (
-    <article className={styles.sessionCard} data-agent-state={state}>
-      <Link to="/$environmentId/$threadId" params={routeParams} className={styles.sessionCardLink}>
-        <span className={styles.sessionCardHead}>
-          <span className={styles.sessionStatus} data-agent-state={state}>
-            <span aria-hidden="true" className={styles.statusDiamond} data-agent-state={state} />
-            {messages(STATUS_LABELS[status])}
+    <li className="border-b border-border last:border-b-0">
+      <Link
+        to="/$environmentId/$threadId"
+        params={routeParams}
+        className="flex min-w-0 items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", DOT_CLASS[state])} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-foreground">
+            {thread.title || gt`Untitled session`}
           </span>
-          <span className={styles.sessionTime}>
-            <RelativeTime timestamp={thread.updatedAt} />
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-xs text-muted-foreground">
+            <span className="truncate">{projectName}</span>
+            <span aria-hidden="true">·</span>
+            <span className="truncate">{formatModelSlugName(thread.modelSelection.model)}</span>
           </span>
         </span>
-        <span className={styles.sessionTitle}>{thread.title || gt`Untitled session`}</span>
-        <span className={styles.sessionMeta}>
-          <span className={styles.sessionMetaItem}>{projectName}</span>
-          <span aria-hidden="true">·</span>
-          <span className={styles.sessionMetaItem}>{modelLabel}</span>
-          {thread.branch ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className={styles.sessionBranch}>{thread.branch}</span>
-            </>
-          ) : null}
+        <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+          {messages(THREAD_STATUS_LABELS[status])}
         </span>
-        <ArrowUpRightIcon aria-hidden="true" className={styles.sessionArrow} />
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+          <RelativeTime timestamp={thread.updatedAt} />
+        </span>
+        <ArrowUpRightIcon
+          aria-hidden="true"
+          className="size-3.5 shrink-0 text-muted-foreground/60"
+        />
       </Link>
-    </article>
+    </li>
+  );
+}
+
+function NexusProjectRow({
+  project,
+  displayName,
+  latestThread,
+  onStart,
+}: {
+  readonly project: EnvironmentProject;
+  readonly displayName: string;
+  readonly latestThread: EnvironmentThreadShell | null;
+  readonly onStart: () => void;
+}) {
+  const gt = useGT();
+  return (
+    <li className="flex min-w-0 items-center gap-3 border-b border-border px-3 py-2.5 last:border-b-0">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
+        <ProjectFavicon project={project} className="size-4" defer />
+      </span>
+      <span className="min-w-0 flex-1">
+        {latestThread === null ? (
+          <span className="block truncate text-sm font-medium text-foreground">{displayName}</span>
+        ) : (
+          <Link
+            to="/$environmentId/$threadId"
+            params={buildThreadRouteParams(
+              scopeThreadRef(latestThread.environmentId, latestThread.id),
+            )}
+            className="block truncate text-sm font-medium text-foreground hover:underline"
+          >
+            {displayName}
+          </Link>
+        )}
+        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+          {latestThread === null ? (
+            <T>No sessions yet</T>
+          ) : (
+            latestThread.title || gt`Untitled session`
+          )}
+        </span>
+      </span>
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label={gt`Start a new session in ${{ project: displayName }}`}
+        onClick={onStart}
+      >
+        <PlusIcon />
+      </Button>
+    </li>
   );
 }

@@ -1,0 +1,45 @@
+.windowGrid {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.pane {
+  display: flex;
+  min-width: 0;
+  min-height: 22rem;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .windowGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paneParallel {
+    grid-column: 1 / -1;
+    min-height: 18rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .windowGrid {
+    grid-template-columns:
+      minmax(0, 1.18fr)
+      minmax(0, 1fr)
+      minmax(0, 0.9fr);
+    overflow: hidden;
+  }
+
+  .pane {
+    min-height: 0;
+  }
+}

@@ -1,30 +1,26 @@
-:root {
-  --font-nexus-display: "Barlow Condensed", "Arial Narrow", "Bahnschrift Condensed", sans-serif;
-}
-
 body.nexus-app {
   color-scheme: dark;
-  --nexus-ink: #05060a;
-  --nexus-ink-raised: #090b11;
-  --nexus-panel: #0b0e15;
-  --nexus-panel-raised: #11151e;
+  --nexus-ink: #0d0d0d;
+  --nexus-ink-raised: #141414;
+  --nexus-panel: #171717;
+  --nexus-panel-raised: #1c1c1c;
   --nexus-line: rgb(255 255 255 / 9%);
-  --nexus-line-strong: rgb(255 255 255 / 16%);
-  --nexus-white: #f5f7fb;
-  --nexus-text-soft: #c9d1df;
-  --nexus-muted: #919caf;
-  --nexus-dim: #6e798c;
-  --nexus-blue: #1b5cff;
-  --nexus-blue-hot: #3d76ff;
-  --nexus-blue-deep: #123bb4;
-  --nexus-cyan: #78d6ff;
-  --nexus-warning: #ffc857;
-  --nexus-error: #ff6472;
-  --nexus-success: #49d3a4;
+  --nexus-line-strong: rgb(255 255 255 / 15%);
+  --nexus-white: #f5f5f5;
+  --nexus-text-soft: #d4d4d4;
+  --nexus-muted: #a3a3a3;
+  --nexus-dim: #737373;
+  --nexus-blue: #4c8dff;
+  --nexus-blue-hot: #6aa1ff;
+  --nexus-blue-deep: #2563eb;
+  --nexus-cyan: #67e8f9;
+  --nexus-warning: #f5b942;
+  --nexus-error: #f87171;
+  --nexus-success: #4ade80;
 
-  /* Map the NEXUS palette into T3 semantic tokens so every upstream surface stays legible. */
-  --radius: 0.25rem;
-  --control-radius: 0.2rem;
+  /* Neutral Codex-like palette mapped into T3's semantic tokens. */
+  --radius: 0.625rem;
+  --control-radius: 0.5rem;
   --glass-blur: 0px;
   --glass-opacity: 100%;
   --glass-saturation: 1;
@@ -35,85 +31,83 @@ body.nexus-app {
   --card-foreground: var(--nexus-white);
   --popover: var(--nexus-panel-raised);
   --popover-foreground: var(--nexus-white);
-  --surface-raised: #0e131d;
+  --surface-raised: #191919;
   --primary: var(--nexus-blue);
   --primary-foreground: #ffffff;
-  --secondary: #151c2a;
+  --secondary: #242424;
   --secondary-foreground: var(--nexus-white);
-  --muted: #0d1119;
+  --muted: #1a1a1a;
   --muted-foreground: var(--nexus-muted);
-  --placeholder: #778398;
-  --secondary-label: #8692a6;
-  --icon-muted: #8996aa;
-  --accent: #13203d;
+  --placeholder: var(--nexus-dim);
+  --secondary-label: #8c8c8c;
+  --icon-muted: #8c8c8c;
+  --accent: #262626;
   --accent-foreground: var(--nexus-white);
-  --message-surface: #111823;
+  --message-surface: #1d1d1d;
   --message-foreground: var(--nexus-white);
   --message-action: var(--nexus-blue);
   --message-action-foreground: #ffffff;
   --message-action-hover: var(--nexus-blue-hot);
   --info: var(--nexus-blue);
-  --info-foreground: #8eb8ff;
+  --info-foreground: #8ab4ff;
   --success: var(--nexus-success);
-  --success-foreground: #8de7c7;
+  --success-foreground: #86efac;
   --warning: var(--nexus-warning);
-  --warning-foreground: #ffd986;
+  --warning-foreground: #fcd34d;
   --warning-surface: color-mix(in srgb, var(--nexus-warning) 13%, transparent);
   --error: var(--nexus-error);
-  --error-foreground: #ffa0a9;
-  --tool-error-icon: #ffa0a9;
+  --error-foreground: #fca5a5;
+  --tool-error-icon: #fca5a5;
   --error-surface: color-mix(in srgb, var(--nexus-error) 13%, transparent);
-  --destructive: var(--nexus-error);
-  --destructive-foreground: #ffa0a9;
+  --destructive: #ef4444;
+  --destructive-foreground: #fca5a5;
   --border: var(--nexus-line);
-  --input: var(--nexus-line-strong);
-  --ring: #4c80ff;
+  --input: rgb(255 255 255 / 14%);
+  --ring: var(--nexus-blue-hot);
   --update: var(--nexus-blue);
-  --update-foreground: #8eb8ff;
-  --code-background: #070b12;
-  --code-foreground: #e7edf8;
-  --terminal-background: #05060a;
-  --terminal-foreground: #dde6f5;
-  --terminal-cursor: var(--nexus-blue-hot);
-  --terminal-selection-background: rgb(27 92 255 / 30%);
+  --update-foreground: #8ab4ff;
+  --code-background: #151515;
+  --code-foreground: #e5e5e5;
+  --terminal-background: #0d0d0d;
+  --terminal-foreground: #e5e5e5;
+  --terminal-cursor: var(--nexus-blue);
+  --terminal-selection-background: rgb(76 141 255 / 28%);
 
-  --sidebar: #07090e;
-  --sidebar-foreground: #edf1f8;
-  --sidebar-muted-foreground: #8793a8;
-  --sidebar-control-surface: #10151f;
-  --sidebar-row-hover: rgb(255 255 255 / 5%);
-  --sidebar-row-active: rgb(27 92 255 / 20%);
-  --sidebar-row-selected: rgb(27 92 255 / 14%);
+  --sidebar: #0b0b0b;
+  --sidebar-foreground: #ededed;
+  --sidebar-muted-foreground: #8c8c8c;
+  --sidebar-control-surface: #181818;
+  --sidebar-row-hover: rgb(255 255 255 / 6%);
+  --sidebar-row-active: #242424;
+  --sidebar-row-selected: #1c1c1c;
   --sidebar-border: rgb(255 255 255 / 8%);
-  --sidebar-stage-fade: #07090e;
+  --sidebar-stage-fade: #0b0b0b;
 }
 
 body.nexus-app [data-app-sidebar] {
-  --background: #07090e;
-  --foreground: #edf1f8;
-  --card: #07090e;
-  --card-foreground: #edf1f8;
-  --accent: #101b34;
-  --accent-foreground: #f5f7fb;
-  --muted: #0b0f17;
-  --muted-foreground: #8793a8;
+  --background: #0b0b0b;
+  --foreground: #ededed;
+  --card: #0b0b0b;
+  --card-foreground: #ededed;
+  --accent: #242424;
+  --accent-foreground: #f5f5f5;
+  --muted: #141414;
+  --muted-foreground: #8c8c8c;
   --border: rgb(255 255 255 / 8%);
   --input: rgb(255 255 255 / 16%);
-  --sidebar: #07090e;
-  --sidebar-foreground: #edf1f8;
-  --sidebar-muted-foreground: #8793a8;
-  --sidebar-control-surface: #10151f;
-  --sidebar-row-hover: rgb(255 255 255 / 5%);
-  --sidebar-row-active: rgb(27 92 255 / 20%);
-  --sidebar-row-selected: rgb(27 92 255 / 14%);
+  --sidebar: #0b0b0b;
+  --sidebar-foreground: #ededed;
+  --sidebar-muted-foreground: #8c8c8c;
+  --sidebar-control-surface: #181818;
+  --sidebar-row-hover: rgb(255 255 255 / 6%);
+  --sidebar-row-active: #242424;
+  --sidebar-row-selected: #1c1c1c;
   --sidebar-border: rgb(255 255 255 / 8%);
-  --sidebar-stage-fade: #07090e;
-  --secondary-label: #7c899e;
+  --sidebar-stage-fade: #0b0b0b;
+  --secondary-label: #8c8c8c;
 }
 
-/* Upstream derives readable color tokens on :root and [data-app-sidebar].
-   Recompute them wherever NEXUS owns the palette so controls do not inherit
-   the light-theme contrast values. */
+/* Recompute T3's contrast tokens for every subtree that owns our palette. */
 body.nexus-app,
 body.nexus-app [data-app-sidebar] {
   --contrast-toolbar-foreground: color-mix(
@@ -263,180 +257,26 @@ body.nexus-app [data-app-sidebar] {
   );
 }
 
-/* The upstream stage art adds glow and noise; NEXUS keeps the sidebar flat. */
 body.nexus-app .sidebar-stage-backdrop {
   display: none !important;
 }
 
-body.nexus-app ::selection {
-  background: rgb(27 92 255 / 55%);
-  color: #ffffff;
-}
-
-body.nexus-app [data-nexus-home] {
-  background: var(--nexus-ink);
-  color: var(--nexus-white);
-}
-
-/* Workspace */
-
-body.nexus-app [data-chat-header] {
-  border-bottom: 1px solid var(--nexus-line);
-  background: #06080d;
-}
-
-/* Upstream dropdown glass computes a warm oklch tone from the current theme;
-   NEXUS keeps every overlay on its own flat blue-black surface. */
 body.nexus-app .dropdown-glass,
 body.nexus-app [data-thread-details-card] {
-  border: 1px solid var(--nexus-line-strong);
-  border-radius: 2px !important;
-  background: #0a0f18 !important;
-  box-shadow: 0 18px 42px rgb(0 0 0 / 46%);
+  border: 1px solid var(--nexus-line);
+  border-radius: 0.625rem !important;
+  background: var(--nexus-panel-raised) !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
 
-body.nexus-app .chat-markdown {
-  color: #e8eef8;
-  font-size: 0.95rem;
-  line-height: 1.68;
+body.nexus-app [data-chat-header] {
+  border-bottom: 1px solid var(--nexus-line);
+  background: var(--nexus-ink);
 }
 
-body.nexus-app [data-message-role="assistant"] .chat-markdown {
-  padding-left: 16px;
-  border-left: 2px solid rgb(27 92 255 / 55%);
-}
-
-body.nexus-app [data-message-role="assistant"] .chat-markdown :is(h1, h2, h3, h4) {
+body.nexus-app ::selection {
+  background: rgb(76 141 255 / 42%);
   color: #ffffff;
-  letter-spacing: -0.018em;
-}
-
-body.nexus-app [data-user-message-bubble]:has(.user-message-markdown) {
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-right: 3px solid var(--nexus-blue);
-  border-radius: 2px !important;
-  background: #0d1320 !important;
-  padding: 12px 14px 12px 16px !important;
-}
-
-body.nexus-app .user-message-markdown {
-  color: #eef3fb;
-  font-size: 0.94rem;
-  line-height: 1.58;
-}
-
-body.nexus-app .chat-markdown :not(pre) > code,
-body.nexus-app .chat-markdown.user-message-markdown :not(pre) > code {
-  border: 1px solid rgb(61 118 255 / 25%);
-  border-radius: 2px;
-  background: rgb(27 92 255 / 15%);
-  color: #d8e5ff;
-  padding: 0.12em 0.38em;
-}
-
-body.nexus-app .chat-markdown .chat-markdown-codeblock {
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 2px;
-  background: #070b13;
-  box-shadow: none;
-}
-
-body.nexus-app .chat-markdown .chat-markdown-codeblock-header {
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
-  background: #0c111c;
-  padding: 6px 8px 6px 12px;
-  color: #9aa8bf;
-}
-
-body.nexus-app .chat-markdown blockquote {
-  border-inline-start-color: var(--nexus-blue);
-  border-radius: 2px;
-  background: #090d15;
-  padding: 8px 12px;
-}
-
-body.nexus-app [data-slot="composer-shell"] {
-  --chat-composer-glass-surface: #0a0e17;
-  --chat-composer-outline: rgb(255 255 255 / 15%);
-  --chat-composer-highlight: transparent;
-}
-
-body.nexus-app [data-chat-composer-main-surface],
-body.nexus-app [data-slot="composer-host"] {
-  border-radius: 2px !important;
-  box-shadow: none !important;
-}
-
-body.nexus-app [data-chat-composer-main-surface]::after {
-  border-radius: 2px !important;
-  box-shadow: none !important;
-}
-
-body.nexus-app [data-chat-composer-surface] {
-  border-radius: 2px !important;
-  background: #0a0e17;
-  box-shadow: inset 3px 0 0 rgb(27 92 255 / 78%);
-}
-
-body.nexus-app [data-chat-composer-main-surface]:focus-within [data-chat-composer-surface] {
-  box-shadow: inset 3px 0 0 var(--nexus-blue-hot);
-}
-
-body.nexus-app [data-chat-composer-main-surface]:focus-within::after {
-  border-color: var(--nexus-blue) !important;
-}
-
-body.nexus-app .composer-tiptap {
-  color: #edf2fb;
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-body.nexus-app [data-slot="composer-context-strip"] {
-  margin-top: 4px;
-  border-radius: 2px !important;
-  background: transparent;
-}
-
-body.nexus-app [data-chat-composer-actions="right"] button[type="submit"] {
-  border-radius: 2px;
-}
-
-body.nexus-app [data-nexus-draft-hero] {
-  padding-top: 16px;
-}
-
-body.nexus-app [data-nexus-draft-hero]::before {
-  display: block;
-  width: 24px;
-  height: 8px;
-  flex: none;
-  margin: 0 auto 14px;
-  content: "";
-  background: var(--nexus-blue);
-  transform: skewX(-28deg);
-}
-
-body.nexus-app [data-nexus-draft-hero] :is(h1, [data-inline] > span[aria-hidden="true"] > span) {
-  font-family: var(--font-nexus-display);
-  font-size: clamp(2.1rem, 3.4vw, 3.05rem);
-  font-style: italic;
-  font-weight: 800;
-  letter-spacing: 0.005em;
-  line-height: 0.98;
-  text-transform: uppercase;
-}
-
-body.nexus-app [data-nexus-draft-hero] :is(h1, [data-inline]) span {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.nexus-app [data-chat-composer-surface] {
-    transition: none;
-  }
 }
