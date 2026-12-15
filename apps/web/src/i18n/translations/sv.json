@@ -23291,5 +23291,10 @@
   "6d80aa894deeb714": "Inga sessioner än",
   "a9745619848c694a": "Senaste sessionerna",
   "6018d350215e713c": "Läser in sessioner…",
-  "6b502256ba913e7c": "Starta en session ovan så visas den här."
+  "6b502256ba913e7c": "Starta en session ovan så visas den här.",
+  "02a98a0210e3a311": "ej tillg.",
+  "690daf537c41d106": "Kontextanvändning är inte tillgänglig",
+  "31bb86f076ed601a": [["used"], " / ", ["max"]],
+  "69d3ac89d194a12f": "Ingen kontextanvändning har rapporterats än.",
+  "e398ffac9e373fe3": "Kontext"
 }

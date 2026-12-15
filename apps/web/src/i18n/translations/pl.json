@@ -25092,5 +25092,10 @@
   "6d80aa894deeb714": "Brak sesji",
   "a9745619848c694a": "Ostatnie sesje",
   "6018d350215e713c": "Wczytywanie sesji…",
-  "6b502256ba913e7c": "Rozpocznij sesję powyżej, a pojawi się tutaj."
+  "6b502256ba913e7c": "Rozpocznij sesję powyżej, a pojawi się tutaj.",
+  "02a98a0210e3a311": "nd.",
+  "690daf537c41d106": "Użycie kontekstu niedostępne",
+  "31bb86f076ed601a": [["used"], " / ", ["max"]],
+  "69d3ac89d194a12f": "Nie zgłoszono jeszcze użycia kontekstu.",
+  "e398ffac9e373fe3": "Kontekst"
 }

@@ -188,10 +188,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
-    <NexusMark
-      className={cn("min-w-0", onBackdrop ? "text-white" : "text-sidebar-foreground")}
-      markClassName="size-[1.05rem]"
-    />
+    <NexusMark className={cn("min-w-0", onBackdrop ? "text-white" : "text-sidebar-foreground")} />
   );
 }
 

@@ -277,3 +277,166 @@ body.nexus-app [data-nexus-home] {
   background: var(--nexus-ink);
   color: var(--nexus-white);
 }
+
+/* Workspace */
+
+body.nexus-app [data-chat-header] {
+  border-bottom: 1px solid var(--nexus-line);
+  background: #06080d;
+}
+
+/* Upstream dropdown glass computes a warm oklch tone from the current theme;
+   NEXUS keeps every overlay on its own flat blue-black surface. */
+body.nexus-app .dropdown-glass,
+body.nexus-app [data-thread-details-card] {
+  border: 1px solid var(--nexus-line-strong);
+  border-radius: 2px !important;
+  background: #0a0f18 !important;
+  box-shadow: 0 18px 42px rgb(0 0 0 / 46%);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body.nexus-app .chat-markdown {
+  color: #e8eef8;
+  font-size: 0.95rem;
+  line-height: 1.68;
+}
+
+body.nexus-app [data-message-role="assistant"] .chat-markdown {
+  padding-left: 16px;
+  border-left: 2px solid rgb(27 92 255 / 55%);
+}
+
+body.nexus-app [data-message-role="assistant"] .chat-markdown :is(h1, h2, h3, h4) {
+  color: #ffffff;
+  letter-spacing: -0.018em;
+}
+
+body.nexus-app [data-user-message-bubble]:has(.user-message-markdown) {
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-right: 3px solid var(--nexus-blue);
+  border-radius: 2px !important;
+  background: #0d1320 !important;
+  padding: 12px 14px 12px 16px !important;
+}
+
+body.nexus-app .user-message-markdown {
+  color: #eef3fb;
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+body.nexus-app .chat-markdown :not(pre) > code,
+body.nexus-app .chat-markdown.user-message-markdown :not(pre) > code {
+  border: 1px solid rgb(61 118 255 / 25%);
+  border-radius: 2px;
+  background: rgb(27 92 255 / 15%);
+  color: #d8e5ff;
+  padding: 0.12em 0.38em;
+}
+
+body.nexus-app .chat-markdown .chat-markdown-codeblock {
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 2px;
+  background: #070b13;
+  box-shadow: none;
+}
+
+body.nexus-app .chat-markdown .chat-markdown-codeblock-header {
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  background: #0c111c;
+  padding: 6px 8px 6px 12px;
+  color: #9aa8bf;
+}
+
+body.nexus-app .chat-markdown blockquote {
+  border-inline-start-color: var(--nexus-blue);
+  border-radius: 2px;
+  background: #090d15;
+  padding: 8px 12px;
+}
+
+body.nexus-app [data-slot="composer-shell"] {
+  --chat-composer-glass-surface: #0a0e17;
+  --chat-composer-outline: rgb(255 255 255 / 15%);
+  --chat-composer-highlight: transparent;
+}
+
+body.nexus-app [data-chat-composer-main-surface],
+body.nexus-app [data-slot="composer-host"] {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+body.nexus-app [data-chat-composer-main-surface]::after {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+
+body.nexus-app [data-chat-composer-surface] {
+  border-radius: 2px !important;
+  background: #0a0e17;
+  box-shadow: inset 3px 0 0 rgb(27 92 255 / 78%);
+}
+
+body.nexus-app [data-chat-composer-main-surface]:focus-within [data-chat-composer-surface] {
+  box-shadow: inset 3px 0 0 var(--nexus-blue-hot);
+}
+
+body.nexus-app [data-chat-composer-main-surface]:focus-within::after {
+  border-color: var(--nexus-blue) !important;
+}
+
+body.nexus-app .composer-tiptap {
+  color: #edf2fb;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+body.nexus-app [data-slot="composer-context-strip"] {
+  margin-top: 4px;
+  border-radius: 2px !important;
+  background: transparent;
+}
+
+body.nexus-app [data-chat-composer-actions="right"] button[type="submit"] {
+  border-radius: 2px;
+}
+
+body.nexus-app [data-nexus-draft-hero] {
+  padding-top: 16px;
+}
+
+body.nexus-app [data-nexus-draft-hero]::before {
+  display: block;
+  width: 24px;
+  height: 8px;
+  flex: none;
+  margin: 0 auto 14px;
+  content: "";
+  background: var(--nexus-blue);
+  transform: skewX(-28deg);
+}
+
+body.nexus-app [data-nexus-draft-hero] :is(h1, [data-inline] > span[aria-hidden="true"] > span) {
+  font-family: var(--font-nexus-display);
+  font-size: clamp(2.1rem, 3.4vw, 3.05rem);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+body.nexus-app [data-nexus-draft-hero] :is(h1, [data-inline]) span {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.nexus-app [data-chat-composer-surface] {
+    transition: none;
+  }
+}

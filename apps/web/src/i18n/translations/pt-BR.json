@@ -23458,5 +23458,10 @@
   "6d80aa894deeb714": "Nenhuma sessão ainda",
   "a9745619848c694a": "Sessões recentes",
   "6018d350215e713c": "Carregando sessões…",
-  "6b502256ba913e7c": "Inicie uma sessão acima e ela aparecerá aqui."
+  "6b502256ba913e7c": "Inicie uma sessão acima e ela aparecerá aqui.",
+  "02a98a0210e3a311": "n/d",
+  "690daf537c41d106": "Uso de contexto indisponível",
+  "31bb86f076ed601a": [["used"], " / ", ["max"]],
+  "69d3ac89d194a12f": "Nenhum uso de contexto foi informado ainda.",
+  "e398ffac9e373fe3": "Contexto"
 }

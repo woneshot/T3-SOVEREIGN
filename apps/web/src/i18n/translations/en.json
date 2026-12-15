@@ -23150,5 +23150,10 @@
   "6d80aa894deeb714": "No sessions yet",
   "a9745619848c694a": "Recent sessions",
   "6018d350215e713c": "Loading sessions…",
-  "6b502256ba913e7c": "Start a session above and it will appear here."
+  "6b502256ba913e7c": "Start a session above and it will appear here.",
+  "02a98a0210e3a311": "n/a",
+  "690daf537c41d106": "Context usage unavailable",
+  "31bb86f076ed601a": [["used"], " / ", ["max"]],
+  "69d3ac89d194a12f": "No context usage reported yet.",
+  "e398ffac9e373fe3": "Context"
 }
