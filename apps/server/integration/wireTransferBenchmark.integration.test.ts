@@ -160,6 +160,7 @@ import * as ProjectCloneTracker from "../src/project/ProjectCloneTracker.ts";
 import * as ProjectEnrichmentService from "../src/project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "../src/project/ProjectFaviconResolver.ts";
 import * as ProjectService from "../src/project/ProjectService.ts";
+import * as ProjectIntelligence from "../src/intelligence/ProjectIntelligence.ts";
 import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
 import * as ThreadWorkspaceService from "../src/project/ThreadWorkspaceService.ts";
@@ -1437,6 +1438,11 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         layerEnrichment,
         Layer.succeed(TerminalManager.TerminalManager, terminalManager),
         Layer.mock(Orchestrator.OrchestratorV2)({}),
+        Layer.succeed(ProjectIntelligence.ProjectIntelligence, {
+          inspect: () => Effect.die("Project Intelligence is unused by the wire benchmark."),
+          refresh: () => Effect.die("Project Intelligence is unused by the wire benchmark."),
+          contextPack: () => Effect.die("Project Intelligence is unused by the wire benchmark."),
+        }),
         Layer.mock(PullRequestService.PullRequestService)({
           diff: () => Effect.succeed(prDiffFixture),
         }),

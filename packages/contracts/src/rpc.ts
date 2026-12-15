@@ -515,6 +515,15 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  ProjectIntelligenceContextPackInput,
+  ProjectIntelligenceContextPackResult,
+  ProjectIntelligenceError,
+  ProjectIntelligenceInspectInput,
+  ProjectIntelligenceRefreshInput,
+  ProjectIntelligenceRefreshResult,
+  ProjectIntelligenceState,
+} from "./intelligence.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -528,6 +537,9 @@ export const WS_METHODS = {
   projectsCreateNew: "projects.createNew",
   projectsCreateFromThread: "projects.createFromThread",
   threadsMoveWorkspace: "threads.moveWorkspace",
+  projectIntelligenceInspect: "projectIntelligence.inspect",
+  projectIntelligenceRefresh: "projectIntelligence.refresh",
+  projectIntelligenceContextPack: "projectIntelligence.contextPack",
 
   shellOpenInEditor: "shell.openInEditor",
 
@@ -1823,6 +1835,24 @@ const WsProjectsCreateFromThreadRpc = Rpc.make(WS_METHODS.projectsCreateFromThre
   error: Schema.Union([OrchestrationDispatchCommandError, EnvironmentAuthorizationError]),
 });
 
+const WsProjectIntelligenceInspectRpc = Rpc.make(WS_METHODS.projectIntelligenceInspect, {
+  payload: ProjectIntelligenceInspectInput,
+  success: ProjectIntelligenceState,
+  error: Schema.Union([ProjectIntelligenceError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectIntelligenceRefreshRpc = Rpc.make(WS_METHODS.projectIntelligenceRefresh, {
+  payload: ProjectIntelligenceRefreshInput,
+  success: ProjectIntelligenceRefreshResult,
+  error: Schema.Union([ProjectIntelligenceError, EnvironmentAuthorizationError]),
+});
+
+const WsProjectIntelligenceContextPackRpc = Rpc.make(WS_METHODS.projectIntelligenceContextPack, {
+  payload: ProjectIntelligenceContextPackInput,
+  success: ProjectIntelligenceContextPackResult,
+  error: Schema.Union([ProjectIntelligenceError, EnvironmentAuthorizationError]),
+});
+
 export const ThreadWorkspaceDestination = Schema.Union([
   Schema.Struct({ type: Schema.Literal("project"), projectId: ProjectId }),
   Schema.Struct({ type: Schema.Literal("scratch") }),
@@ -2864,6 +2894,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsProjectsCreateNewRpc,
   WsProjectsCreateFromThreadRpc,
   WsThreadsMoveWorkspaceRpc,
+  WsProjectIntelligenceInspectRpc,
+  WsProjectIntelligenceRefreshRpc,
+  WsProjectIntelligenceContextPackRpc,
   WsProjectsWriteFileRpc,
   WsProjectsMutateRpc,
   WsShellOpenInEditorRpc,

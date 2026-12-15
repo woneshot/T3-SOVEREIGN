@@ -64,6 +64,7 @@ import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  BookOpenIcon,
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -2028,6 +2029,26 @@ function OpenCommandPaletteDialog(props: {
     icon: <PanelsTopLeftIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/agents" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:intelligence",
+    searchTerms: [
+      "intelligence",
+      "memory",
+      "handoff",
+      "project state",
+      "codex",
+      "astra",
+      "context pack",
+      "agents.md",
+    ],
+    title: gt`Open project intelligence`,
+    icon: <BookOpenIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/intelligence" });
     },
   });
 
