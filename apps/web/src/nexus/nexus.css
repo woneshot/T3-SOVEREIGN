@@ -1,0 +1,279 @@
+:root {
+  --font-nexus-display: "Barlow Condensed", "Arial Narrow", "Bahnschrift Condensed", sans-serif;
+}
+
+body.nexus-app {
+  color-scheme: dark;
+  --nexus-ink: #05060a;
+  --nexus-ink-raised: #090b11;
+  --nexus-panel: #0b0e15;
+  --nexus-panel-raised: #11151e;
+  --nexus-line: rgb(255 255 255 / 9%);
+  --nexus-line-strong: rgb(255 255 255 / 16%);
+  --nexus-white: #f5f7fb;
+  --nexus-text-soft: #c9d1df;
+  --nexus-muted: #919caf;
+  --nexus-dim: #6e798c;
+  --nexus-blue: #1b5cff;
+  --nexus-blue-hot: #3d76ff;
+  --nexus-blue-deep: #123bb4;
+  --nexus-cyan: #78d6ff;
+  --nexus-warning: #ffc857;
+  --nexus-error: #ff6472;
+  --nexus-success: #49d3a4;
+
+  /* Map the NEXUS palette into T3 semantic tokens so every upstream surface stays legible. */
+  --radius: 0.25rem;
+  --control-radius: 0.2rem;
+  --glass-blur: 0px;
+  --glass-opacity: 100%;
+  --glass-saturation: 1;
+  --app-chrome-background: var(--nexus-ink);
+  --background: var(--nexus-ink);
+  --foreground: var(--nexus-white);
+  --card: var(--nexus-panel);
+  --card-foreground: var(--nexus-white);
+  --popover: var(--nexus-panel-raised);
+  --popover-foreground: var(--nexus-white);
+  --surface-raised: #0e131d;
+  --primary: var(--nexus-blue);
+  --primary-foreground: #ffffff;
+  --secondary: #151c2a;
+  --secondary-foreground: var(--nexus-white);
+  --muted: #0d1119;
+  --muted-foreground: var(--nexus-muted);
+  --placeholder: #778398;
+  --secondary-label: #8692a6;
+  --icon-muted: #8996aa;
+  --accent: #13203d;
+  --accent-foreground: var(--nexus-white);
+  --message-surface: #111823;
+  --message-foreground: var(--nexus-white);
+  --message-action: var(--nexus-blue);
+  --message-action-foreground: #ffffff;
+  --message-action-hover: var(--nexus-blue-hot);
+  --info: var(--nexus-blue);
+  --info-foreground: #8eb8ff;
+  --success: var(--nexus-success);
+  --success-foreground: #8de7c7;
+  --warning: var(--nexus-warning);
+  --warning-foreground: #ffd986;
+  --warning-surface: color-mix(in srgb, var(--nexus-warning) 13%, transparent);
+  --error: var(--nexus-error);
+  --error-foreground: #ffa0a9;
+  --tool-error-icon: #ffa0a9;
+  --error-surface: color-mix(in srgb, var(--nexus-error) 13%, transparent);
+  --destructive: var(--nexus-error);
+  --destructive-foreground: #ffa0a9;
+  --border: var(--nexus-line);
+  --input: var(--nexus-line-strong);
+  --ring: #4c80ff;
+  --update: var(--nexus-blue);
+  --update-foreground: #8eb8ff;
+  --code-background: #070b12;
+  --code-foreground: #e7edf8;
+  --terminal-background: #05060a;
+  --terminal-foreground: #dde6f5;
+  --terminal-cursor: var(--nexus-blue-hot);
+  --terminal-selection-background: rgb(27 92 255 / 30%);
+
+  --sidebar: #07090e;
+  --sidebar-foreground: #edf1f8;
+  --sidebar-muted-foreground: #8793a8;
+  --sidebar-control-surface: #10151f;
+  --sidebar-row-hover: rgb(255 255 255 / 5%);
+  --sidebar-row-active: rgb(27 92 255 / 20%);
+  --sidebar-row-selected: rgb(27 92 255 / 14%);
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-stage-fade: #07090e;
+}
+
+body.nexus-app [data-app-sidebar] {
+  --background: #07090e;
+  --foreground: #edf1f8;
+  --card: #07090e;
+  --card-foreground: #edf1f8;
+  --accent: #101b34;
+  --accent-foreground: #f5f7fb;
+  --muted: #0b0f17;
+  --muted-foreground: #8793a8;
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 16%);
+  --sidebar: #07090e;
+  --sidebar-foreground: #edf1f8;
+  --sidebar-muted-foreground: #8793a8;
+  --sidebar-control-surface: #10151f;
+  --sidebar-row-hover: rgb(255 255 255 / 5%);
+  --sidebar-row-active: rgb(27 92 255 / 20%);
+  --sidebar-row-selected: rgb(27 92 255 / 14%);
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-stage-fade: #07090e;
+  --secondary-label: #7c899e;
+}
+
+/* Upstream derives readable color tokens on :root and [data-app-sidebar].
+   Recompute them wherever NEXUS owns the palette so controls do not inherit
+   the light-theme contrast values. */
+body.nexus-app,
+body.nexus-app [data-app-sidebar] {
+  --contrast-toolbar-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--toolbar-foreground) var(--appearance-contrast-base),
+      var(--toolbar-background)
+    ),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-toolbar-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--toolbar-border) var(--appearance-contrast-base), transparent),
+    var(--toolbar-foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-toolbar-control-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--toolbar-control-foreground) var(--appearance-contrast-base),
+      var(--toolbar-control)
+    ),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-input: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--input) var(--appearance-contrast-base), transparent),
+    var(--foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-accent: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--accent) var(--appearance-contrast-base), transparent),
+    var(--foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-ring: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--ring) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-border-boost)
+  );
+  --contrast-command-selected: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--contrast-foreground) 6%, transparent),
+    var(--foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-command-highlight: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--contrast-foreground) 9%, transparent),
+    var(--foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--border) var(--appearance-contrast-base), transparent),
+    var(--foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--foreground) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-muted-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--muted-foreground) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-placeholder: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--placeholder) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-secondary-label: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--secondary-label) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-icon-muted: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--icon-muted) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-card-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--card-foreground) var(--appearance-contrast-base), var(--card)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-popover-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--popover-foreground) var(--appearance-contrast-base), var(--popover)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-accent-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--accent-foreground) var(--appearance-contrast-base), var(--accent)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-secondary-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--secondary-foreground) var(--appearance-contrast-base),
+      var(--secondary)
+    ),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-message-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--message-foreground) var(--appearance-contrast-base),
+      var(--message-surface)
+    ),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-sidebar-foreground: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--sidebar-foreground) var(--appearance-contrast-base), var(--sidebar)),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-sidebar-muted-foreground: color-mix(
+    in oklab,
+    color-mix(
+      in oklab,
+      var(--sidebar-muted-foreground) var(--appearance-contrast-base),
+      var(--sidebar)
+    ),
+    var(--appearance-contrast-target) var(--appearance-contrast-boost)
+  );
+  --contrast-sidebar-border: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--sidebar-border) var(--appearance-contrast-base), transparent),
+    var(--sidebar-foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-sidebar-row-hover: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--sidebar-row-hover) var(--appearance-contrast-base), transparent),
+    var(--sidebar-foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-sidebar-row-active: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--sidebar-row-active) var(--appearance-contrast-base), transparent),
+    var(--sidebar-foreground) var(--appearance-contrast-border-boost)
+  );
+  --contrast-sidebar-row-selected: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--sidebar-row-selected) var(--appearance-contrast-base), transparent),
+    var(--sidebar-foreground) var(--appearance-contrast-border-boost)
+  );
+}
+
+/* The upstream stage art adds glow and noise; NEXUS keeps the sidebar flat. */
+body.nexus-app .sidebar-stage-backdrop {
+  display: none !important;
+}
+
+body.nexus-app ::selection {
+  background: rgb(27 92 255 / 55%);
+  color: #ffffff;
+}
+
+body.nexus-app [data-nexus-home] {
+  background: var(--nexus-ink);
+  color: var(--nexus-white);
+}

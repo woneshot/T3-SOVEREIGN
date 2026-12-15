@@ -9145,9 +9145,6 @@
   "32f0bf2767460473": "Recharger l’app",
   "636ff2633ab8e813": "Utiliser le frontend intégré",
   "e1ee7933d7e81c9e": "Rapport d’erreur",
-  "dc51ec5b41e61ba0": "Accueil",
-  "a1c2e064ead9e88d": "Impossible de démarrer un nouveau fil",
-  "c9f0735ef91f895b": "Le projet est toujours disponible. Essayez de rouvrir le brouillon.",
   "b3036052b23a9f21": "Impossible d’ouvrir le lien",
   "967eb96bfc72256f": ["Reconnectez ", ["label"], " pour configurer ses fournisseurs."],
   "e005ab50ede7a5e6": "Connectez un environnement pour configurer ses fournisseurs.",
@@ -16022,7 +16019,16 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "seconde",
+        "other": "secondes"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -21468,7 +21474,6 @@
   "5d79960ab601b701": "Choisir un raccourci",
   "2fbd421139ce3c29": "Revenir en arrière",
   "c4828c33d09ed09c": "Avancer",
-  "18600b36873c0a35": "Accueil T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23528,5 +23533,29 @@
   "020d18c320e5dd3f": "Descendre",
   "f706aecb14cff5d5": ["Entrée : ", ["tokens"], ", ", ["cached"], " en cache"],
   "4dfea773d58f15a8": ["Entrée : ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Sortie : ", ["tokens"]],
+  "44b7c08477214aeb": "Demande",
+  "a945a6b908426a80": "Limite atteinte",
+  "50cd6abe5ed4b635": "Projet pour la nouvelle session",
+  "f535c9ef5a143254": "Prompt pour la nouvelle session",
+  "7d9a0e7ace490209": "Décrivez la tâche",
+  "95b073613e3f05cc": "Session sans titre",
+  "39a29036e55bfd79": ["Nouvelle session dans ", ["project"]],
+  "e13121c85b52f04a": "Projet inconnu",
+  "ca749b12449e9284": "Accueil",
+  "5a5d9be1bd5e6980": "Commandes",
+  "8f26e3a2605b17dc": "Nouvelle session",
+  "ee15f8c72b92f326": "Chargement des projets…",
+  "3beccc941aa98ee8": "Ajoutez un projet pour démarrer une session.",
+  "f47bff67908f7c42": "Entrée pour démarrer · Maj+Entrée pour une nouvelle ligne",
+  "5a22eca31d3c323b": "Impossible d’ouvrir la session. Réessayez.",
+  "bba1e3a22505b87f": "Démarrage…",
+  "d3f6164f8c060c3e": "Démarrer la session",
+  "43092066c15f3d4e": "Ouvrir la session",
+  "3a16e63273d7d383": "Projets",
+  "9f90d63bcad3e2a7": "Gérer",
+  "6d80aa894deeb714": "Aucune session pour l’instant",
+  "a9745619848c694a": "Sessions récentes",
+  "6018d350215e713c": "Chargement des sessions…",
+  "6b502256ba913e7c": "Démarrez une session ci-dessus et elle apparaîtra ici."
 }

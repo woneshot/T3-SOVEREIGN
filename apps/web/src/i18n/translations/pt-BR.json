@@ -9126,9 +9126,6 @@
   "32f0bf2767460473": "Recarregar o app",
   "636ff2633ab8e813": "Usar o frontend incluído",
   "e1ee7933d7e81c9e": "Relatório de erro",
-  "dc51ec5b41e61ba0": "Início",
-  "a1c2e064ead9e88d": "Não foi possível iniciar uma nova thread",
-  "c9f0735ef91f895b": "O projeto continua disponível. Tente abrir o rascunho novamente.",
   "b3036052b23a9f21": "Não foi possível abrir o link",
   "967eb96bfc72256f": ["Reconecte ", ["label"], " para configurar os provedores."],
   "e005ab50ede7a5e6": "Conecte um ambiente para configurar os provedores.",
@@ -15981,7 +15978,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -21376,7 +21382,6 @@
   "5d79960ab601b701": "Escolher atalho",
   "2fbd421139ce3c29": "Voltar",
   "c4828c33d09ed09c": "Avançar",
-  "18600b36873c0a35": "Início do T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23429,5 +23434,29 @@
   "020d18c320e5dd3f": "Mover para baixo",
   "f706aecb14cff5d5": ["Entrada: ", ["tokens"], ", ", ["cached"], " em cache"],
   "4dfea773d58f15a8": ["Entrada: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Saída: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Saída: ", ["tokens"]],
+  "44b7c08477214aeb": "Pedido",
+  "a945a6b908426a80": "Limite atingido",
+  "50cd6abe5ed4b635": "Projeto para a nova sessão",
+  "f535c9ef5a143254": "Prompt para a nova sessão",
+  "7d9a0e7ace490209": "Descreva a tarefa",
+  "95b073613e3f05cc": "Sessão sem título",
+  "39a29036e55bfd79": ["Nova sessão em ", ["project"]],
+  "e13121c85b52f04a": "Projeto desconhecido",
+  "ca749b12449e9284": "Início",
+  "5a5d9be1bd5e6980": "Comandos",
+  "8f26e3a2605b17dc": "Nova sessão",
+  "ee15f8c72b92f326": "Carregando projetos…",
+  "3beccc941aa98ee8": "Adicione um projeto para iniciar uma sessão.",
+  "f47bff67908f7c42": "Enter para iniciar · Shift+Enter para uma nova linha",
+  "5a22eca31d3c323b": "Não foi possível abrir a sessão. Tente novamente.",
+  "bba1e3a22505b87f": "Iniciando…",
+  "d3f6164f8c060c3e": "Iniciar sessão",
+  "43092066c15f3d4e": "Abrir sessão",
+  "3a16e63273d7d383": "Projetos",
+  "9f90d63bcad3e2a7": "Gerenciar",
+  "6d80aa894deeb714": "Nenhuma sessão ainda",
+  "a9745619848c694a": "Sessões recentes",
+  "6018d350215e713c": "Carregando sessões…",
+  "6b502256ba913e7c": "Inicie uma sessão acima e ela aparecerá aqui."
 }

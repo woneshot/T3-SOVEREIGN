@@ -10039,9 +10039,6 @@
   "32f0bf2767460473": "Odśwież aplikację",
   "636ff2633ab8e813": "Użyj wbudowanego frontendu",
   "e1ee7933d7e81c9e": "Raport o błędach",
-  "dc51ec5b41e61ba0": "Strona główna",
-  "a1c2e064ead9e88d": "Nie udało się rozpocząć nowego wątku",
-  "c9f0735ef91f895b": "Projekt jest nadal dostępny. Spróbuj otworzyć szkic ponownie.",
   "b3036052b23a9f21": "Nie udało się otworzyć linku",
   "967eb96bfc72256f": ["Połącz ponownie ", ["label"], ", aby skonfigurować jego dostawców."],
   "e005ab50ede7a5e6": "Połącz środowisko, aby skonfigurować jego dostawców.",
@@ -17295,7 +17292,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -22882,7 +22884,6 @@
   "5d79960ab601b701": "Wybierz skrót",
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
-  "18600b36873c0a35": "Strona główna T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -25067,5 +25068,29 @@
   "020d18c320e5dd3f": "Przenieś niżej",
   "f706aecb14cff5d5": ["Wejście: ", ["tokens"], ", ", ["cached"], " z pamięci podręcznej"],
   "4dfea773d58f15a8": ["Wejście: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]],
+  "44b7c08477214aeb": "Żądanie",
+  "a945a6b908426a80": "Osiągnięto limit",
+  "50cd6abe5ed4b635": "Projekt dla nowej sesji",
+  "f535c9ef5a143254": "Prompt dla nowej sesji",
+  "7d9a0e7ace490209": "Opisz zadanie",
+  "95b073613e3f05cc": "Sesja bez nazwy",
+  "39a29036e55bfd79": ["Nowa sesja w projekcie ", ["project"]],
+  "e13121c85b52f04a": "Nieznany projekt",
+  "ca749b12449e9284": "Strona główna",
+  "5a5d9be1bd5e6980": "Polecenia",
+  "8f26e3a2605b17dc": "Nowa sesja",
+  "ee15f8c72b92f326": "Wczytywanie projektów…",
+  "3beccc941aa98ee8": "Dodaj projekt, aby rozpocząć sesję.",
+  "f47bff67908f7c42": "Enter, aby rozpocząć · Shift+Enter, aby dodać nową linię",
+  "5a22eca31d3c323b": "Nie udało się otworzyć sesji. Spróbuj ponownie.",
+  "bba1e3a22505b87f": "Uruchamianie…",
+  "d3f6164f8c060c3e": "Rozpocznij sesję",
+  "43092066c15f3d4e": "Otwórz sesję",
+  "3a16e63273d7d383": "Projekty",
+  "9f90d63bcad3e2a7": "Zarządzaj",
+  "6d80aa894deeb714": "Brak sesji",
+  "a9745619848c694a": "Ostatnie sesje",
+  "6018d350215e713c": "Wczytywanie sesji…",
+  "6b502256ba913e7c": "Rozpocznij sesję powyżej, a pojawi się tutaj."
 }

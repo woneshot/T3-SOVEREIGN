@@ -8943,9 +8943,6 @@
   "32f0bf2767460473": "Reload app",
   "636ff2633ab8e813": "Use bundled frontend",
   "e1ee7933d7e81c9e": "Error report",
-  "dc51ec5b41e61ba0": "Home",
-  "a1c2e064ead9e88d": "Couldn’t start a new thread",
-  "c9f0735ef91f895b": "The project is still available. Try opening the draft again.",
   "b3036052b23a9f21": "Could not open the link",
   "967eb96bfc72256f": ["Reconnect ", ["label"], " to set up its providers."],
   "e005ab50ede7a5e6": "Connect an environment to set up its providers.",
@@ -15751,7 +15748,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -21089,7 +21095,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -23121,5 +23126,29 @@
   "020d18c320e5dd3f": "Move down",
   "f706aecb14cff5d5": ["Input: ", ["tokens"], ", ", ["cached"], " cached"],
   "4dfea773d58f15a8": ["Input: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Output: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Output: ", ["tokens"]],
+  "44b7c08477214aeb": "Request",
+  "a945a6b908426a80": "Limit reached",
+  "50cd6abe5ed4b635": "Project for the new session",
+  "f535c9ef5a143254": "Prompt for the new session",
+  "7d9a0e7ace490209": "Describe the task",
+  "95b073613e3f05cc": "Untitled session",
+  "39a29036e55bfd79": ["Start a new session in ", ["project"]],
+  "e13121c85b52f04a": "Unknown project",
+  "ca749b12449e9284": "Home",
+  "5a5d9be1bd5e6980": "Commands",
+  "8f26e3a2605b17dc": "New session",
+  "ee15f8c72b92f326": "Loading projects…",
+  "3beccc941aa98ee8": "Add a project to start a session.",
+  "f47bff67908f7c42": "Enter to start · Shift+Enter for a new line",
+  "5a22eca31d3c323b": "Could not open a session. Try again.",
+  "bba1e3a22505b87f": "Starting…",
+  "d3f6164f8c060c3e": "Start session",
+  "43092066c15f3d4e": "Open session",
+  "3a16e63273d7d383": "Projects",
+  "9f90d63bcad3e2a7": "Manage",
+  "6d80aa894deeb714": "No sessions yet",
+  "a9745619848c694a": "Recent sessions",
+  "6018d350215e713c": "Loading sessions…",
+  "6b502256ba913e7c": "Start a session above and it will appear here."
 }
