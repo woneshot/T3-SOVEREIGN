@@ -42,6 +42,7 @@ import {
   EMPTY_TASKS_JSON,
   EMPTY_VALIDATION_JSON,
   evaluateFreshness,
+  extractReadmeSummary,
   isProjectIntelligencePath,
   isTopLevelDirectoryCandidate,
   limitGitChangedFiles,
@@ -120,6 +121,7 @@ function parsePackageManifest(content: string): PackageManifestFacts | null {
   const record = parsed as Record<string, unknown>;
   const name = typeof record.name === "string" ? record.name : null;
   const description = typeof record.description === "string" ? record.description : null;
+  const packageManager = typeof record.packageManager === "string" ? record.packageManager : null;
   const scriptsRecord =
     typeof record.scripts === "object" && record.scripts !== null && !Array.isArray(record.scripts)
       ? (record.scripts as Record<string, unknown>)
@@ -141,6 +143,7 @@ function parsePackageManifest(content: string): PackageManifestFacts | null {
     description,
     scripts,
     dependencies: [...dependencyNames].toSorted((left, right) => left.localeCompare(right)),
+    packageManager,
   };
 }
 
@@ -413,6 +416,10 @@ const make = Effect.gen(function* () {
     );
     const entryPointCandidates = [
       "package.json",
+      "pnpm-workspace.yaml",
+      "tsconfig.base.json",
+      "tsconfig.json",
+      "vite.config.ts",
       "README.md",
       "AGENTS.md",
       "t3.json",
@@ -454,10 +461,19 @@ const make = Effect.gen(function* () {
       );
       if (packageContent !== null) packageJson = parsePackageManifest(packageContent);
     }
+    const readmeContent = presentFiles.has("README.md")
+      ? yield* readOptionalText(
+          projectId,
+          path.join(workspaceRoot, "README.md"),
+          "README.md",
+          "read project README",
+        )
+      : null;
     return buildProjectFacts({
       rootName: path.basename(workspaceRoot),
       rootDirectoryNames: directoryNames,
       packageJson,
+      readme: extractReadmeSummary(readmeContent),
       presentFiles,
     });
   });

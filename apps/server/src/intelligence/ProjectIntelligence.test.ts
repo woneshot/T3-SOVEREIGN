@@ -103,7 +103,6 @@ const initializeRepository = Effect.fnUntraced(function* (workspaceRoot: string)
     `${JSON.stringify(
       {
         name: "intelligence-demo",
-        description: "Demo project for Project Intelligence tests.",
         scripts: { test: "vitest run", build: "vite build" },
         dependencies: { react: "^19.0.0" },
         devDependencies: { typescript: "^5.9.0", vite: "^7.0.0" },
@@ -115,6 +114,10 @@ const initializeRepository = Effect.fnUntraced(function* (workspaceRoot: string)
   yield* fileSystem.writeFileString(
     path.join(workspaceRoot, "AGENTS.md"),
     "# Project rules\n\nKeep this existing instruction.\n",
+  );
+  yield* fileSystem.writeFileString(
+    path.join(workspaceRoot, "README.md"),
+    "# Atlas Demo\n\nA small project used to verify Project Intelligence without touching the T3 Code checkout.\n",
   );
   yield* fileSystem.makeDirectory(path.join(workspaceRoot, "src"), { recursive: true });
   yield* fileSystem.writeFileString(
@@ -185,6 +188,10 @@ it.layer(NodeServices.layer)("ProjectIntelligence", (it) => {
         );
         assert.include(startHere, "Branch: `main`");
         assert.include(startHere, "intelligence-demo");
+        assert.include(
+          startHere,
+          "A small project used to verify Project Intelligence without touching the T3 Code checkout.",
+        );
 
         const activeWork = yield* fileSystem.readFileString(
           path.join(workspaceRoot, ".ai", "ACTIVE_WORK.json"),

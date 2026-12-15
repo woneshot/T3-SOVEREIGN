@@ -169,13 +169,76 @@ export interface PackageManifestFacts {
   readonly description: string | null;
   readonly scripts: ReadonlyArray<{ readonly name: string; readonly command: string }>;
   readonly dependencies: ReadonlyArray<string>;
+  readonly packageManager: string | null;
 }
 
 export interface ProjectFactInputs {
   readonly rootName: string;
   readonly rootDirectoryNames: ReadonlyArray<string>;
   readonly packageJson: PackageManifestFacts | null;
+  readonly readme: ReadmeSummary | null;
   readonly presentFiles: ReadonlySet<string>;
+}
+
+export interface ReadmeSummary {
+  readonly title: string | null;
+  readonly description: string | null;
+}
+
+function cleanReadmeText(value: string): string {
+  return value
+    .replace(/<[^>]+>/g, " ")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_>#]/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function extractReadmeSummary(content: string | null): ReadmeSummary {
+  if (content === null || content.trim() === "") return { title: null, description: null };
+  const normalized = normalizeLineEndings(content).replace(/<!--[\s\S]*?-->/g, "");
+  const headingMatch =
+    /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(normalized) ?? /^#\s+(.+)$/m.exec(normalized);
+  const title = headingMatch === null ? null : cleanReadmeText(headingMatch[1] ?? "") || null;
+  if (headingMatch === null || title === null) return { title, description: null };
+  const afterHeading = normalized.slice((headingMatch.index ?? 0) + headingMatch[0].length);
+  const paragraphMatch = /<p[^>]*>([\s\S]*?)<\/p>/i.exec(afterHeading);
+  let description: string | null = null;
+  if (paragraphMatch !== null) {
+    const rawParagraph = paragraphMatch[1] ?? "";
+    const cleaned = cleanReadmeText(rawParagraph);
+    if (cleaned.length > 0 && !/^\[!\[|^!\[/.test(rawParagraph.trim())) {
+      description = cleaned.slice(0, 280);
+    }
+  }
+  if (description === null) {
+    const lines = afterHeading.split("\n").map((line) => line.trim());
+    for (const line of lines) {
+      if (
+        line.length === 0 ||
+        line.startsWith("<") ||
+        line.startsWith("#") ||
+        line.startsWith("```") ||
+        line.startsWith("[![") ||
+        line.startsWith("![")
+      ) {
+        continue;
+      }
+      const cleaned = cleanReadmeText(line);
+      if (cleaned.length > 0) {
+        description = cleaned.slice(0, 280);
+        break;
+      }
+    }
+  }
+  return { title, description };
 }
 
 const STACK_MARKERS: ReadonlyArray<readonly [string, string]> = [
@@ -192,6 +255,10 @@ const STACK_MARKERS: ReadonlyArray<readonly [string, string]> = [
 
 const ENTRY_POINT_FILES: ReadonlyArray<string> = [
   "package.json",
+  "pnpm-workspace.yaml",
+  "tsconfig.base.json",
+  "tsconfig.json",
+  "vite.config.ts",
   "README.md",
   "AGENTS.md",
   "t3.json",
@@ -236,8 +303,18 @@ export function buildProjectFacts(input: ProjectFactInputs): ProjectIntelligence
   for (const [marker, label] of STACK_MARKERS) {
     if (dependencyNames.has(marker)) addStack(label);
   }
-  if (input.presentFiles.has("tsconfig.json") || dependencyNames.has("typescript")) {
+  if (
+    input.presentFiles.has("tsconfig.json") ||
+    input.presentFiles.has("tsconfig.base.json") ||
+    dependencyNames.has("typescript")
+  ) {
     addStack("TypeScript");
+  }
+  if (
+    input.presentFiles.has("pnpm-workspace.yaml") ||
+    input.packageJson?.packageManager?.startsWith("pnpm") === true
+  ) {
+    addStack("pnpm");
   }
   if (input.presentFiles.has("project.godot")) addStack("Godot");
   if (input.presentFiles.has("Cargo.toml")) addStack("Rust");
@@ -261,8 +338,8 @@ export function buildProjectFacts(input: ProjectFactInputs): ProjectIntelligence
   const entryPoints = ENTRY_POINT_FILES.filter((file) => input.presentFiles.has(file));
 
   return {
-    name: input.packageJson?.name ?? input.rootName,
-    description: input.packageJson?.description ?? null,
+    name: input.packageJson?.name ?? input.readme?.title ?? input.rootName,
+    description: input.packageJson?.description ?? input.readme?.description ?? null,
     detectedStacks: stacks,
     scripts: input.packageJson?.scripts ?? [],
     topLevelDirectories,
