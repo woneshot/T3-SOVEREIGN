@@ -11,16 +11,30 @@
     {
       "name": "changed-file-checks",
       "status": "partial",
-      "command": "vp run check:changed HEAD --compact",
-      "summary": "Format, typecheck, Knip, GraphQL, i18n, Astro, and React Compiler passed. 260 of 261 affected tests passed; one pre-existing Windows symlink test failed with EPERM in apps/server/src/ws.test.ts.",
-      "checkedAt": "2026-12-15T22:57:00.000Z"
+      "command": "vp run check:changed c8117171 --compact",
+      "summary": "Format, typecheck, Knip, GraphQL, i18n, Astro, and React Compiler passed. 406 of 407 affected tests passed; the single failure is the pre-existing Windows symlink EPERM in apps/server/src/ws.test.ts. The unused patches step failed on the existing Node 24 vs 26 / apps/docs peer-dependency setup.",
+      "checkedAt": "2026-12-16T01:10:00.000Z"
+    },
+    {
+      "name": "execution-profile-tests",
+      "status": "passed",
+      "command": "vp test run apps/web/src/composerDraftStore.test.ts apps/web/src/components/composerFooterLayout.test.ts packages/shared/src/executionProfiles.test.ts packages/shared/src/composerContextReferences.test.ts packages/contracts/src/settings.test.ts",
+      "summary": "5 test files, 100 tests passed. MCP service tests (58), project handler tests (14), AgentContextBudget tests (2), composerSend logic tests (7), and useComposerSelection browser tests (3) also passed separately.",
+      "checkedAt": "2026-12-16T01:10:00.000Z"
+    },
+    {
+      "name": "web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA (1024 px and 390 px)",
+      "summary": "Execution profile settings and composer picker render without clipping or overlap; profile create/edit/delete/restore works; fresh-draft launch persisted the resolved model, runtimeMode, interactionMode, and execution-profile context.",
+      "checkedAt": "2026-12-16T01:10:00.000Z"
     },
     {
       "name": "i18n-check",
       "status": "passed",
       "command": "vp run i18n:check",
       "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop.",
-      "checkedAt": "2026-12-15T22:50:00.000Z"
+      "checkedAt": "2026-12-16T01:10:00.000Z"
     }
   ]
 }
