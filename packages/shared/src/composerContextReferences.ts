@@ -17,6 +17,7 @@ import { unified } from "unified";
 import { expandAssistantCitationsForProvider } from "./assistantCitations.ts";
 import { EXECUTION_PROFILE_CONTEXT_KIND, isNativeSlashCommandPrompt } from "./executionProfiles.ts";
 import { graphemeCutIndex, trimCutPrefix } from "./String.ts";
+import { formatTeamMemberBlock, TEAM_MEMBER_CONTEXT_KIND } from "./teamPresets.ts";
 import { replaceThreadLinks, threadLinkCandidates, threadLinkLabelText } from "./threadLinks.ts";
 
 const CONTEXT_PROTOCOL = "t3-context:";
@@ -489,27 +490,58 @@ function formatExecutionProfileRecord(record: ComposerContextRecord): string | n
     : `<execution_profile ${attributes}>\n${instructions}\n</execution_profile>`;
 }
 
+function formatTeamMemberRecord(record: ComposerContextRecord): string | null {
+  if (record.kind !== TEAM_MEMBER_CONTEXT_KIND || !("payload" in record)) return null;
+  const payload =
+    typeof record.payload === "object" && record.payload !== null
+      ? (record.payload as Readonly<Record<string, unknown>>)
+      : {};
+  const presetName =
+    typeof payload.presetName === "string" && payload.presetName.trim().length > 0
+      ? payload.presetName.trim()
+      : "Team preset";
+  const memberName =
+    typeof payload.memberName === "string" && payload.memberName.trim().length > 0
+      ? payload.memberName.trim()
+      : record.label.trim() || "Teammate";
+  const instructions = typeof payload.instructions === "string" ? payload.instructions.trim() : "";
+  return formatTeamMemberBlock({ presetName, memberName, instructions });
+}
+
 export function projectComposerContextForProvider(input: {
   text: string;
   records: ReadonlyArray<ComposerContextRecord>;
 }): string {
-  const executionProfileBlock = isNativeSlashCommandPrompt(input.text)
-    ? null
-    : (input.records
-        .flatMap((record) => {
-          const block = formatExecutionProfileRecord(record);
-          return block === null ? [] : [block];
-        })
-        .at(-1) ?? null);
-  const withExecutionProfile = (text: string) =>
-    executionProfileBlock === null ? text : `${executionProfileBlock}\n\n${text}`;
+  const promptBlocks = isNativeSlashCommandPrompt(input.text)
+    ? []
+    : [
+        ...input.records
+          .flatMap((record) => {
+            const block = formatExecutionProfileRecord(record);
+            return block === null ? [] : [block];
+          })
+          .slice(-1),
+        ...input.records
+          .flatMap((record) => {
+            const block = formatTeamMemberRecord(record);
+            return block === null ? [] : [block];
+          })
+          .slice(-1),
+      ];
+  const withPromptBlocks = (text: string) =>
+    promptBlocks.length === 0 ? text : `${promptBlocks.join("\n\n")}\n\n${text}`;
   const occurrences = collectComposerContextReferences(input.text);
   if (occurrences.length === 0) {
-    return withExecutionProfile(expandAssistantCitationsForProvider(input.text));
+    return withPromptBlocks(expandAssistantCitationsForProvider(input.text));
   }
   const recordsById = new Map<ComposerContextId, ComposerContextRecord | undefined>();
   for (const record of input.records) {
-    if (record.kind === EXECUTION_PROFILE_CONTEXT_KIND) continue;
+    if (
+      record.kind === EXECUTION_PROFILE_CONTEXT_KIND ||
+      record.kind === TEAM_MEMBER_CONTEXT_KIND
+    ) {
+      continue;
+    }
     recordsById.set(record.contextId, recordsById.has(record.contextId) ? undefined : record);
   }
   // Drafts keep a chip the user wrapped in backticks; only an unbound link there is an example.
@@ -540,8 +572,8 @@ export function projectComposerContextForProvider(input: {
     );
     entries.push(entry);
   }
-  if (entries.length === 0) return withExecutionProfile(body);
-  return withExecutionProfile(
+  if (entries.length === 0) return withPromptBlocks(body);
+  return withPromptBlocks(
     `${body}\n\n<${CONTEXT_ENVELOPE_TAG} version="1">\n${entries.join("\n")}\n</${CONTEXT_ENVELOPE_TAG}>`,
   );
 }

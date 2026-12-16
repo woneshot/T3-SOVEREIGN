@@ -5,9 +5,12 @@ import {
   CommandId,
   ContextTransferId,
   EnvironmentId,
+  type ExecutionProfile,
+  ExecutionProfileId,
   GitCommandError,
   isLiveSubagentShell,
   MessageId,
+  type ModelSelection,
   NodeId,
   ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
   type OrchestratorMcpCapabilitiesResult,
@@ -23,6 +26,8 @@ import {
   ProviderThreadId,
   ProviderTurnId,
   RunId,
+  TeamPresetId,
+  TeamPresetMemberId,
   ThreadId,
   type OrchestrationV2ServerCommand,
   type OrchestrationV2StoredEvent,
@@ -2144,6 +2149,322 @@ describe("OrchestratorMcpService provider resolution", () => {
     );
   });
 
+  describe("team preset capabilities", () => {
+    const deepseekInstanceId = ProviderInstanceId.make("deepseek");
+    const deepseekDriver = ProviderDriverKind.make("acpRegistry");
+    const deepseekProvider: ServerProvider = {
+      ...providerSnapshot({
+        instanceId: deepseekInstanceId,
+        driver: deepseekDriver,
+        model: "vendor/chat",
+      }),
+      displayName: "DeepSeek Harness",
+      models: [
+        {
+          slug: "vendor/chat",
+          name: "DeepSeek Chat",
+          isCustom: false,
+          capabilities: null,
+        },
+      ],
+    };
+    const profile = (id: string, overrides: Partial<ExecutionProfile> = {}): ExecutionProfile => ({
+      id: ExecutionProfileId.make(id),
+      name: id,
+      description: "",
+      role: "general" as const,
+      instructions: "",
+      modelSelection: null,
+      reasoningPreference: "balanced" as const,
+      runtimeMode: "auto" as const,
+      interactionMode: "default" as const,
+      ...overrides,
+    });
+    const settings = {
+      providerInstances: {
+        [deepseekInstanceId]: { driver: deepseekDriver, enabled: true },
+      },
+      executionProfiles: [
+        profile("standard"),
+        profile("pinned", {
+          modelSelection: { instanceId: deepseekInstanceId, model: "vendor/retired" },
+        }),
+      ],
+      teamPresets: [
+        {
+          id: TeamPresetId.make("ready-team"),
+          name: "Ready Team",
+          description: "",
+          members: [
+            {
+              id: TeamPresetMemberId.make("standard"),
+              name: "Standard",
+              profileId: ExecutionProfileId.make("standard"),
+              instructions: "",
+            },
+          ],
+        },
+        {
+          id: TeamPresetId.make("partial-team"),
+          name: "Partial Team",
+          description: "",
+          members: [
+            {
+              id: TeamPresetMemberId.make("standard"),
+              name: "Standard",
+              profileId: ExecutionProfileId.make("standard"),
+              instructions: "",
+            },
+            {
+              id: TeamPresetMemberId.make("pinned"),
+              name: "Pinned",
+              profileId: ExecutionProfileId.make("pinned"),
+              instructions: "",
+            },
+          ],
+        },
+      ],
+    };
+
+    it.effect("lists team readiness with member-level model reasons", () =>
+      Effect.gen(function* () {
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        const capabilities = yield* service.capabilities(scope);
+        const ready = capabilities.teamPresets?.find((preset) => preset.id === "ready-team");
+        assert.equal(ready?.status, "ready");
+        assert.equal(ready?.readyMemberCount, 1);
+        assert.equal(ready?.members[0]?.modelSelection?.model, "vendor/chat");
+
+        const partial = capabilities.teamPresets?.find((preset) => preset.id === "partial-team");
+        assert.equal(partial?.status, "partial");
+        assert.equal(partial?.readyMemberCount, 1);
+        assert.equal(partial?.members[1]?.status, "unavailable");
+        assert.include(partial?.members[1]?.unavailableReasons.join(" "), "vendor/retired");
+      }).pipe(
+        Effect.provide(
+          layerOrchestratorService.pipe(
+            Layer.provide(
+              Layer.mergeAll(
+                NodeServices.layer,
+                NodeCrypto.layer,
+                Layer.mock(ThreadManagementService.ThreadManagementService)({
+                  getThreadRecords: () => Effect.succeed(parentProjection([])),
+                }),
+                ServerSettings.layerTest(settings),
+                providerRegistryLayer([deepseekProvider]),
+                adapterRegistryLayer([deepseekInstanceId]),
+                Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
+                Layer.mock(SecretRequests.SecretRequests)({}),
+                Layer.mock(RemoteDelegation.RemoteDelegation)({}),
+                Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+
+  it.effect("refreshes a stale workspace snapshot before launching a team preset", () =>
+    Effect.gen(function* () {
+      const cwd = "/work/stale-team";
+      const model = {
+        slug: "vendor/deepseek",
+        name: "DeepSeek Test",
+        isCustom: false,
+        capabilities: null,
+      } as const;
+      const baseProvider = providerSnapshot({
+        instanceId: codexInstanceId,
+        driver: ProviderDriverKind.make("codex"),
+      });
+      const staleProvider: ServerProvider = {
+        ...baseProvider,
+        workspaceSnapshots: [
+          {
+            cwd,
+            checkedAt: "2026-01-01T00:00:00.000Z",
+            slashCommands: [],
+            skills: [],
+            models: [],
+            modelsPending: true,
+          },
+        ],
+      };
+      const loadedProvider: ServerProvider = {
+        ...baseProvider,
+        models: [model],
+        workspaceSnapshots: [
+          {
+            cwd,
+            checkedAt: "2026-01-01T00:00:00.000Z",
+            slashCommands: [],
+            skills: [],
+            models: [model],
+            modelsPending: false,
+          },
+        ],
+      };
+      let providers: ReadonlyArray<ServerProvider> = [staleProvider];
+      let refreshes = 0;
+      const created = new Map<
+        ThreadId,
+        {
+          readonly title: string;
+          readonly modelSelection: ModelSelection;
+        }
+      >();
+      const parent = {
+        thread: {
+          id: parentThreadId,
+          projectId,
+          title: "MCP parent",
+          createdBy: "user",
+          creationSource: "web",
+          modelSelection: { instanceId: codexInstanceId, model: "vendor/deepseek" },
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: cwd,
+        },
+        runs: [
+          {
+            id: parentRunId,
+            ordinal: 1,
+            status: "running",
+            rootNodeId: parentNodeId,
+            providerInstanceId: codexInstanceId,
+            modelSelection: { instanceId: codexInstanceId, model: "vendor/deepseek" },
+            startedAt: "2026-01-01T00:00:00.000Z",
+            completedAt: null,
+          },
+        ],
+        contextTransfers: [],
+        subagents: [],
+      } as unknown as OrchestrationV2ThreadProjection;
+      const threadLayer = Layer.mock(ThreadManagementService.ThreadManagementService)({
+        getThreadRecords: (threadId) =>
+          Effect.sync(() => {
+            if (threadId === parentThreadId) return parent;
+            const entry = created.get(threadId);
+            return {
+              thread: {
+                id: threadId,
+                projectId,
+                title: entry?.title ?? "Lead",
+                createdBy: "agent",
+                creationSource: "mcp",
+                modelSelection: entry?.modelSelection ?? {
+                  instanceId: codexInstanceId,
+                  model: "vendor/deepseek",
+                },
+                runtimeMode: "full-access",
+                interactionMode: "default",
+                branch: null,
+                worktreePath: cwd,
+              },
+              runs: [],
+              contextTransfers: [],
+              subagents: [],
+            } as unknown as OrchestrationV2ThreadProjection;
+          }),
+        getThreadShell: () => Effect.succeed(null),
+        hasReceipt: () => Effect.succeed(false),
+        assertProviderInstanceEnabled: () => Effect.void,
+        dispatch: (command) =>
+          Effect.sync(() => {
+            if (command.type === "thread.create") {
+              created.set(command.threadId, {
+                title: command.title,
+                modelSelection: command.modelSelection,
+              });
+              return {
+                sequence: 1,
+                storedEvents: [
+                  {
+                    sequence: 1,
+                    commandId: command.commandId,
+                    event: { type: "run.created" },
+                  },
+                ],
+                replayed: false,
+              } as never;
+            }
+            return { sequence: 1, storedEvents: [], replayed: false } as never;
+          }),
+      });
+      const dependencies = Layer.mergeAll(
+        NodeServices.layer,
+        NodeCrypto.layer,
+        threadLayer,
+        ServerSettings.layerTest({
+          providerInstances: {
+            [codexInstanceId]: { driver: ProviderDriverKind.make("codex"), enabled: true },
+          },
+          executionProfiles: [
+            {
+              id: ExecutionProfileId.make("team-deepseek"),
+              name: "Team DeepSeek",
+              description: "",
+              role: "implementation",
+              instructions: "Own the task.",
+              modelSelection: null,
+              reasoningPreference: "backend-default",
+              runtimeMode: "auto",
+              interactionMode: "default",
+            },
+          ],
+          teamPresets: [
+            {
+              id: TeamPresetId.make("stale-team"),
+              name: "Stale Team",
+              description: "",
+              members: [
+                {
+                  id: TeamPresetMemberId.make("lead"),
+                  name: "Lead",
+                  profileId: ExecutionProfileId.make("team-deepseek"),
+                  instructions: "",
+                },
+              ],
+            },
+          ],
+        }),
+        Layer.mock(ProviderRegistry.ProviderRegistry)({
+          getProviders: Effect.sync(() => providers),
+          refreshInstance: () => Effect.succeed(providers),
+          refreshWorkspaceSnapshot: () =>
+            Effect.sync(() => {
+              refreshes += 1;
+              providers = [loadedProvider];
+              return providers;
+            }),
+        }),
+        adapterRegistryLayer([codexInstanceId]),
+        Layer.mock(ProjectService.ProjectService)({
+          getById: () => Effect.succeedNone,
+          workspaceScanDirectory: (directory) => Effect.succeed(directory),
+        }),
+        Layer.mock(SecretRequests.SecretRequests)({}),
+        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
+        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
+      );
+
+      yield* Effect.gen(function* () {
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        const result = yield* service.createThreads(scope, {
+          teamPresetId: TeamPresetId.make("stale-team"),
+          prompt: "Check the stale snapshot",
+          clientRequestId: "team-stale-snapshot",
+        });
+        assert.equal(refreshes, 1);
+        assert.equal(result.threads.length, 1);
+        assert.equal(result.threads[0]?.model, "vendor/deepseek");
+        assert.equal(result.threads[0]?.title, "Lead: Check the stale snapshot");
+      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
+    }),
+  );
+
   it.effect.each(["already advertised", "newly advertised", "still unavailable"] as const)(
     "rechecks a delegated model that is %s",
     (availability) =>
@@ -2929,6 +3250,81 @@ describe("OrchestratorMcpService provider resolution", () => {
             );
             assert.equal(projection.thread.title, titleCase.expected);
           }
+
+          yield* settings.updateSettings({
+            executionProfiles: [
+              {
+                id: ExecutionProfileId.make("team-main"),
+                name: "Team Main",
+                description: "",
+                role: "implementation",
+                instructions: "Implement the assigned work.",
+                modelSelection: selection,
+                reasoningPreference: "backend-default",
+                runtimeMode: "approval-required",
+                interactionMode: "default",
+              },
+              {
+                id: ExecutionProfileId.make("team-review"),
+                name: "Team Review",
+                description: "",
+                role: "review",
+                instructions: "Review the result.",
+                modelSelection: selection,
+                reasoningPreference: "backend-default",
+                runtimeMode: "approval-required",
+                interactionMode: "plan",
+              },
+            ],
+            teamPresets: [
+              {
+                id: TeamPresetId.make("delivery-team"),
+                name: "Delivery Team",
+                description: "",
+                members: [
+                  {
+                    id: TeamPresetMemberId.make("main"),
+                    name: "Main",
+                    profileId: ExecutionProfileId.make("team-main"),
+                    instructions: "Own the change.",
+                  },
+                  {
+                    id: TeamPresetMemberId.make("review"),
+                    name: "Review",
+                    profileId: ExecutionProfileId.make("team-review"),
+                    instructions: "Check the result.",
+                  },
+                ],
+              },
+            ],
+          });
+          const team = yield* service.createThreads(scope, {
+            teamPresetId: TeamPresetId.make("delivery-team"),
+            prompt: "Ship the team feature.",
+            clientRequestId: "create-team",
+          });
+          assert.equal(team.threads.length, 2);
+          const mainProjection = yield* orchestrator.getThreadProjection(team.threads[0]!.threadId);
+          const reviewProjection = yield* orchestrator.getThreadProjection(
+            team.threads[1]!.threadId,
+          );
+          assert.equal(mainProjection.thread.title, "Main: Ship the team feature.");
+          assert.equal(reviewProjection.thread.title, "Review: Ship the team feature.");
+          assert.equal(reviewProjection.thread.runtimeMode, "approval-required");
+          assert.equal(reviewProjection.thread.interactionMode, "plan");
+          assert.include(mainProjection.messages[0]?.text ?? "", "Own the change.");
+          assert.include(reviewProjection.messages[0]?.text ?? "", "Check the result.");
+          assert.include(reviewProjection.messages[0]?.text ?? "", "Ship the team feature.");
+
+          yield* settings.updateSettings({ executionProfiles: [], teamPresets: [] });
+          assert.deepEqual(
+            yield* service.createThreads(scope, {
+              teamPresetId: TeamPresetId.make("delivery-team"),
+              prompt: "Ship the team feature.",
+              clientRequestId: "create-team",
+            }),
+            team,
+          );
 
           yield* settings.updateSettings({
             projectSettingsOverrides: {

@@ -151,6 +151,7 @@ function SettingsContentLayout() {
     pathname === "/settings/diagnostics" ||
     pathname === "/settings/providers" ||
     pathname === "/settings/execution-profiles" ||
+    pathname === "/settings/team-presets" ||
     pathname === "/settings/tools"
       ? environment?.environmentId
       : JSON.stringify(search);
@@ -194,6 +195,7 @@ function SettingsRouteLayout() {
       singleEnvironment={
         pathname === "/settings/providers" ||
         pathname === "/settings/execution-profiles" ||
+        pathname === "/settings/team-presets" ||
         pathname === "/settings/secrets" ||
         pathname === "/settings/tools"
       }

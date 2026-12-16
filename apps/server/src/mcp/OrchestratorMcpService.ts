@@ -21,6 +21,7 @@ import {
   type OrchestratorMcpCapabilitiesInput,
   type OrchestratorMcpCapabilitiesResult,
   type OrchestratorMcpModelOption,
+  type OrchestratorMcpCreateThreadRequest,
   type OrchestratorMcpCreateThreadsInput,
   type OrchestratorMcpCreateThreadsResult,
   type OrchestratorMcpCreatedThread,
@@ -79,6 +80,15 @@ import {
   resolveExecutionProfile,
   resolveExecutionProfiles,
 } from "@t3tools/shared/executionProfiles";
+import {
+  applyTeamMemberToPrompt,
+  createTeamLaunchContext,
+  readTeamLaunchContext,
+  resolveTeamPreset,
+  resolveTeamPresets,
+  type TeamLaunchContextPayload,
+  teamMemberThreadTitle,
+} from "@t3tools/shared/teamPresets";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
@@ -3308,6 +3318,51 @@ const make = Effect.gen(function* () {
             interactionMode: resolution.interactionMode,
           };
         }),
+        teamPresets: resolveTeamPresets({
+          presets: settings.teamPresets,
+          profiles: settings.executionProfiles,
+          providers,
+          settings,
+          projectId: parent?.thread.projectId ?? null,
+          cwd,
+        }).map((resolution) => {
+          const members = resolution.members.map((member) => {
+            const lacksV2Adapter =
+              member.status === "ready" &&
+              member.provider !== null &&
+              !orchestrationCapableInstanceIds.has(member.provider.instanceId);
+            return {
+              id: member.member.id,
+              name: member.member.name,
+              profileId: member.member.profileId,
+              status: lacksV2Adapter ? ("unavailable" as const) : member.status,
+              unavailableReasons: [
+                ...member.reasons,
+                ...(lacksV2Adapter && member.provider !== null
+                  ? [`Provider instance ${member.provider.instanceId} has no V2 provider adapter.`]
+                  : []),
+              ],
+              warnings: [...member.warnings],
+              modelSelection: member.modelSelection,
+              runtimeMode: member.runtimeMode,
+              interactionMode: member.interactionMode,
+            };
+          });
+          const readyMemberCount = members.filter((member) => member.status === "ready").length;
+          return {
+            id: resolution.preset.id,
+            name: resolution.preset.name,
+            description: resolution.preset.description,
+            status:
+              members.length > 0 && readyMemberCount === members.length
+                ? ("ready" as const)
+                : readyMemberCount === 0
+                  ? ("unavailable" as const)
+                  : ("partial" as const),
+            readyMemberCount,
+            members,
+          };
+        }),
         features: {
           appOwnedSubagents: true,
           asyncPolling: true,
@@ -3772,11 +3827,233 @@ const make = Effect.gen(function* () {
           );
         }
         const parentNodeId = parentRun.rootNodeId;
-        const providers = yield* loadProviders;
+        let providers = yield* loadProviders;
         const cwd = yield* parentWorkspaceCwd(parent);
         const key = yield* requestKey(input.clientRequestId);
+        type ThreadRequest = OrchestratorMcpCreateThreadRequest & {
+          readonly context?: ReturnType<typeof createTeamLaunchContext>;
+        };
+        let requests: ReadonlyArray<ThreadRequest> = input.threads ?? [];
+        if (input.teamPresetId !== undefined) {
+          const prompt = input.prompt;
+          if (prompt === undefined) {
+            return yield* failure("invalid_request", "teamPresetId requires prompt.");
+          }
+          const settings = yield* serverSettings.getSettings.pipe(
+            Effect.mapError(() =>
+              failure("orchestration_error", "Unable to read server settings."),
+            ),
+          );
+          const preset = settings.teamPresets.find(
+            (candidate) => candidate.id === input.teamPresetId,
+          );
+          const commandIdFor = (index: number) =>
+            stableCommandId({ scope, requestKey: key, operation: "create-thread", index });
+          const threadIdFor = (index: number) => stableThreadId({ scope, requestKey: key, index });
+          const messageIdFor = (index: number) =>
+            stableMessageId({ scope, requestKey: key, index });
+          const messageAccepted = (index: number) =>
+            threadManagement
+              .getThreadRecords(threadIdFor(index), ["messages"], {
+                messageIds: [messageIdFor(index)],
+              })
+              .pipe(
+                Effect.map(({ messages }) => messages.length > 0),
+                Effect.mapError(threadManagementFailure),
+              );
+          let storedLaunch: TeamLaunchContextPayload | null = null;
+          if (yield* threadManagement.hasReceipt(commandIdFor(0))) {
+            const { messages } = yield* threadManagement
+              .getThreadRecords(threadIdFor(0), ["messages"], {
+                messageIds: [messageIdFor(0)],
+              })
+              .pipe(Effect.mapError(threadManagementFailure));
+            for (const message of messages) {
+              const launch = readTeamLaunchContext(message.context);
+              if (launch !== null && launch.presetId === input.teamPresetId) {
+                storedLaunch = launch;
+                break;
+              }
+            }
+          }
+          const inspectCompleted = Effect.fn("OrchestratorMcpService.inspectTeamLaunch")(function* (
+            memberCount: number,
+          ) {
+            const completed: boolean[] = [];
+            for (let index = 0; index < memberCount; index += 1) {
+              if (!(yield* threadManagement.hasReceipt(commandIdFor(index)))) {
+                completed.push(false);
+                continue;
+              }
+              const thread = yield* threadManagement
+                .getThreadShell(threadIdFor(index))
+                .pipe(Effect.mapError(threadManagementFailure));
+              completed.push(thread !== null && (yield* messageAccepted(index)));
+            }
+            return completed;
+          });
+
+          if (preset === undefined) {
+            if (storedLaunch === null) {
+              return yield* failure(
+                "invalid_request",
+                `Team preset ${input.teamPresetId} was not found in this environment.`,
+              );
+            }
+            const completed = yield* inspectCompleted(storedLaunch.memberIds.length);
+            if (!completed.every(Boolean)) {
+              return yield* failure(
+                "invalid_request",
+                `Team preset ${input.teamPresetId} was removed before all teammates started; retrying cannot safely resume the remaining teammates.`,
+              );
+            }
+            requests = storedLaunch.memberIds.map(() => ({}));
+          } else {
+            const currentMemberIds = preset.members.map((member) => member.id as string);
+            const storedMatchesPreset =
+              storedLaunch === null ||
+              (storedLaunch.memberIds.length === currentMemberIds.length &&
+                storedLaunch.memberIds.every(
+                  (memberId, index) => memberId === currentMemberIds[index],
+                ));
+            if (storedLaunch !== null && !storedMatchesPreset) {
+              const completed = yield* inspectCompleted(storedLaunch.memberIds.length);
+              if (!completed.every(Boolean)) {
+                return yield* failure(
+                  "invalid_request",
+                  `Team preset ${preset.name} changed before all teammates started; retrying cannot safely resume the remaining teammates.`,
+                );
+              }
+              requests = storedLaunch.memberIds.map(() => ({}));
+            } else {
+              const completed = yield* inspectCompleted(preset.members.length);
+              if (completed.every(Boolean)) {
+                requests = preset.members.map(() => ({}));
+              } else {
+                let resolution = resolveTeamPreset({
+                  preset,
+                  profiles: settings.executionProfiles,
+                  providers,
+                  settings,
+                  projectId: parent.thread.projectId,
+                  cwd,
+                });
+                const pendingIndexes = completed.flatMap((isComplete, index) =>
+                  isComplete ? [] : [index],
+                );
+                const pendingMembers = () =>
+                  pendingIndexes.flatMap((index) => {
+                    const member = resolution.members[index];
+                    return member === undefined ? [] : [member];
+                  });
+                if (
+                  pendingMembers().some((member) => member.status !== "ready") &&
+                  cwd !== undefined
+                ) {
+                  const unresolvedMembers = pendingMembers();
+                  const needsAutoModel = unresolvedMembers.some(
+                    (member) => member.profile?.modelSelection === null,
+                  );
+                  const staleInstanceIds = providers.flatMap((provider) => {
+                    if (
+                      !provider.enabled ||
+                      !resolveProjectProviderInstanceEnabled(
+                        settings,
+                        parent.thread.projectId,
+                        provider.instanceId,
+                      )
+                    ) {
+                      return [];
+                    }
+                    if (
+                      !needsAutoModel &&
+                      !unresolvedMembers.some(
+                        (member) =>
+                          member.profile?.modelSelection?.instanceId === provider.instanceId,
+                      )
+                    ) {
+                      return [];
+                    }
+                    const snapshot = provider.workspaceSnapshots?.find(
+                      (entry) => entry.cwd === cwd,
+                    );
+                    return snapshot === undefined || snapshot.modelsPending === true
+                      ? [provider.instanceId]
+                      : [];
+                  });
+                  if (staleInstanceIds.length > 0) {
+                    yield* Effect.forEach(
+                      staleInstanceIds,
+                      (instanceId) => scanWorkspace(instanceId, cwd),
+                      { concurrency: "unbounded", discard: true },
+                    );
+                    providers = yield* loadProviders;
+                    resolution = resolveTeamPreset({
+                      preset,
+                      profiles: settings.executionProfiles,
+                      providers: withWorkspaceModels(providers, cwd),
+                      settings,
+                      projectId: parent.thread.projectId,
+                      cwd,
+                    });
+                  }
+                }
+                const capableInstanceIds = yield* loadOrchestrationCapableInstanceIds();
+                const modelProblems: string[] = [];
+                const adapterProblems: string[] = [];
+                for (const member of pendingMembers()) {
+                  if (member.status !== "ready") {
+                    modelProblems.push(
+                      ...member.reasons.map((reason) => `${member.member.name}: ${reason}`),
+                    );
+                  } else if (
+                    member.provider !== null &&
+                    !capableInstanceIds.has(member.provider.instanceId)
+                  ) {
+                    adapterProblems.push(
+                      `${member.member.name}: Provider instance ${member.provider.instanceId} has no V2 provider adapter.`,
+                    );
+                  }
+                }
+                if (modelProblems.length > 0) {
+                  return yield* failure(
+                    "model_unavailable",
+                    `Team preset ${preset.name} cannot run: ${modelProblems.join(" ")}`,
+                  );
+                }
+                if (adapterProblems.length > 0) {
+                  return yield* failure(
+                    "provider_unavailable",
+                    `Team preset ${preset.name} cannot run: ${adapterProblems.join(" ")}`,
+                  );
+                }
+                const launchContext = createTeamLaunchContext({ preset });
+                requests = resolution.members.map((member, index) =>
+                  completed[index] === true
+                    ? {}
+                    : {
+                        prompt: applyTeamMemberToPrompt(prompt, {
+                          preset,
+                          member: member.member,
+                        }),
+                        title: teamMemberThreadTitle({
+                          presetName: preset.name,
+                          memberName: member.member.name,
+                          prompt,
+                        }),
+                        target: { executionProfileId: member.member.profileId },
+                        ...(index === 0 ? { context: launchContext } : {}),
+                      },
+                );
+              }
+            }
+          }
+        }
+        if (requests.length === 0) {
+          return yield* failure("invalid_request", "Provide threads or teamPresetId with prompt.");
+        }
         const created = yield* Effect.forEach(
-          input.threads,
+          requests,
           (request, index) =>
             Effect.gen(function* () {
               const commandId = stableCommandId({
@@ -3790,37 +4067,70 @@ const make = Effect.gen(function* () {
                 requestKey: key,
                 index,
               });
+              const messageId = stableMessageId({
+                scope,
+                requestKey: key,
+                index,
+              });
               const isRetryOfAcceptedCreation = yield* threadManagement.hasReceipt(commandId);
               const committedThread = isRetryOfAcceptedCreation
                 ? yield* threadManagement
                     .getThreadShell(threadId)
                     .pipe(Effect.mapError(threadManagementFailure))
                 : null;
-              const target = yield* resolveTargetRechecking({
-                parent,
-                target:
-                  committedThread === null
-                    ? request.target
-                    : request.target?.executionProfileId !== undefined
-                      ? request.target
-                      : {
-                          ...request.target,
-                          providerInstanceId: committedThread.modelSelection.instanceId,
-                        },
-                providers,
-                cwd,
-                skipProjectEnablementFilter: isRetryOfAcceptedCreation,
-                skipAgentModeRefusal: isRetryOfAcceptedCreation,
-              });
-              const runtimeMode = yield* resolveRuntimeMode(
-                parent.thread.runtimeMode,
-                request.runtimeMode ?? target.profileRuntimeMode,
-                target,
-              );
-              const interactionMode = yield* resolveInteractionMode(
-                parent.thread.interactionMode,
-                request.interactionMode ?? target.profileInteractionMode,
-              );
+              const committedMessageAccepted =
+                committedThread !== null && request.prompt !== undefined
+                  ? yield* threadManagement
+                      .getThreadRecords(threadId, ["messages"], {
+                        messageIds: [messageId],
+                      })
+                      .pipe(
+                        Effect.map(({ messages }) => messages.length > 0),
+                        Effect.mapError(threadManagementFailure),
+                      )
+                  : false;
+              const replayedThread =
+                committedThread !== null &&
+                (request.prompt === undefined || committedMessageAccepted)
+                  ? committedThread
+                  : null;
+              const target: ResolvedTarget =
+                replayedThread !== null
+                  ? {
+                      modelSelection: replayedThread.modelSelection,
+                      supportedRuntimeModes: undefined,
+                    }
+                  : yield* resolveTargetRechecking({
+                      parent,
+                      target:
+                        committedThread === null
+                          ? request.target
+                          : request.target?.executionProfileId !== undefined
+                            ? request.target
+                            : {
+                                ...request.target,
+                                providerInstanceId: committedThread.modelSelection.instanceId,
+                              },
+                      providers,
+                      cwd,
+                      skipProjectEnablementFilter: isRetryOfAcceptedCreation,
+                      skipAgentModeRefusal: isRetryOfAcceptedCreation,
+                    });
+              const runtimeMode =
+                replayedThread !== null
+                  ? replayedThread.runtimeMode
+                  : yield* resolveRuntimeMode(
+                      parent.thread.runtimeMode,
+                      request.runtimeMode ?? target.profileRuntimeMode,
+                      target,
+                    );
+              const interactionMode =
+                replayedThread !== null
+                  ? replayedThread.interactionMode
+                  : yield* resolveInteractionMode(
+                      parent.thread.interactionMode,
+                      request.interactionMode ?? target.profileInteractionMode,
+                    );
               yield* assertTargetEnabledForProject(parent, commandId, target);
               const title = threadTitle({
                 parentTitle: parent.thread.title,
@@ -3829,20 +4139,17 @@ const make = Effect.gen(function* () {
                 index,
               });
               const initialMessage =
-                request.prompt === undefined
+                request.prompt === undefined || committedMessageAccepted
                   ? undefined
                   : {
                       senderThreadId: scope.thread.threadId,
-                      messageId: stableMessageId({
-                        scope,
-                        requestKey: key,
-                        index,
-                      }),
+                      messageId,
                       text:
                         target.executionProfile === undefined
                           ? request.prompt
                           : applyExecutionProfileToPrompt(request.prompt, target.executionProfile),
                       attachments: [],
+                      ...(request.context === undefined ? {} : { context: request.context }),
                     };
               const created = yield* threadManagement
                 .dispatch({

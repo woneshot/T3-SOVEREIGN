@@ -105,4 +105,11 @@ it("reports only identifier-shaped failure codes and known delivery values", () 
     delivery: "queued",
   });
   expect(handoffSettings("t3_thread_send", {}, { delivery: "/Users/julius" })).toEqual({});
+  expect(
+    handoffSettings(
+      "create_threads",
+      { teamPresetId: "core-team", prompt: "Ship it" },
+      { threads: [{ threadId: "a" }, { threadId: "b" }] },
+    ),
+  ).toEqual({ batchSize: 2, targetChosen: true });
 });

@@ -756,3 +756,58 @@ describe("default execution profile", () => {
     expect(missing.defaultExecutionProfileId).toBeNull();
   });
 });
+
+describe("team presets normalization", () => {
+  it("drops members whose execution profile was removed and removes empty teams", () => {
+    const removedProfile = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      executionProfiles: DEFAULT_SERVER_SETTINGS.executionProfiles.filter(
+        (profile) => profile.id !== "standard",
+      ),
+    });
+    expect(removedProfile.teamPresets.map((preset) => preset.id)).toEqual([
+      "core-team",
+      "review-board",
+    ]);
+    expect(
+      removedProfile.teamPresets
+        .find((preset) => preset.id === "core-team")
+        ?.members.map((member) => member.id),
+    ).toEqual(["lead", "reviewer"]);
+
+    const noProfiles = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      executionProfiles: [],
+    });
+    expect(noProfiles.teamPresets).toEqual([]);
+  });
+
+  it("drops newly submitted members that reference missing profiles", () => {
+    const patched = applyServerSettingsPatch(
+      DEFAULT_SERVER_SETTINGS,
+      decodeServerSettingsPatch({
+        teamPresets: [
+          {
+            id: "custom-team",
+            name: "Custom Team",
+            members: [
+              { id: "valid", name: "Valid", profileId: "standard" },
+              { id: "dangling", name: "Dangling", profileId: "missing" },
+            ],
+          },
+          {
+            id: "empty-after-normalization",
+            name: "Only Missing",
+            members: [{ id: "dangling", name: "Dangling", profileId: "missing" }],
+          },
+        ],
+      }),
+    );
+    expect(patched.teamPresets).toEqual([
+      {
+        id: "custom-team",
+        name: "Custom Team",
+        description: "",
+        members: [{ id: "valid", name: "Valid", profileId: "standard", instructions: "" }],
+      },
+    ]);
+  });
+});

@@ -49,6 +49,7 @@ import {
   ExecutionProfileId,
   ExecutionProfiles,
 } from "./executionProfiles.ts";
+import { DEFAULT_TEAM_PRESETS, TeamPresets } from "./teamPresets.ts";
 import { ProjectScript, type ProjectMutation } from "./project.ts";
 import { DEFAULT_RUNTIME_MODE, RuntimeMode } from "./providerPolicy.ts";
 import { BrowserProfile, BrowserProfileId, DEFAULT_BROWSER_PROFILE_ID } from "./browserProfile.ts";
@@ -1533,6 +1534,16 @@ export const ServerSettings = Schema.Struct({
       Effect.succeed(Array.from(DEFAULT_EXECUTION_PROFILES, (entry) => ({ ...entry }))),
     ),
   ),
+  teamPresets: TeamPresets.pipe(
+    Schema.withDecodingDefault(
+      Effect.succeed(
+        Array.from(DEFAULT_TEAM_PRESETS, (entry) => ({
+          ...entry,
+          members: Array.from(entry.members, (presetMember) => ({ ...presetMember })),
+        })),
+      ),
+    ),
+  ),
   defaultExecutionProfileId: Schema.NullOr(ExecutionProfileId).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
@@ -2278,6 +2289,7 @@ export const ServerSettingsPatch = Schema.Struct({
   ),
   defaultModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   executionProfiles: Schema.optionalKey(ExecutionProfiles),
+  teamPresets: Schema.optionalKey(TeamPresets),
   defaultExecutionProfileId: Schema.optionalKey(Schema.NullOr(ExecutionProfileId)),
   defaultRuntimeMode: Schema.optionalKey(RuntimeMode),
   fallbackModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),

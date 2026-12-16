@@ -300,3 +300,9 @@ it("preferences includes the default execution profile", () => {
     }).defaultExecutionProfileId,
   ).toBe("standard");
 });
+
+it("preferences includes team presets", () => {
+  expect(EnvironmentHandlers.preferences(DEFAULT_SERVER_SETTINGS).teamPresets).toEqual(
+    DEFAULT_SERVER_SETTINGS.teamPresets,
+  );
+});

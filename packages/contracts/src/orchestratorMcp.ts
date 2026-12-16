@@ -56,6 +56,7 @@ import {
   ExecutionProfileRole,
   ExecutionReasoningPreference,
 } from "./executionProfiles.ts";
+import { TeamPresetId, TeamPresetMemberId } from "./teamPresets.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
 
 const OrchestratorMcpPrompt = TrimmedNonEmptyString.check(Schema.isMaxLength(120_000));
@@ -349,12 +350,38 @@ export const OrchestratorMcpCreateThreadRequest = Schema.Struct({
 export type OrchestratorMcpCreateThreadRequest = typeof OrchestratorMcpCreateThreadRequest.Type;
 
 export const OrchestratorMcpCreateThreadsInput = Schema.Struct({
-  threads: Schema.Array(OrchestratorMcpCreateThreadRequest).check(
-    Schema.isMinLength(1),
-    Schema.isMaxLength(20),
+  threads: Schema.optional(
+    Schema.Array(OrchestratorMcpCreateThreadRequest).check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(20),
+    ),
+  ),
+  teamPresetId: Schema.optional(
+    TeamPresetId.annotate({
+      description:
+        "Team preset id from `orchestrator_capabilities`. Launches one thread per member with its execution profile. Requires `prompt`; omit `threads`.",
+    }),
+  ),
+  prompt: Schema.optional(
+    OrchestratorMcpPrompt.annotate({
+      description: "Shared task sent to every team member when `teamPresetId` is set.",
+    }),
   ),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
-});
+}).check(
+  Schema.makeFilter((input) => {
+    if (input.teamPresetId !== undefined) {
+      if (input.threads !== undefined) {
+        return "Give either threads or teamPresetId, not both.";
+      }
+      if (input.prompt === undefined) return "teamPresetId requires prompt.";
+      return true;
+    }
+    return input.threads !== undefined && input.threads.length > 0
+      ? true
+      : "Provide threads or teamPresetId with prompt.";
+  }),
+);
 export type OrchestratorMcpCreateThreadsInput = typeof OrchestratorMcpCreateThreadsInput.Type;
 
 export const OrchestratorMcpCreatedThreadStatus = Schema.Union([
@@ -917,6 +944,30 @@ export const OrchestratorMcpCapabilitiesResult = Schema.Struct({
         reasoningLabel: Schema.NullOr(Schema.String),
         runtimeMode: RuntimeMode,
         interactionMode: ProviderInteractionMode,
+      }),
+    ),
+  ),
+  teamPresets: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        id: TeamPresetId,
+        name: Schema.String,
+        description: Schema.String,
+        status: Schema.Literals(["ready", "partial", "unavailable"]),
+        readyMemberCount: Schema.Number,
+        members: Schema.Array(
+          Schema.Struct({
+            id: TeamPresetMemberId,
+            name: Schema.String,
+            profileId: ExecutionProfileId,
+            status: Schema.Literals(["ready", "unavailable"]),
+            unavailableReasons: Schema.Array(Schema.String),
+            warnings: Schema.Array(Schema.String),
+            modelSelection: Schema.NullOr(ModelSelection),
+            runtimeMode: RuntimeMode,
+            interactionMode: ProviderInteractionMode,
+          }),
+        ),
       }),
     ),
   ),

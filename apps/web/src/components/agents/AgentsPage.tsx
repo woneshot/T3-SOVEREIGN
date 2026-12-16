@@ -103,6 +103,7 @@ import { threadKey } from "@t3tools/client-runtime/state/entities";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
 import styles from "./AgentsPage.module.css";
+import { TeamPresetLaunchCard } from "./TeamPresetLaunchCard";
 
 const STATE_DOT: Record<NexusAgentState, string> = {
   working: "bg-primary",
@@ -572,6 +573,11 @@ function InspectorWindows({ thread, projects, onNewSession }: InspectorWindowsPr
   );
   const workflowEnvironmentIds = useWorkflowEnvironmentIds();
   const workflowsEnabled = workflowEnvironmentIds.includes(thread.environmentId);
+  const selectedProject =
+    projects.find(
+      (project) =>
+        project.environmentId === thread.environmentId && project.id === thread.projectId,
+    ) ?? null;
 
   const overview = deriveThreadSubagentsOverview({
     currentThreadId: thread.id,
@@ -819,6 +825,13 @@ function InspectorWindows({ thread, projects, onNewSession }: InspectorWindowsPr
             >
               <T>Launch parallel session</T>
             </h3>
+            {selectedProject ? (
+              <TeamPresetLaunchCard
+                environmentId={thread.environmentId}
+                project={selectedProject}
+                baseBranch={thread.branch}
+              />
+            ) : null}
             {projects.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
                 <p>

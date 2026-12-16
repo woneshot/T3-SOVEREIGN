@@ -29,6 +29,7 @@ export type SettingsPath =
   | "/settings/snap-shot"
   | "/settings/providers"
   | "/settings/execution-profiles"
+  | "/settings/team-presets"
   | "/settings/tools"
   | "/settings/threads"
   | "/settings/browser"
@@ -112,6 +113,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/snap-shot": msg("SnapShots"),
   "/settings/providers": msg("Providers"),
   "/settings/execution-profiles": msg("Execution profiles"),
+  "/settings/team-presets": msg("Team presets"),
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
   "/settings/devices": msg("Devices"),
@@ -162,6 +164,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     paths: [
       "/settings/providers",
       "/settings/execution-profiles",
+      "/settings/team-presets",
       "/settings/tools",
       "/settings/threads",
       "/settings/browser",
@@ -1694,6 +1697,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "team-presets",
+    title: msg("Team presets"),
+    to: "/settings/team-presets",
+    searchTerms: [msg("deepseek teams agents roles orchestration parallel launch presets")],
+  },
+  {
     id: "archive",
     title: msg("Archived threads"),
     to: "/settings/archived",
@@ -1717,6 +1726,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/keybindings": null,
   "/settings/providers": null,
   "/settings/execution-profiles": null,
+  "/settings/team-presets": null,
   "/settings/threads": null,
   "/settings/browser": null,
   "/settings/devices": null,

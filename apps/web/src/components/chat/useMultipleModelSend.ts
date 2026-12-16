@@ -42,8 +42,8 @@ import {
   type MultipleModelTarget,
   type prepareTurnAttachments,
   restoreComposerDraft,
-  startFanoutThread,
 } from "./chatViewSend";
+import { startFanoutThread } from "~/lib/fanoutThreadStart";
 import type { useLocalDispatchState } from "./useLocalDispatchState";
 
 interface MultipleModelSendInput {

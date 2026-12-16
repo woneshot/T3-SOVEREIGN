@@ -2,6 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
   DEFAULT_SERVER_SETTINGS,
+  ExecutionProfileId,
   type ManagedPolicyDocument,
   ModelSelection,
   ProjectId,
@@ -11,6 +12,8 @@ import {
   SecretProviderId,
   ServerSettings,
   ServerSettingsPatch,
+  TeamPresetId,
+  TeamPresetMemberId,
   UsageLimitSourceConfig,
   UsageLimitSourceId,
   type SettingsSecretValue,
@@ -162,6 +165,44 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       }),
     ).pipe(Effect.provide(layerServerSettings())),
   );
+
+  it.effect("persists team preset updates and deletions", () =>
+    Effect.gen(function* () {
+      const service = yield* ServerSettingsModule.ServerSettingsService;
+      const config = yield* ServerConfig.ServerConfig;
+      const fs = yield* FileSystem.FileSystem;
+      const teamPreset = {
+        id: TeamPresetId.make("persisted-team"),
+        name: "Persisted Team",
+        description: "Written through environment settings",
+        members: [
+          {
+            id: TeamPresetMemberId.make("lead"),
+            name: "Lead",
+            profileId: ExecutionProfileId.make("standard"),
+            instructions: "Keep the team aligned.",
+          },
+        ],
+      };
+
+      const saved = yield* service.updateSettings({ teamPresets: [teamPreset] });
+      assert.deepEqual(saved.teamPresets, [teamPreset]);
+      assert.deepEqual(
+        (yield* decodeServerSettingsJson(yield* fs.readFileString(config.settingsPath)))
+          .teamPresets,
+        [teamPreset],
+      );
+
+      const cleared = yield* service.updateSettings({ teamPresets: [] });
+      assert.deepEqual(cleared.teamPresets, []);
+      assert.deepEqual(
+        (yield* decodeServerSettingsJson(yield* fs.readFileString(config.settingsPath)))
+          .teamPresets,
+        [],
+      );
+    }).pipe(Effect.provide(layerServerSettings())),
+  );
+
   it.effect("migrates saved token delivery to paragraph buffering without resetting settings", () =>
     Effect.gen(function* () {
       const config = yield* ServerConfig.ServerConfig;

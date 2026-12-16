@@ -47,6 +47,7 @@ export function preferences(settings: ServerSettings) {
     newWorktreesStartFromOrigin,
     enableProviderUpdateChecks,
     executionProfiles,
+    teamPresets,
     defaultExecutionProfileId,
     backgroundActivity,
     sourceControlWritingStyle,
@@ -57,6 +58,7 @@ export function preferences(settings: ServerSettings) {
     newWorktreesStartFromOrigin,
     enableProviderUpdateChecks,
     executionProfiles,
+    teamPresets,
     defaultExecutionProfileId,
     backgroundActivity: { profile: backgroundActivity.profile },
     sourceControlWritingStyle: {

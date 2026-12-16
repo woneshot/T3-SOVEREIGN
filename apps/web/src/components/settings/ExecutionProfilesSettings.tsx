@@ -23,6 +23,7 @@ import { useState } from "react";
 import { T, useGT, useMessages } from "gt-react";
 
 import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";
+import { withKnownWorkspaceModels } from "../../lib/executionProfileProviders";
 import { providerInstanceEntriesFor } from "../../providerInstances";
 import { useEnvironmentProviders } from "../../state/environments";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
@@ -112,27 +113,12 @@ function normalizedProfile(profile: ExecutionProfile): ExecutionProfile {
   };
 }
 
-function withKnownWorkspaceModels(
-  providers: ReadonlyArray<ServerProvider>,
-): ReadonlyArray<ServerProvider> {
-  return providers.map((provider) => {
-    const known = new Map(provider.models.map((model) => [model.slug, model]));
-    for (const snapshot of provider.workspaceSnapshots ?? []) {
-      for (const model of snapshot.models ?? []) {
-        if (!known.has(model.slug)) known.set(model.slug, model);
-      }
-    }
-    return known.size === provider.models.length
-      ? provider
-      : { ...provider, models: [...known.values()] };
-  });
-}
-
 function ExecutionProfileEditor(props: {
   profile: ExecutionProfile;
   providers: ReadonlyArray<ServerProvider>;
   settings: UnifiedSettings;
   canWrite: boolean;
+  affectedTeamNames: ReadonlyArray<string>;
   onSave: (profile: ExecutionProfile) => void;
   onDelete: (profileId: ExecutionProfileId) => void;
 }) {
@@ -515,7 +501,19 @@ function ExecutionProfileEditor(props: {
       </div>
       <SettingsRow
         title={gt`Delete profile`}
-        description={gt`Remove this profile from the composer and MCP tools.`}
+        description={
+          <>
+            {gt`Remove this profile from the composer and MCP tools.`}
+            {props.affectedTeamNames.length > 0 ? (
+              <>
+                {" "}
+                <span className="text-warning-foreground">
+                  {gt`This also removes it from team presets:`} {props.affectedTeamNames.join(", ")}
+                </span>
+              </>
+            ) : null}
+          </>
+        }
         control={
           confirmDelete ? (
             <div className="flex items-center gap-1.5">
@@ -579,6 +577,14 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
     selectedProfile === null
       ? null
       : (resolutions.find((resolution) => resolution.profile.id === selectedProfile.id) ?? null);
+  const affectedTeamNames =
+    selectedProfile === null
+      ? []
+      : settings.teamPresets
+          .filter((preset) =>
+            preset.members.some((member) => member.profileId === selectedProfile.id),
+          )
+          .map((preset) => preset.name);
 
   const saveProfile = (profile: ExecutionProfile) => {
     updateSettings({
@@ -742,6 +748,7 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
           providers={providers}
           settings={settings}
           canWrite={canWrite}
+          affectedTeamNames={affectedTeamNames}
           onSave={saveProfile}
           onDelete={deleteProfile}
         />

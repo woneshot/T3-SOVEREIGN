@@ -164,9 +164,12 @@ export function handoffSettings(tool: string, args: unknown, result: unknown): F
       });
     case "create_threads": {
       const threads = Array.isArray(input.threads) ? input.threads : [];
+      const createdThreads = Array.isArray(output.threads) ? output.threads : [];
+      const usesTeamPreset = input.teamPresetId !== undefined;
       return {
-        batchSize: threads.length,
-        targetChosen: threads.some((thread) => asFields(thread).target !== undefined),
+        batchSize: usesTeamPreset ? createdThreads.length : threads.length,
+        targetChosen:
+          usesTeamPreset || threads.some((thread) => asFields(thread).target !== undefined),
       };
     }
     case "t3_thread_launch":

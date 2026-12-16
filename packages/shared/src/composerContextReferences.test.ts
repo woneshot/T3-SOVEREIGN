@@ -219,6 +219,46 @@ describe("provider projection", () => {
     );
   });
 
+  it("prepends execution profile and team member blocks without adding context envelopes", () => {
+    const records: ComposerContextRecord[] = [
+      {
+        version: 1,
+        contextId: ctx("execution-profile"),
+        kind: "execution-profile",
+        label: "DeepSeek Reviewer",
+        payload: {
+          profileId: "reviewer",
+          name: "DeepSeek Reviewer",
+          role: "review",
+          instructions: "Inspect the diff.",
+        },
+      },
+      {
+        version: 1,
+        contextId: ctx("team-member"),
+        kind: "team-member",
+        label: "Review Board / Reviewer",
+        payload: {
+          presetId: "review-board",
+          presetName: "Review Board",
+          memberId: "reviewer",
+          memberName: "Reviewer",
+          instructions: "Focus on security.",
+        },
+      },
+    ];
+    const projected = projectComposerContextForProvider({
+      text: "Review this change.",
+      records,
+    });
+
+    expect(projected).toBe(
+      '<execution_profile name="DeepSeek Reviewer" role="review">\nInspect the diff.\n</execution_profile>\n\n<team_member preset="Review Board" member="Reviewer">\nFocus on security.\n</team_member>\n\nReview this change.',
+    );
+    expect(projected).not.toContain("<t3_context");
+    expect(projectComposerContextForProvider({ text: "/compact", records })).toBe("/compact");
+  });
+
   it("emits every marker in place and each payload once, escaped, in first-reference order", () => {
     const text = [
       "Look at ![shot.png](t3-context://v1/image/ctx_i) and [T1](t3-context://v1/terminal/ctx_t).",

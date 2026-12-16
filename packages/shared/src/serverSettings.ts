@@ -47,6 +47,20 @@ export function normalizeDefaultExecutionProfileId(
     : null;
 }
 
+export function normalizeTeamPresets(
+  settings: Pick<ServerSettings, "teamPresets" | "executionProfiles">,
+): ServerSettings["teamPresets"] {
+  const profileIds = new Set(settings.executionProfiles.map((profile) => profile.id));
+  let changed = false;
+  const normalized = settings.teamPresets.flatMap((preset) => {
+    const members = preset.members.filter((member) => profileIds.has(member.profileId));
+    if (members.length === preset.members.length) return [preset];
+    changed = true;
+    return members.length === 0 ? [] : [{ ...preset, members }];
+  });
+  return changed ? normalized : settings.teamPresets;
+}
+
 // Only observability: a value the server migrates on load elsewhere in the file must not drop it.
 const ServerObservabilitySettingsJson = fromLenientJson(
   Schema.Struct({ observability: ServerSettings.fields.observability }),
@@ -618,6 +632,7 @@ export function applyServerSettingsPatch(
     ...(patch.executionProfiles !== undefined
       ? { executionProfiles: patch.executionProfiles }
       : {}),
+    ...(patch.teamPresets !== undefined ? { teamPresets: patch.teamPresets } : {}),
     ...(patch.defaultExecutionProfileId !== undefined
       ? { defaultExecutionProfileId: patch.defaultExecutionProfileId }
       : {}),
@@ -698,6 +713,7 @@ export function applyServerSettingsPatch(
     ...withIdleCompaction(nextWithReplacementsBase, patchedIdleCompaction(current, patch)),
     ...deriveLegacyProjectOverrides(nextWithReplacementsBase),
     defaultExecutionProfileId: normalizeDefaultExecutionProfileId(nextWithReplacementsBase),
+    teamPresets: normalizeTeamPresets(nextWithReplacementsBase),
     backgroundActivity: normalizedBackgroundActivity,
     automaticGitFetchInterval: resolvedBackgroundActivity.automaticGitFetchInterval,
     providerHealthRefreshInterval: resolvedBackgroundActivity.providerHealthRefreshInterval,

@@ -92,6 +92,10 @@
       "types": "./src/executionProfiles.ts",
       "import": "./src/executionProfiles.ts"
     },
+    "./teamPresets": {
+      "types": "./src/teamPresets.ts",
+      "import": "./src/teamPresets.ts"
+    },
     "./advertisedEndpoint": {
       "types": "./src/advertisedEndpoint.ts",
       "import": "./src/advertisedEndpoint.ts"

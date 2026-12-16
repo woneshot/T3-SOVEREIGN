@@ -101,6 +101,81 @@ describe("execution profile settings", () => {
   });
 });
 
+describe("team preset settings", () => {
+  it("seeds editable teams that reference built-in execution profiles", () => {
+    const settings = decodeServerSettings({});
+    expect(settings.teamPresets.map((preset) => preset.id)).toEqual(["core-team", "review-board"]);
+    const profileIds = new Set(settings.executionProfiles.map((profile) => profile.id));
+    for (const preset of settings.teamPresets) {
+      expect(preset.members.length).toBeGreaterThan(0);
+      for (const member of preset.members) {
+        expect(profileIds.has(member.profileId)).toBe(true);
+      }
+    }
+    expect(
+      decodeServerSettingsPatch({
+        teamPresets: [
+          {
+            id: "custom-team",
+            name: "Custom Team",
+            members: [{ id: "lead", name: "Lead", profileId: "orchestrator" }],
+          },
+        ],
+      }).teamPresets,
+    ).toEqual([
+      {
+        id: "custom-team",
+        name: "Custom Team",
+        description: "",
+        members: [{ id: "lead", name: "Lead", profileId: "orchestrator", instructions: "" }],
+      },
+    ]);
+  });
+
+  it("rejects empty, duplicated, and oversized team rosters", () => {
+    const preset = (id: string, memberId: string, profileId = "standard") => ({
+      id,
+      name: "Team",
+      members: [{ id: memberId, name: "Member", profileId }],
+    });
+    expect(() =>
+      decodeServerSettings({ teamPresets: [{ id: "empty", name: "Empty", members: [] }] }),
+    ).toThrow();
+    expect(() =>
+      decodeServerSettings({ teamPresets: [preset("dup", "a"), preset("dup", "b")] }),
+    ).toThrow();
+    expect(() =>
+      decodeServerSettings({
+        teamPresets: [
+          {
+            id: "duplicate-members",
+            name: "Team",
+            members: [
+              { id: "same", name: "One", profileId: "standard" },
+              { id: "same", name: "Two", profileId: "reviewer" },
+            ],
+          },
+        ],
+      }),
+    ).toThrow();
+    expect(() =>
+      decodeServerSettings({
+        teamPresets: [
+          {
+            id: "too-many-members",
+            name: "Team",
+            members: Array.from({ length: 7 }, (_, index) => ({
+              id: `member-${index}`,
+              name: `Member ${index}`,
+              profileId: "standard",
+            })),
+          },
+        ],
+      }),
+    ).toThrow();
+  });
+});
+
 describe("ServerSettings secret providers", () => {
   it("stores a provider environment secret reference in a layout older builds still decode", () => {
     const providerInstances = (secret: unknown) => ({

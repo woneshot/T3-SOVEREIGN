@@ -60,6 +60,7 @@ import {
   fallbackTextGenerationModelSelection,
   isModelSelectionProviderEnabled,
   normalizeDefaultExecutionProfileId,
+  normalizeTeamPresets,
 } from "@t3tools/shared/serverSettings";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
@@ -144,6 +145,11 @@ const normalizeDefaultExecutionProfile = (settings: ServerSettings): ServerSetti
     : { ...settings, defaultExecutionProfileId };
 };
 
+const normalizeStoredTeamPresets = (settings: ServerSettings): ServerSettings => {
+  const teamPresets = normalizeTeamPresets(settings);
+  return teamPresets === settings.teamPresets ? settings : { ...settings, teamPresets };
+};
+
 // Older builds named these providers "Cursor" and "Grok". The flag is saved with the next write,
 // so the rename happens once and users can pick those names again.
 function migrateProviderDisplayNames(settings: ServerSettings): ServerSettings {
@@ -170,6 +176,7 @@ const normalizeServerSettings = (
     Effect.flatMap(decodeServerSettings),
     Effect.map(normalizeProviderInstances),
     Effect.map(normalizeDefaultExecutionProfile),
+    Effect.map(normalizeStoredTeamPresets),
     Effect.map((next) => withIdleCompaction(next, globalIdleCompaction(next))),
     Effect.map((next) => ({ ...next, ...deriveLegacyProjectOverrides(next) })),
     Effect.mapError(
