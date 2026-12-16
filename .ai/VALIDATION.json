@@ -63,6 +63,27 @@
       "command": "evals/mcp-tool-use",
       "summary": "No API keys are present (.env absent). The MCP environment preference schema field is covered by AgentContextBudget.test.ts at 65355 bytes.",
       "checkedAt": "2026-12-16T09:41:07.229Z"
+    },
+    {
+      "name": "translation-repair",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Restored 164 Russian and five each Japanese, Korean, and Chinese corrupted entries; all scanned catalogs contain no suspicious question-mark replacement text.",
+      "checkedAt": "2026-12-16T10:08:36.129Z"
+    },
+    {
+      "name": "i18n-check-guard",
+      "status": "passed",
+      "command": "vp run check scripts/i18n-check.ts",
+      "summary": "Catalog corruption guard passes formatting, lint, and type checks.",
+      "checkedAt": "2026-12-16T10:08:36.129Z"
+    },
+    {
+      "name": "translation-fix-changed-checks",
+      "status": "passed",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, and i18n passed; unused patch check was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-16T10:08:36.129Z"
     }
   ]
 }
