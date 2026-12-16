@@ -22472,9 +22472,9 @@
   "f377b04610410b82": "Describe how agents using this profile should work.",
   "f786fb14fd0cb5d7": ["Execution profile: ", ["profile"]],
   "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."],
-  "2a24fe00db886d8d": "?? ?? ???",
-  "675d8e58ee79bf3f": "??? ??",
-  "bf13b7b1ed6c6473": "??? ??",
-  "c6d82a4b3328fa80": "? ??? ???",
-  "e9e1518594c5eead": "? ??? ? ? ?????. ???? ???? ??? ???? ??? ??? ?????."
+  "2a24fe00db886d8d": "기본 실행 프로필",
+  "675d8e58ee79bf3f": "기본값 없음",
+  "bf13b7b1ed6c6473": "기본값 없음",
+  "c6d82a4b3328fa80": "새 스레드 기본값",
+  "e9e1518594c5eead": "새 초안을 열 때 적용됩니다. 기본값을 사용하지 않으면 입력창에 저장된 선택이 사용됩니다."
 }
