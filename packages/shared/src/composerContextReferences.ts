@@ -15,7 +15,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 
 import { expandAssistantCitationsForProvider } from "./assistantCitations.ts";
-import { EXECUTION_PROFILE_CONTEXT_KIND } from "./executionProfiles.ts";
+import { EXECUTION_PROFILE_CONTEXT_KIND, isNativeSlashCommandPrompt } from "./executionProfiles.ts";
 import { graphemeCutIndex, trimCutPrefix } from "./String.ts";
 import { replaceThreadLinks, threadLinkCandidates, threadLinkLabelText } from "./threadLinks.ts";
 
@@ -493,13 +493,14 @@ export function projectComposerContextForProvider(input: {
   text: string;
   records: ReadonlyArray<ComposerContextRecord>;
 }): string {
-  const executionProfileBlock =
-    input.records
-      .flatMap((record) => {
-        const block = formatExecutionProfileRecord(record);
-        return block === null ? [] : [block];
-      })
-      .at(-1) ?? null;
+  const executionProfileBlock = isNativeSlashCommandPrompt(input.text)
+    ? null
+    : (input.records
+        .flatMap((record) => {
+          const block = formatExecutionProfileRecord(record);
+          return block === null ? [] : [block];
+        })
+        .at(-1) ?? null);
   const withExecutionProfile = (text: string) =>
     executionProfileBlock === null ? text : `${executionProfileBlock}\n\n${text}`;
   const occurrences = collectComposerContextReferences(input.text);

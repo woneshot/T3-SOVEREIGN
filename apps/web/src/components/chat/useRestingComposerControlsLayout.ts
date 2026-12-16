@@ -16,6 +16,7 @@ export function useRestingComposerControlsLayout(
   const [layout, setLayout] = useState<{
     hiddenCount: number;
     iconOnlyCount?: number;
+    leadingIconOnlyCount?: number;
     visible: boolean;
   }>({ hiddenCount: 0, visible: true });
 
@@ -39,6 +40,7 @@ export function useRestingComposerControlsLayout(
       });
       return next.hiddenCount === current.hiddenCount &&
         next.iconOnlyCount === current.iconOnlyCount &&
+        next.leadingIconOnlyCount === current.leadingIconOnlyCount &&
         next.visible === current.visible
         ? current
         : next;
@@ -57,7 +59,7 @@ export function useRestingComposerControlsLayout(
           currentHost,
           controls,
           ...controls.querySelectorAll<HTMLElement>(
-            "[data-resting-block], [data-composer-control-label], [data-chat-provider-model-picker-label]",
+            "[data-resting-block], [data-resting-leading-block], [data-composer-control-label], [data-chat-provider-model-picker-label]",
           ),
         ],
         measure,
@@ -80,6 +82,7 @@ export function useRestingComposerControlsLayout(
     attachControls,
     hiddenBlockCount: layout.hiddenCount,
     iconOnlyBlockCount: layout.iconOnlyCount ?? 0,
+    leadingIconOnlyBlockCount: layout.leadingIconOnlyCount ?? 0,
     controlsVisible: layout.visible,
   };
 }

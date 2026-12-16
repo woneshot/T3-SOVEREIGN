@@ -8,6 +8,7 @@ import {
   type OrchestrationMessageContext,
   type ProjectId,
   type ProviderInteractionMode,
+  type ProviderOptionChoice,
   type ProviderOptionDescriptor,
   type ProviderOptionSelection,
   type RuntimeMode,
@@ -37,6 +38,32 @@ const REASONING_OPTION_IDS: ReadonlySet<string> = new Set([
 const BLOCKED_PROFILE_OPTION_IDS: ReadonlySet<string> = new Set(["_t3/session-mode"]);
 
 const DEEPSEEK_PATTERN = /deepseek/i;
+const NATIVE_SLASH_COMMAND = /^\s*\/[^\s/]+(?:\s|$)/u;
+const REASONING_CHOICE_RANKS: Readonly<Record<string, number>> = {
+  off: 0,
+  none: 0,
+  disabled: 0,
+  minimal: 1,
+  minimum: 1,
+  min: 1,
+  lowest: 1,
+  low: 2,
+  medium: 3,
+  balanced: 3,
+  moderate: 3,
+  high: 4,
+  xhigh: 5,
+  "extra-high": 5,
+  "very-high": 5,
+  max: 6,
+  maximum: 6,
+  highest: 6,
+};
+
+/** A first word with a second slash is a path, not a command. */
+export function isNativeSlashCommandPrompt(text: string): boolean {
+  return NATIVE_SLASH_COMMAND.test(text);
+}
 
 export interface ExecutionProfileReasoningResolution {
   readonly preference: ExecutionReasoningPreference;
@@ -189,13 +216,28 @@ function descriptorAcceptsSelection(
 }
 
 function descriptorChoices(descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>) {
+  const promptInjected = descriptor.promptInjectedValues ?? [];
   const selectable =
-    descriptor.promptInjectedValues === undefined || descriptor.promptInjectedValues.length === 0
+    promptInjected.length === 0
       ? descriptor.options
-      : descriptor.options.filter(
-          (option) => !descriptor.promptInjectedValues?.includes(option.id),
-        );
-  return selectable.length > 0 ? selectable : descriptor.options;
+      : descriptor.options.filter((option) => !promptInjected.includes(option.id));
+  const ranked = selectable.map((choice) => ({
+    choice,
+    rank: reasoningChoiceRank(choice),
+  }));
+  if (ranked.some(({ rank }) => rank === undefined)) return selectable;
+  const ranks = ranked.map(({ rank }) => rank!);
+  if (new Set(ranks).size !== ranks.length) return selectable;
+  return [...ranked].sort((left, right) => left.rank! - right.rank!).map(({ choice }) => choice);
+}
+
+function reasoningChoiceRank(choice: ProviderOptionChoice): number | undefined {
+  for (const value of [choice.id, choice.label]) {
+    const normalized = value.trim().toLowerCase().replaceAll("_", "-").replaceAll(" ", "-");
+    const rank = REASONING_CHOICE_RANKS[normalized];
+    if (rank !== undefined) return rank;
+  }
+  return undefined;
 }
 
 function isReasoningDescriptor(descriptor: ProviderOptionDescriptor): boolean {
@@ -213,7 +255,7 @@ function reasoningIndex(
     case "minimum":
       return 0;
     case "low":
-      return Math.max(0, Math.round((count - 1) * 0.25));
+      return Math.max(0, Math.floor((count - 1) * 0.25));
     case "balanced":
       return Math.floor((count - 1) / 2);
     case "high":
@@ -356,12 +398,23 @@ function resolveOptions(input: {
   const descriptors = model.capabilities?.optionDescriptors;
   const rawOptions = normalizeOptionSelections(selection.options);
   if (descriptors === undefined) {
+    if (preference !== "backend-default") {
+      warnings.push(
+        "The selected model does not advertise option descriptors; the reasoning preference was not applied.",
+      );
+    }
+    const options = rawOptions.filter((option) => {
+      if (!BLOCKED_PROFILE_OPTION_IDS.has(option.id)) return true;
+      warnings.push(`Option ${option.id} controls the agent's own mode and was omitted.`);
+      return false;
+    });
+    const reasoningOption = options.find((option) => REASONING_OPTION_IDS.has(option.id));
     return {
-      options: rawOptions.length === 0 ? undefined : rawOptions,
+      options: options.length === 0 ? undefined : options,
       reasoning: {
         preference,
-        descriptorId: rawOptions.find((option) => REASONING_OPTION_IDS.has(option.id))?.id ?? null,
-        value: rawOptions.find((option) => REASONING_OPTION_IDS.has(option.id))?.value ?? null,
+        descriptorId: reasoningOption?.id ?? null,
+        value: reasoningOption?.value ?? null,
         label: null,
       },
     };
@@ -550,7 +603,7 @@ export interface ExecutionProfileContextPayload {
   readonly instructions: string;
 }
 
-export function executionProfileContextRecord(
+function executionProfileContextRecord(
   profile: Pick<ExecutionProfile, "id" | "name" | "role" | "instructions">,
 ): UnknownContextRecord {
   return {
@@ -591,7 +644,7 @@ function escapeAttribute(value: string): string {
     .replaceAll(">", "&gt;");
 }
 
-export function formatExecutionProfilePrompt(
+function formatExecutionProfilePrompt(
   profile: Pick<ExecutionProfile, "name" | "role" | "instructions">,
 ): string {
   const instructions = profile.instructions.trim();
@@ -605,5 +658,6 @@ export function applyExecutionProfileToPrompt(
   prompt: string,
   profile: Pick<ExecutionProfile, "name" | "role" | "instructions">,
 ): string {
+  if (isNativeSlashCommandPrompt(prompt)) return prompt;
   return `${formatExecutionProfilePrompt(profile)}\n\n${prompt}`;
 }

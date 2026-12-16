@@ -90,6 +90,8 @@ function Picker(props: {
     activeThread: props.thread,
     activeRuntime: props.runtime,
     activeProjectSettings: { settings: { newWorktreesStartFromOrigin: false } },
+    activeProjectId: null,
+    workspaceCwd: null,
     settings: props.settings ?? DEFAULT_UNIFIED_SETTINGS,
     providerStatuses: props.providers ?? providers,
     lockedProvider: null,

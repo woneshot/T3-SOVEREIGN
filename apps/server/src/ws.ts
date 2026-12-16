@@ -2692,6 +2692,7 @@ export const layerWsRpc = (
         resolveStoredExecutionProfile(input).pipe(
           Effect.provideService(ServerSettings.ServerSettingsService, serverSettings),
           Effect.provideService(ProviderRegistry.ProviderRegistry, providerRegistry),
+          Effect.provideService(ProjectService.ProjectService, projectService),
         );
 
       const applyExecutionProfileToDispatchCommand = Effect.fn(
@@ -2704,6 +2705,10 @@ export const layerWsRpc = (
           incomingCommand.executionProfileId === undefined
         ) {
           return incomingCommand;
+        }
+        if (yield* threadManagement.hasReceipt(incomingCommand.commandId)) {
+          const { executionProfileId: _ignored, ...command } = incomingCommand;
+          return command;
         }
         const profileId = incomingCommand.executionProfileId;
         const shell = yield* threadManagement.getThreadShell(incomingCommand.threadId).pipe(
@@ -2722,10 +2727,18 @@ export const layerWsRpc = (
             reasons: ["The thread was not found."],
           });
         }
+        const cwd = yield* shell.worktreePath === null
+          ? projectService.getById(shell.projectId, { includeDeleted: true }).pipe(
+              Effect.orElseSucceed(() => Option.none()),
+              Effect.map((project) =>
+                Option.getOrUndefined(Option.map(project, (entry) => entry.workspaceRoot)),
+              ),
+            )
+          : Effect.succeed(shell.worktreePath);
         const resolution = yield* resolveExecutionProfileFor({
           profileId,
           projectId: shell.projectId,
-          cwd: shell.worktreePath,
+          cwd,
         });
         const { executionProfileId: _ignored, ...command } = incomingCommand;
         return {
@@ -3089,19 +3102,30 @@ export const layerWsRpc = (
                       > =
                         executionProfileId === undefined
                           ? Effect.succeed(null)
-                          : projectService.getById(input.projectId, { includeDeleted: true }).pipe(
-                              Effect.orElseSucceed(() => Option.none()),
-                              Effect.flatMap((project) =>
-                                resolveExecutionProfileFor({
-                                  profileId: executionProfileId,
-                                  projectId: input.projectId,
-                                  cwd:
-                                    workspaceStrategy.type === "existing_worktree"
-                                      ? workspaceStrategy.worktreePath
-                                      : Option.getOrUndefined(
-                                          Option.map(project, (entry) => entry.workspaceRoot),
+                          : threadManagement.hasReceipt(input.commandId).pipe(
+                              Effect.flatMap((replayed) =>
+                                replayed
+                                  ? Effect.succeed(null)
+                                  : projectService
+                                      .getById(input.projectId, { includeDeleted: true })
+                                      .pipe(
+                                        Effect.orElseSucceed(() => Option.none()),
+                                        Effect.flatMap((project) =>
+                                          resolveExecutionProfileFor({
+                                            profileId: executionProfileId,
+                                            projectId: input.projectId,
+                                            cwd:
+                                              workspaceStrategy.type === "existing_worktree"
+                                                ? workspaceStrategy.worktreePath
+                                                : Option.getOrUndefined(
+                                                    Option.map(
+                                                      project,
+                                                      (entry) => entry.workspaceRoot,
+                                                    ),
+                                                  ),
+                                          }),
                                         ),
-                                }),
+                                      ),
                               ),
                             );
                       return resolvedProfile.pipe(

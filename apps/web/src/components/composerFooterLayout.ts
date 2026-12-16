@@ -45,6 +45,8 @@ export interface RestingComposerControlsMeasurement {
   gap: number;
   naturalFixedWidth: number;
   minimumFixedWidth: number;
+  leadingBlockWidths?: readonly number[];
+  iconOnlyLeadingBlockWidths?: readonly number[];
   blockWidths: readonly number[];
   overflowWidth: number;
   iconOnlyBlockWidths?: readonly number[];
@@ -55,11 +57,21 @@ function restingComposerControlsWidth(
   hiddenCount: number,
   fixedWidth = input.naturalFixedWidth,
   iconOnlyCount = 0,
+  leadingIconOnlyCount = 0,
 ): number {
   const { blockWidths, gap } = input;
+  const leadingBlockWidths = input.leadingBlockWidths ?? [];
   const visibleCount = blockWidths.length - hiddenCount;
   return (
     fixedWidth +
+    leadingBlockWidths.reduce(
+      (sum, width, index) =>
+        sum +
+        (index >= leadingBlockWidths.length - leadingIconOnlyCount
+          ? (input.iconOnlyLeadingBlockWidths?.[index] ?? width)
+          : width),
+      0,
+    ) +
     blockWidths
       .slice(0, visibleCount)
       .reduce(
@@ -71,7 +83,7 @@ function restingComposerControlsWidth(
         0,
       ) +
     (hiddenCount > 0 ? input.overflowWidth : 0) +
-    gap * (visibleCount + (hiddenCount > 0 ? 1 : 0))
+    gap * ((leadingBlockWidths.length > 0 ? 1 : 0) + visibleCount + (hiddenCount > 0 ? 1 : 0))
   );
 }
 
@@ -80,40 +92,71 @@ const RESTING_CONTROLS_SLACK_PX = 1;
 export function resolveRestingComposerControlsLayout(
   input: RestingComposerControlsMeasurement & {
     hostWidth: number;
-    previous?: { hiddenCount: number; iconOnlyCount?: number; visible: boolean };
+    previous?: {
+      hiddenCount: number;
+      iconOnlyCount?: number;
+      leadingIconOnlyCount?: number;
+      visible: boolean;
+    };
   },
-): { hiddenCount: number; iconOnlyCount?: number; visible: boolean } {
+): {
+  hiddenCount: number;
+  iconOnlyCount?: number;
+  leadingIconOnlyCount?: number;
+  visible: boolean;
+} {
   const { blockWidths, hostWidth, previous } = input;
+  const leadingBlockWidths = input.leadingBlockWidths ?? [];
+  const leadingSteps = input.iconOnlyLeadingBlockWidths ? leadingBlockWidths.length : 0;
   const iconSteps = input.iconOnlyBlockWidths ? blockWidths.length : 0;
+  const stepParts = (candidate: number) => {
+    const leadingIconOnlyCount = Math.min(candidate, leadingSteps);
+    const remaining = Math.max(0, candidate - leadingSteps);
+    return {
+      leadingIconOnlyCount,
+      iconOnlyCount: Math.min(remaining, iconSteps),
+      hiddenCount: Math.max(0, remaining - iconSteps),
+    };
+  };
   const previousStep = previous
     ? previous.hiddenCount > 0
-      ? iconSteps + Math.min(previous.hiddenCount, blockWidths.length)
-      : Math.min(previous.iconOnlyCount ?? 0, iconSteps)
+      ? leadingSteps + iconSteps + Math.min(previous.hiddenCount, blockWidths.length)
+      : Math.min(previous.leadingIconOnlyCount ?? 0, leadingSteps) +
+        Math.min(previous.iconOnlyCount ?? 0, iconSteps)
     : 0;
   let step = 0;
-  const widthAtStep = (candidate: number, fixedWidth = input.naturalFixedWidth) =>
-    restingComposerControlsWidth(
+  const widthAtStep = (candidate: number, fixedWidth = input.naturalFixedWidth) => {
+    const parts = stepParts(candidate);
+    return restingComposerControlsWidth(
       input,
-      Math.max(0, candidate - iconSteps),
+      parts.hiddenCount,
       fixedWidth,
-      Math.min(candidate, iconSteps),
+      parts.iconOnlyCount,
+      parts.leadingIconOnlyCount,
     );
+  };
   // Use 1px slack for natural-width jitter on promotion; demote immediately to avoid clipping or layout
   // flapping.
   while (
-    step < iconSteps + blockWidths.length &&
+    step < leadingSteps + iconSteps + blockWidths.length &&
     widthAtStep(step) > hostWidth - (step < previousStep ? RESTING_CONTROLS_SLACK_PX : 0)
   ) {
     step += 1;
   }
-  const hiddenCount = Math.max(0, step - iconSteps);
-  const iconOnlyCount = Math.min(step, iconSteps);
+  const parts = stepParts(step);
   const minimumWidth = widthAtStep(step, input.minimumFixedWidth);
   const visible =
     previous && !previous.visible
       ? minimumWidth <= hostWidth - RESTING_CONTROLS_SLACK_PX
       : minimumWidth <= hostWidth;
-  return { hiddenCount, ...(input.iconOnlyBlockWidths ? { iconOnlyCount } : {}), visible };
+  return {
+    hiddenCount: parts.hiddenCount,
+    ...(input.iconOnlyBlockWidths ? { iconOnlyCount: parts.iconOnlyCount } : {}),
+    ...(input.iconOnlyLeadingBlockWidths
+      ? { leadingIconOnlyCount: parts.leadingIconOnlyCount }
+      : {}),
+    visible,
+  };
 }
 
 export function resolveScrollToEndClearance(input: {

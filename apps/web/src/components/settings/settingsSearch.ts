@@ -28,6 +28,7 @@ export type SettingsPath =
   | "/settings/keybindings"
   | "/settings/snap-shot"
   | "/settings/providers"
+  | "/settings/execution-profiles"
   | "/settings/tools"
   | "/settings/threads"
   | "/settings/browser"
@@ -110,6 +111,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/keybindings": msg("Keybindings"),
   "/settings/snap-shot": msg("SnapShots"),
   "/settings/providers": msg("Providers"),
+  "/settings/execution-profiles": msg("Execution profiles"),
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
   "/settings/devices": msg("Devices"),
@@ -159,6 +161,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     heading: msg("Agents"),
     paths: [
       "/settings/providers",
+      "/settings/execution-profiles",
       "/settings/tools",
       "/settings/threads",
       "/settings/browser",
@@ -1681,6 +1684,16 @@ const SETTINGS_SEARCH_ITEMS = [
     secretProvidersOnly: true,
   },
   {
+    id: "execution-profiles",
+    title: msg("Execution profiles"),
+    to: "/settings/execution-profiles",
+    searchTerms: [
+      msg(
+        "deepseek profiles execution routing reasoning permissions orchestrator reviewer monitor research",
+      ),
+    ],
+  },
+  {
     id: "archive",
     title: msg("Archived threads"),
     to: "/settings/archived",
@@ -1703,6 +1716,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/snap-shot": null,
   "/settings/keybindings": null,
   "/settings/providers": null,
+  "/settings/execution-profiles": null,
   "/settings/threads": null,
   "/settings/browser": null,
   "/settings/devices": null,

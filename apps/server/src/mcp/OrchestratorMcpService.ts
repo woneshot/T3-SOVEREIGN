@@ -1858,15 +1858,45 @@ const make = Effect.gen(function* () {
   const resolveTargetRechecking = (
     input: Parameters<typeof resolveTarget>[0] & { readonly cwd: string | undefined },
   ) => {
+    const resolved = resolveTarget({
+      ...input,
+      providers: withWorkspaceModels(input.providers, input.cwd),
+    });
+    if (input.target?.executionProfileId !== undefined) {
+      const cwd = input.cwd;
+      if (cwd === undefined) return resolved;
+      const staleInstanceIds = input.providers.flatMap((provider) => {
+        if (!provider.enabled) return [];
+        const snapshot = provider.workspaceSnapshots?.find((entry) => entry.cwd === cwd);
+        return snapshot === undefined || snapshot.modelsPending === true
+          ? [provider.instanceId]
+          : [];
+      });
+      if (staleInstanceIds.length === 0) return resolved;
+      return resolved.pipe(
+        Effect.catchIf(
+          (error) => error.code === "provider_unavailable" || error.code === "model_unavailable",
+          () =>
+            Effect.gen(function* () {
+              yield* Effect.forEach(
+                staleInstanceIds,
+                (instanceId) => scanWorkspace(instanceId, cwd),
+                { concurrency: "unbounded", discard: true },
+              );
+              const providers = yield* loadProviders;
+              return yield* resolveTarget({
+                ...input,
+                providers: withWorkspaceModels(providers, cwd),
+              });
+            }),
+        ),
+      );
+    }
     const instanceId =
       input.target?.providerInstanceId ??
       (input.target?.driverKind === undefined
         ? input.parent.thread.modelSelection.instanceId
         : undefined);
-    const resolved = resolveTarget({
-      ...input,
-      providers: withWorkspaceModels(input.providers, input.cwd),
-    });
     if (instanceId === undefined) return resolved;
     return resolved.pipe(
       Effect.catchIf(

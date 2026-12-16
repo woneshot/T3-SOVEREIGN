@@ -33,6 +33,7 @@ import {
   type ScopedThreadRef,
   type ThreadContextRecord,
   type ThreadId,
+  type UnifiedSettings,
   ProviderInteractionMode,
   RuntimeMode,
 } from "@t3tools/contracts";
@@ -237,6 +238,7 @@ interface ComposerSendInput {
   readonly activeProject: EnvironmentProject | null;
   readonly activeProjectIsScratch: boolean;
   readonly activeProjectDefaultModelSelection: ModelSelection | null;
+  readonly settings: UnifiedSettings;
   readonly activeMessageCount: number;
   readonly isServerThread: boolean;
   readonly isLocalDraftThread: boolean;
@@ -342,6 +344,7 @@ export function useComposerSend(input: ComposerSendInput) {
     activeProject,
     activeProjectIsScratch,
     activeProjectDefaultModelSelection,
+    settings,
     activeMessageCount,
     isServerThread,
     isLocalDraftThread,
@@ -1544,7 +1547,12 @@ export function useComposerSend(input: ComposerSendInput) {
     const liveComposerDraft = useComposerDraftStore
       .getState()
       .getComposerDraft(composerDraftTarget);
-    const executionProfileId = liveComposerDraft?.executionProfileId ?? undefined;
+    const draftProfileId = liveComposerDraft?.executionProfileId ?? null;
+    const executionProfileId =
+      draftProfileId !== null &&
+      settings.executionProfiles.some((profile) => profile.id === draftProfileId)
+        ? draftProfileId
+        : undefined;
     const interactionMode = liveComposerDraft?.interactionMode ?? DEFAULT_INTERACTION_MODE;
     const threadCreateModelSelection = createModelSelection(
       ctxSelectedModelSelection.instanceId,

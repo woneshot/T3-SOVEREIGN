@@ -59,7 +59,10 @@ function controlBlockWidths(block: HTMLElement): { natural: number; iconOnly: nu
     const inFlow = labelStyle.position !== "absolute";
     // Phone sr-only clipping survives compact styles overriding the label width.
     if (!inFlow && (!compact || labelStyle.clip !== "auto")) continue;
-    const labelWidth = label.scrollWidth;
+    const labelMaxWidth = Number.parseFloat(labelStyle.maxWidth);
+    const labelWidth = Number.isFinite(labelMaxWidth)
+      ? Math.min(label.scrollWidth, labelMaxWidth)
+      : label.scrollWidth;
     const renderedWidth = inFlow ? label.getBoundingClientRect().width : 0;
     const gap = Number.parseFloat(getComputedStyle(label.parentElement!).columnGap) || 0;
     natural += labelWidth - renderedWidth + (inFlow ? 0 : gap);
@@ -87,6 +90,10 @@ export function measureRestingComposerControls(
   const separatorWidth = separator ? elementOuterWidth(separator) : 0;
   const overflow = controls.querySelector<HTMLElement>("[data-resting-controls-overflow]");
   const separatorAndGapWidth = separatorWidth > 0 ? separatorWidth + gap : 0;
+  const leadingBlocks = Array.from(
+    controls.querySelectorAll<HTMLElement>("[data-resting-leading-block]"),
+  );
+  const leadingWidths = leadingBlocks.map(controlBlockWidths);
   const blocks = Array.from(controls.querySelectorAll<HTMLElement>("[data-resting-block]"));
   const widths = blocks.map(controlBlockWidths);
   return {
@@ -97,6 +104,12 @@ export function measureRestingComposerControls(
     minimumFixedWidth:
       (picker ? providerModelPickerMinimumWidth(picker) : elementOuterWidth(leadingControl)) +
       separatorAndGapWidth,
+    ...(leadingBlocks.length > 0
+      ? {
+          leadingBlockWidths: leadingWidths.map((width) => width.natural),
+          iconOnlyLeadingBlockWidths: leadingWidths.map((width) => width.iconOnly),
+        }
+      : {}),
     blockWidths: widths.map((width) => width.natural),
     iconOnlyBlockWidths: widths.map((width) => width.iconOnly),
     overflowWidth: overflow ? elementOuterWidth(overflow) : 0,

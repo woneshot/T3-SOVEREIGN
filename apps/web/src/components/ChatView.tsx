@@ -296,6 +296,7 @@ import {
   type ComposerImageAttachment,
   type DraftThreadEnvMode,
   composerTargetKey,
+  useComposerDraftExecutionProfileId,
   useComposerDraftStore,
   DraftId,
 } from "../composerDraftStore";
@@ -684,6 +685,7 @@ export default function ChatView(props: ChatViewProps) {
     composerRef,
   });
   const composerDraftTarget = queuedRunEdit.draftTarget;
+  const selectedExecutionProfileId = useComposerDraftExecutionProfileId(composerDraftTarget);
   const reportedModelSelection = serverProjection
     ? deriveReportedModelSelection(serverProjection)
     : null;
@@ -3436,6 +3438,7 @@ export default function ChatView(props: ChatViewProps) {
   };
 
   const {
+    applyExecutionProfileStable,
     getModelDisabledReason,
     handleRuntimeModeChangeStable,
     onEnvModeChangeStable,
@@ -3449,6 +3452,8 @@ export default function ChatView(props: ChatViewProps) {
     activeThread,
     activeRuntime,
     activeProjectSettings,
+    activeProjectId: activeProject?.id ?? null,
+    workspaceCwd: gitCwd,
     settings,
     providerStatuses,
     lockedProvider,
@@ -3494,6 +3499,7 @@ export default function ChatView(props: ChatViewProps) {
     activeProject,
     activeProjectIsScratch,
     activeProjectDefaultModelSelection,
+    settings,
     activeMessageCount,
     isServerThread,
     isLocalDraftThread,
@@ -4417,6 +4423,8 @@ export default function ChatView(props: ChatViewProps) {
                                   activeProjectDefaultModelSelection
                                 }
                                 activeThreadModelSelection={activeThread?.modelSelection}
+                                selectedExecutionProfileId={selectedExecutionProfileId}
+                                onExecutionProfileSelect={applyExecutionProfileStable}
                                 activeProjectId={activeProject?.id ?? null}
                                 projectName={activeProject?.title}
                                 compactThreadUnavailable={compactThreadUnavailable}

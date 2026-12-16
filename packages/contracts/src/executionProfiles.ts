@@ -6,7 +6,7 @@ import { ModelSelection } from "./modelSelection.ts";
 import { ProviderInteractionMode, RuntimeMode } from "./providerPolicy.ts";
 
 export const EXECUTION_PROFILES_MAX = 32;
-export const EXECUTION_PROFILE_ID_MAX_LENGTH = 64;
+const EXECUTION_PROFILE_ID_MAX_LENGTH = 64;
 export const EXECUTION_PROFILE_NAME_MAX_LENGTH = 80;
 export const EXECUTION_PROFILE_DESCRIPTION_MAX_LENGTH = 400;
 export const EXECUTION_PROFILE_INSTRUCTIONS_MAX_LENGTH = 6_000;

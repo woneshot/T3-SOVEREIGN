@@ -38,6 +38,7 @@ import type {
   ChatAttachment as ContractChatAttachment,
   ChatFileAttachment,
   EnvironmentId,
+  ExecutionProfileId,
   ModelSelection,
   ProjectId,
   PreviewAnnotationPayload,
@@ -514,6 +515,8 @@ export interface ChatComposerProps {
 
   lockedProvider: ProviderDriverKind | null;
   providerStatuses: ServerProvider[];
+  selectedExecutionProfileId: ExecutionProfileId | null;
+  onExecutionProfileSelect: (profileId: ExecutionProfileId | null) => void;
   providerCatalogKnown: boolean;
   activeProjectDefaultModelSelection: ModelSelection | null | undefined;
   activeThreadModelSelection: ModelSelection | null | undefined;
@@ -723,6 +726,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     runtimeMode,
     lockedProvider,
     providerStatuses,
+    selectedExecutionProfileId,
+    onExecutionProfileSelect,
     providerCatalogKnown,
     activeProjectDefaultModelSelection,
     activeThreadModelSelection,
@@ -1523,12 +1528,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     attachControls: attachRestingComposerControls,
     hiddenBlockCount: restingControlsHiddenBlockCount,
     iconOnlyBlockCount: restingControlsIconOnlyBlockCount,
+    leadingIconOnlyBlockCount: restingControlsLeadingIconOnlyBlockCount,
     controlsVisible: restingControlsVisible,
   } = useRestingComposerControlsLayout(inlineRestingControlsHost);
   const {
     attachControls: attachExpandedComposerControls,
     hiddenBlockCount: expandedControlsHiddenBlockCount,
     iconOnlyBlockCount: expandedControlsIconOnlyBlockCount,
+    leadingIconOnlyBlockCount: expandedControlsLeadingIconOnlyBlockCount,
   } = useRestingComposerControlsLayout(null, true);
   const hasMessageToSend = composerSendState.hasSendableContent || messageHasPreparingImages;
   const showResumeAction =
@@ -3150,10 +3157,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     : composerControlsCollapsed
       ? 0
       : expandedControlsIconOnlyBlockCount;
+  const leadingIconOnlyBlockCount = showInlineRestingControls
+    ? restingControlsLeadingIconOnlyBlockCount
+    : composerControlsCollapsed
+      ? 0
+      : expandedControlsLeadingIconOnlyBlockCount;
   const composerControls = (
     <RuntimeModeLimitsTargetContext value={runtimeModeLimitsFor}>
       <ComposerControlsBar
         environmentId={environmentId}
+        activeProjectId={activeProjectId}
+        settings={settings}
+        providerStatuses={providerStatuses}
+        selectedExecutionProfileId={selectedExecutionProfileId}
+        onExecutionProfileSelect={onExecutionProfileSelect}
         workspaceCwd={gitCwd}
         routeKind={typeof composerDraftTarget === "string" ? "draft" : routeKind}
         routeThreadRef={routeThreadRef}
@@ -3176,6 +3193,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         composerControlsHidden={composerMenusClosed}
         restingHiddenBlockCount={restingHiddenBlockCount}
         iconOnlyBlockCount={iconOnlyBlockCount}
+        leadingIconOnlyBlockCount={leadingIconOnlyBlockCount}
         showProviderUnavailable={showProviderUnavailable}
         providerSetupInstanceId={providerSetupInstanceId}
         onOpenProviderSetup={onOpenProviderSetup}

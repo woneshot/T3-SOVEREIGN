@@ -9,6 +9,7 @@ import { resolveExecutionProfile } from "@t3tools/shared/executionProfiles";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
 
@@ -47,7 +48,9 @@ export const resolveStoredExecutionProfile = Effect.fn("ExecutionProfiles.resolv
   }): Effect.fn.Return<
     StoredExecutionProfileResolution,
     ExecutionProfileResolutionError,
-    ServerSettings.ServerSettingsService | ProviderRegistry.ProviderRegistry
+    | ServerSettings.ServerSettingsService
+    | ProviderRegistry.ProviderRegistry
+    | ProjectService.ProjectService
   > {
     const serverSettings = yield* ServerSettings.ServerSettingsService;
     const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
@@ -70,14 +73,47 @@ export const resolveStoredExecutionProfile = Effect.fn("ExecutionProfiles.resolv
         reasons: [`Execution profile ${input.profileId} was not found in this environment.`],
       });
     }
-    const providers = yield* providerRegistry.getProviders;
-    const resolution = resolveExecutionProfile({
-      profile,
-      providers,
-      settings,
-      projectId: input.projectId,
-      ...(input.cwd === undefined ? {} : { cwd: input.cwd }),
-    });
+    const resolve = (providers: ReadonlyArray<ServerProvider>) =>
+      resolveExecutionProfile({
+        profile,
+        providers,
+        settings,
+        projectId: input.projectId,
+        ...(input.cwd === undefined ? {} : { cwd: input.cwd }),
+      });
+    let resolution = resolve(yield* providerRegistry.getProviders);
+    const cwd = input.cwd;
+    if (resolution.status !== "ready" && cwd !== undefined && cwd !== null) {
+      const projectService = yield* ProjectService.ProjectService;
+      const scanCwd = yield* projectService
+        .workspaceScanDirectory(cwd)
+        .pipe(Effect.orElseSucceed(() => cwd));
+      const providers = yield* providerRegistry.getProviders;
+      const candidates = providers.filter((provider) => {
+        if (!provider.enabled) return false;
+        if (
+          profile.modelSelection !== null &&
+          provider.instanceId !== profile.modelSelection.instanceId
+        ) {
+          return false;
+        }
+        const snapshot = provider.workspaceSnapshots?.find((entry) => entry.cwd === cwd);
+        return snapshot === undefined || snapshot.modelsPending === true;
+      });
+      if (candidates.length > 0) {
+        yield* Effect.forEach(
+          candidates,
+          (provider) =>
+            providerRegistry.refreshWorkspaceSnapshot({
+              instanceId: provider.instanceId,
+              cwd,
+              scanCwd,
+            }),
+          { concurrency: "unbounded", discard: true },
+        );
+        resolution = resolve(yield* providerRegistry.getProviders);
+      }
+    }
     if (
       resolution.status !== "ready" ||
       resolution.modelSelection === null ||

@@ -26,4 +26,33 @@ describe("progressive composer controls", () => {
       }
     }
   });
+
+  it("compacts leading controls before hiding trailing blocks in overflow", () => {
+    const leading = {
+      ...measurement,
+      naturalFixedWidth: 100,
+      minimumFixedWidth: 50,
+      leadingBlockWidths: [150],
+      iconOnlyLeadingBlockWidths: [32],
+      blockWidths: [80],
+      iconOnlyBlockWidths: [30],
+      overflowWidth: 24,
+    };
+
+    expect(resolveRestingComposerControlsLayout({ ...leading, hostWidth: 230 })).toMatchObject({
+      leadingIconOnlyCount: 1,
+      iconOnlyCount: 0,
+      hiddenCount: 0,
+    });
+    expect(resolveRestingComposerControlsLayout({ ...leading, hostWidth: 180 })).toMatchObject({
+      leadingIconOnlyCount: 1,
+      iconOnlyCount: 1,
+      hiddenCount: 0,
+    });
+    expect(resolveRestingComposerControlsLayout({ ...leading, hostWidth: 165 })).toMatchObject({
+      leadingIconOnlyCount: 1,
+      iconOnlyCount: 1,
+      hiddenCount: 1,
+    });
+  });
 });

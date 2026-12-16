@@ -304,8 +304,8 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       if (modelChangeBlockReason) {
         toastManager.add({
           type: "warning",
-          title: messages(modelChangeBlockReason.title),
-          description: messages(modelChangeBlockReason.description),
+          title: modelChangeBlockReason.title,
+          description: modelChangeBlockReason.description,
         });
         return;
       }

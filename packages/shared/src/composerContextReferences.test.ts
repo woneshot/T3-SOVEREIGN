@@ -383,6 +383,43 @@ describe("provider projection", () => {
       threeSpaceCloser,
     );
   });
+
+  it("projects role instructions without injecting them into native slash commands", () => {
+    const executionProfile: ComposerContextRecord = {
+      version: 1,
+      kind: "execution-profile",
+      contextId: ctx("execution-profile"),
+      label: "Reviewer",
+      payload: {
+        profileId: "reviewer",
+        name: "DeepSeek Reviewer",
+        role: "review",
+        instructions: "Do not edit files.",
+      },
+    };
+    expect(
+      projectComposerContextForProvider({
+        text: "Review the patch",
+        records: [executionProfile],
+      }),
+    ).toBe(
+      '<execution_profile name="DeepSeek Reviewer" role="review">\nDo not edit files.\n</execution_profile>\n\nReview the patch',
+    );
+    expect(
+      projectComposerContextForProvider({
+        text: "/compact",
+        records: [executionProfile],
+      }),
+    ).toBe("/compact");
+    expect(
+      projectComposerContextForProvider({
+        text: "/tmp/review.ts",
+        records: [executionProfile],
+      }),
+    ).toBe(
+      '<execution_profile name="DeepSeek Reviewer" role="review">\nDo not edit files.\n</execution_profile>\n\n/tmp/review.ts',
+    );
+  });
 });
 
 describe("threadContextsOutsideEnvironment", () => {

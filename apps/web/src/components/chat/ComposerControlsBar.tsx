@@ -2,6 +2,7 @@ import type { ChatComposerProps } from "./ChatComposer";
 import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
+import { ComposerProfilePicker } from "./ComposerProfilePicker";
 import { useGT, useMessages } from "gt-react";
 import { CircleAlertIcon } from "lucide-react";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
@@ -13,11 +14,14 @@ import {
 } from "./ComposerFooterControls";
 import {
   type EnvironmentId,
+  type ExecutionProfileId,
   type ModelSelection,
+  type ProjectId,
   type ProviderDriverKind,
   type ProviderInstanceId,
   type RuntimeMode,
   type ServerProvider,
+  type UnifiedSettings,
 } from "@t3tools/contracts";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { cn } from "~/lib/utils";
@@ -42,6 +46,11 @@ const MODEL_TRIGGER_STATES = "data-popup-open:bg-accent data-popup-open:text-for
 
 export function ComposerControlsBar(props: {
   environmentId: EnvironmentId;
+  activeProjectId: ProjectId | null;
+  settings: UnifiedSettings;
+  providerStatuses: ServerProvider[];
+  selectedExecutionProfileId: ExecutionProfileId | null;
+  onExecutionProfileSelect: (profileId: ExecutionProfileId | null) => void;
   workspaceCwd: string | null;
   routeKind: ChatComposerProps["routeKind"];
   routeThreadRef: ChatComposerProps["routeThreadRef"];
@@ -65,6 +74,7 @@ export function ComposerControlsBar(props: {
   composerControlsHidden: boolean;
   restingHiddenBlockCount: number;
   iconOnlyBlockCount: number;
+  leadingIconOnlyBlockCount: number;
   showProviderUnavailable: boolean;
   providerSetupInstanceId: ProviderInstanceId | undefined;
   onOpenProviderSetup: ChatComposerProps["onOpenProviderSetup"];
@@ -91,6 +101,11 @@ export function ComposerControlsBar(props: {
 }) {
   const {
     environmentId,
+    activeProjectId,
+    settings,
+    providerStatuses,
+    selectedExecutionProfileId,
+    onExecutionProfileSelect,
     routeKind,
     routeThreadRef,
     draftId,
@@ -110,6 +125,7 @@ export function ComposerControlsBar(props: {
     composerControlsHidden,
     restingHiddenBlockCount: measuredHiddenBlockCount,
     iconOnlyBlockCount,
+    leadingIconOnlyBlockCount,
     showProviderUnavailable,
     providerSetupInstanceId,
     onOpenProviderSetup,
@@ -268,6 +284,21 @@ export function ComposerControlsBar(props: {
     </ComposerControl>
   ) : (
     <>
+      {multipleModelSelections === null ? (
+        <ComposerProfilePicker
+          environmentId={environmentId}
+          projectId={activeProjectId}
+          workspaceCwd={props.workspaceCwd}
+          providers={providerStatuses}
+          settings={settings}
+          selectedProfileId={selectedExecutionProfileId}
+          size={controlSize}
+          compact={composerControlsCollapsed}
+          iconOnly={leadingIconOnlyBlockCount > 0}
+          disabled={providerCatalogPending || isSendBusy}
+          onSelect={onExecutionProfileSelect}
+        />
+      ) : null}
       {composerModelPicker}
 
       <>

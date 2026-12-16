@@ -3655,6 +3655,8 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               ...(options?.instanceId ? { activeProvider: instanceKey } : {}),
               modelSelectionByProvider: nextMap,
               modelSelectionExplicit: true,
+              // Model traits belong to the custom model choice, not to the profile that seeded it.
+              executionProfileId: null,
             };
             const nextDraftsByThreadKey = { ...state.draftsByThreadKey };
             if (shouldRemoveDraft(nextDraft)) {

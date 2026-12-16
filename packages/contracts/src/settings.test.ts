@@ -76,6 +76,26 @@ describe("storage cleanup settings", () => {
   });
 });
 
+describe("execution profile settings", () => {
+  it("seeds editable profiles for existing installations and accepts a full replacement", () => {
+    const settings = decodeServerSettings({});
+    expect(settings.executionProfiles.map((profile) => profile.id)).toEqual([
+      "instant",
+      "standard",
+      "high",
+      "maximum",
+      "orchestrator",
+      "reviewer",
+      "monitor",
+      "research",
+    ]);
+    expect(settings.executionProfiles.every((profile) => profile.modelSelection === null)).toBe(
+      true,
+    );
+    expect(decodeServerSettingsPatch({ executionProfiles: [] }).executionProfiles).toEqual([]);
+  });
+});
+
 describe("ServerSettings secret providers", () => {
   it("stores a provider environment secret reference in a layout older builds still decode", () => {
     const providerInstances = (secret: unknown) => ({

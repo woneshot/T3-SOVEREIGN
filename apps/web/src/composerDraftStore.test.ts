@@ -21,6 +21,7 @@ import {
   defaultInstanceIdForDriver,
   DEFAULT_MODEL_BY_PROVIDER,
   EnvironmentId,
+  ExecutionProfileId,
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
@@ -1388,6 +1389,19 @@ describe("composerDraftStore modelSelection", () => {
         thinking: false,
       }),
     );
+  });
+
+  it("clears a selected execution profile when model traits change", () => {
+    const store = useComposerDraftStore.getState();
+    store.setExecutionProfileId(threadRef, ExecutionProfileId.make("high"));
+    store.setProviderModelOptions(
+      threadRef,
+      CODEX_DRIVER,
+      toSelections({ reasoningEffort: "low" }),
+      { instanceId: CODEX_INSTANCE, model: "gpt-5.4" },
+    );
+
+    expect(draftFor(threadId, TEST_ENVIRONMENT_ID)?.executionProfileId).toBeNull();
   });
 
   describe("seeded draft model on a started thread", () => {
