@@ -35,6 +35,34 @@
       "command": "vp run i18n:check",
       "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop.",
       "checkedAt": "2026-12-16T01:10:00.000Z"
+    },
+    {
+      "name": "default-execution-profile-tests",
+      "status": "passed",
+      "command": "vp test run packages/contracts/src/settings.test.ts packages/shared/src/serverSettings.test.ts packages/shared/src/executionProfiles.test.ts apps/web/src/modelSelection.test.ts apps/web/src/composerDraftStore.test.ts apps/web/src/hooks/useHandleNewThread.test.ts apps/web/src/components/chat/composerSend.logic.test.ts apps/server/src/mcp/toolkits/environment/handlers.test.ts apps/server/src/mcp/advertisedJsonSchema.test.ts apps/server/src/provider/AgentContextBudget.test.ts",
+      "summary": "10 test files, 153 tests passed. The composer selection browser suite passed 4 tests separately.",
+      "checkedAt": "2026-12-16T09:41:07.229Z"
+    },
+    {
+      "name": "default-profile-changed-checks",
+      "status": "partial",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, GraphQL, i18n, Astro, and React Compiler passed. Only two pre-existing Windows symlink EPERM tests in apps/server/src/serverSettings.test.ts failed (40/42 passed); unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-16T09:41:07.229Z"
+    },
+    {
+      "name": "default-profile-web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA at 1280 px and 390 px",
+      "summary": "DeepSeek Standard set as the default seeded a fresh draft with its resolved model and modes; editing the selected profile synced the draft from High to Max and Restore defaults synced it back to High; settings and composer layouts render without clipping at 390 px.",
+      "checkedAt": "2026-12-16T09:41:07.229Z"
+    },
+    {
+      "name": "mcp-tool-use-evals",
+      "status": "not-run",
+      "command": "evals/mcp-tool-use",
+      "summary": "No API keys are present (.env absent). The MCP environment preference schema field is covered by AgentContextBudget.test.ts at 65355 bytes.",
+      "checkedAt": "2026-12-16T09:41:07.229Z"
     }
   ]
 }
