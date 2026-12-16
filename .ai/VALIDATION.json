@@ -84,6 +84,48 @@
       "command": "vp run check:changed HEAD --compact",
       "summary": "Format, check, Knip, and i18n passed; unused patch check was skipped because no dependency files changed.",
       "checkedAt": "2026-12-16T10:08:36.129Z"
+    },
+    {
+      "name": "team-preset-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/mcp/OrchestratorMcpService.test.ts apps/server/src/mcp/toolkits/environment/handlers.test.ts apps/server/src/provider/AgentContextBudget.test.ts apps/server/src/telemetry/ProviderDimensions.test.ts apps/web/src/lib/teamPresetLaunch.test.ts apps/web/src/worktreeLayoutApproval.test.ts apps/web/src/components/settings/settingsSearch.test.ts apps/web/src/components/settings/SettingsSidebarNav.composition.browser.test.tsx apps/web/src/components/chat/composerSend.logic.test.ts packages/contracts/src/orchestratorMcp.test.ts packages/contracts/src/settings.test.ts packages/shared/src/teamPresets.test.ts packages/shared/src/serverSettings.test.ts packages/shared/src/composerContextReferences.test.ts",
+      "summary": "14 test files, 189 tests passed covering team preset contracts, shared resolver/context, MCP capabilities/create_threads and accepted-launch replay after preset/profile deletion, environment handlers, context budget, telemetry, launch logic, and settings navigation.",
+      "checkedAt": "2026-12-16T12:35:57.915Z"
+    },
+    {
+      "name": "team-preset-persistence",
+      "status": "passed",
+      "command": "vp test run apps/server/src/serverSettings.test.ts -t \"persists team preset updates and deletions\"",
+      "summary": "Team presets persist to settings.json and clear cleanly when deleted.",
+      "checkedAt": "2026-12-16T12:35:57.915Z"
+    },
+    {
+      "name": "team-preset-changed-checks",
+      "status": "partial",
+      "command": "vp run check:changed 86db2b1f --compact",
+      "summary": "Format, check, Knip, GraphQL, Astro, i18n, and React Compiler passed. Only two pre-existing Windows symlink EPERM tests in apps/server/src/serverSettings.test.ts failed; unused patches failed on the existing Node 24 vs 26.14.0 and apps/docs @astrojs/markdown-satteri peer-dependency setup.",
+      "checkedAt": "2026-12-16T12:35:57.915Z"
+    },
+    {
+      "name": "team-preset-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8152 modules successfully.",
+      "checkedAt": "2026-12-16T12:35:57.915Z"
+    },
+    {
+      "name": "team-preset-web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA at 1280 px and 390 px",
+      "summary": "Verified /settings/team-presets, create/edit/delete/restore, Agents launch card, settings.json teamPresets persistence, and no horizontal overflow at 390 px. An ephemeral browser test verified partial launch progress survives prompt edits and was deleted after proof.",
+      "checkedAt": "2026-12-16T12:35:57.915Z"
+    },
+    {
+      "name": "team-preset-mcp-evals",
+      "status": "not-run",
+      "command": "evals/mcp-tool-use",
+      "summary": "No API keys are present (.env absent). The MCP tool schema budget is covered by AgentContextBudget.test.ts at 66002 bytes.",
+      "checkedAt": "2026-12-16T12:35:57.915Z"
     }
   ]
 }

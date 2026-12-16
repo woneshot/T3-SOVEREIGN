@@ -1,70 +1,70 @@
 {
   "schemaVersion": 1,
   "generator": "t3-code/project-intelligence",
-  "updatedAt": "2026-12-16T10:08:36.129Z",
+  "updatedAt": "2026-12-16T12:35:57.915Z",
   "source": "t3-code",
   "git": {
     "available": true,
     "branch": "nexus",
-    "headSha": "e39446b480e8a9d7bab6bc831b1d5cc80df17844",
-    "headSubject": "fix(web): restore corrupted Russian and CJK translations",
+    "headSha": "eef7a4fb7b97b18120a003b8fd34aeb1d6081cd2",
+    "headSubject": "feat(teams): add team presets over execution profiles",
     "dirty": false,
     "changedFileCount": 0,
     "changedFiles": [],
     "insertions": 0,
     "deletions": 0,
-    "fingerprint": "f48e3c82409f32e667f819b5b21b4596d480e96b3628bdd066547bd6e5ea8078",
-    "capturedAt": "2026-12-16T10:08:36.129Z"
+    "fingerprint": "a190b3ea97e4d09fe690c7681b744edd7e451969d49eef62402c6df38a5f02a1",
+    "capturedAt": "2026-12-16T12:35:57.915Z"
   },
   "files": {
     ".ai/START_HERE.md": {
-      "sha256": "4a4ce574dd44d2fa9f39a038fed7f682cf376e8a6503f7881593991fa8b98e3f",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "54357513e8279e61e4fdb4ba678df7a94528753e63835055bc6083d3598d72a5",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": true
     },
     ".ai/PROJECT_STATE.md": {
-      "sha256": "1a11f42ed132d6460b5e0a2f6074f4fe79d9ae70e50943ad5e40801130ef625c",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "2da0af8b6dd7c06c17e306aa890a4ff3f8b6f0b11e8b5af6b87884fcc5417ca9",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": true
     },
     ".ai/ARCHITECTURE.md": {
-      "sha256": "a3edc537174cf599319f5d82a70315a62665e923f454976294a69f6c64cc010d",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "85e78d56b7f2f0eb14ed3d281257c0a497b47d19537c75d4e311bc25bca92008",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": true
     },
     ".ai/DECISIONS.jsonl": {
-      "sha256": "2dd89df597c21641d1cc6126fbe9623ca404f80fb436de8ee3e8929194178d52",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "d4f85d3b78413ebfbf93f3f2b54d25bd7f7d961091ecea2faf0279900aace812",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": false
     },
     ".ai/TASKS.json": {
       "sha256": "5fea3c132e7880ec9d537924ff37a057bff789e09f3fc3731ac06b5e6648d63c",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": false
     },
     ".ai/ACTIVE_WORK.json": {
-      "sha256": "f17ca0bf6049bfde922e2d002e53deb64c880201b1796f13451479cb2c2ba90a",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "56f936938031ecf111d928a4ff1e7169281479ad53405803af4bc654b836e037",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": true
     },
     ".ai/CHANGELOG.jsonl": {
-      "sha256": "c8d0a7576b129397d8896f882a808eb71216d8ac142554addef6cc46db45d072",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "7e480824f3024d0935a21e89258c109394dab9b78c608d92b9c3eb8be8eae815",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": true
     },
     ".ai/BLOCKERS.json": {
       "sha256": "3a31e1a91ecaf19aac463b1be751a73a62e695c22cd890e069eb5fc8c31b6f76",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": false
     },
     ".ai/VALIDATION.json": {
-      "sha256": "80e24082b423e1461062865919c8f397f5264b89150e01534bfe2fc67902be49",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "b61aa14e6b8975362dfd0077cf1176cefe7f9326673369341665a24706ef7e73",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": false
     },
     ".ai/HANDOFF.md": {
-      "sha256": "498a572c85b85c45f1952263aecc53548cee9240af0eb2ecb5aa06a2db0d9c16",
-      "updatedAt": "2026-12-16T10:08:36.129Z",
+      "sha256": "9b31d0464926ca9a3aa3185efb955d2675d86a7be31c4c716644fe0c04a34610",
+      "updatedAt": "2026-12-16T12:35:57.915Z",
       "generated": true
     }
   }
