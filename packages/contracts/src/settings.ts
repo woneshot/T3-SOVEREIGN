@@ -44,7 +44,11 @@ import {
   ProviderOptionSelections,
 } from "./model.ts";
 import { ModelSelection } from "./modelSelection.ts";
-import { DEFAULT_EXECUTION_PROFILES, ExecutionProfiles } from "./executionProfiles.ts";
+import {
+  DEFAULT_EXECUTION_PROFILES,
+  ExecutionProfileId,
+  ExecutionProfiles,
+} from "./executionProfiles.ts";
 import { ProjectScript, type ProjectMutation } from "./project.ts";
 import { DEFAULT_RUNTIME_MODE, RuntimeMode } from "./providerPolicy.ts";
 import { BrowserProfile, BrowserProfileId, DEFAULT_BROWSER_PROFILE_ID } from "./browserProfile.ts";
@@ -1529,6 +1533,9 @@ export const ServerSettings = Schema.Struct({
       Effect.succeed(Array.from(DEFAULT_EXECUTION_PROFILES, (entry) => ({ ...entry }))),
     ),
   ),
+  defaultExecutionProfileId: Schema.NullOr(ExecutionProfileId).pipe(
+    Schema.withDecodingDefault(Effect.succeed(null)),
+  ),
   fallbackModelSelection: Schema.NullOr(ModelSelection).pipe(
     Schema.withDecodingDefault(Effect.succeed(null)),
   ),
@@ -2271,6 +2278,7 @@ export const ServerSettingsPatch = Schema.Struct({
   ),
   defaultModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   executionProfiles: Schema.optionalKey(ExecutionProfiles),
+  defaultExecutionProfileId: Schema.optionalKey(Schema.NullOr(ExecutionProfileId)),
   defaultRuntimeMode: Schema.optionalKey(RuntimeMode),
   fallbackModelSelection: Schema.optionalKey(Schema.NullOr(ModelSelection)),
   /** Replaces each project's override set; null removes it. Omitted providerInstances retains its stored value. */

@@ -23779,5 +23779,10 @@
   "f256d224089a7086": "New profile",
   "f377b04610410b82": "Describe how agents using this profile should work.",
   "f786fb14fd0cb5d7": ["Execution profile: ", ["profile"]],
-  "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."]
+  "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."],
+  "2a24fe00db886d8d": "Profil d?ex?cution par d?faut",
+  "675d8e58ee79bf3f": "Aucune valeur par d?faut",
+  "bf13b7b1ed6c6473": "Aucune valeur par d?faut",
+  "c6d82a4b3328fa80": "Par d?faut pour les nouveaux fils",
+  "e9e1518594c5eead": "Appliqu? ? l?ouverture d?un nouveau brouillon. Sans valeur par d?faut, la s?lection enregistr?e de la zone de saisie est utilis?e."
 }

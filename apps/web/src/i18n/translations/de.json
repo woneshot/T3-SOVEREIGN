@@ -23742,5 +23742,10 @@
   "f256d224089a7086": "New profile",
   "f377b04610410b82": "Describe how agents using this profile should work.",
   "f786fb14fd0cb5d7": ["Execution profile: ", ["profile"]],
-  "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."]
+  "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."],
+  "2a24fe00db886d8d": "Standard-Ausf?hrungsprofil",
+  "675d8e58ee79bf3f": "Kein Standard",
+  "bf13b7b1ed6c6473": "Kein Standard",
+  "c6d82a4b3328fa80": "Standard f?r neue Threads",
+  "e9e1518594c5eead": "Wird beim ?ffnen eines neuen Entwurfs angewendet. Ohne Standard wird die gespeicherte Auswahl des Composers verwendet."
 }

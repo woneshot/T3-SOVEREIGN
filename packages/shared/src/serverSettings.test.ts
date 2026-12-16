@@ -1,5 +1,6 @@
 import {
   DEFAULT_SERVER_SETTINGS,
+  ExecutionProfileId,
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
@@ -732,5 +733,26 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
       applyServerSettingsPatch(pinned, { speechPostProcessingModelSelection: null })
         .speechPostProcessingModelSelection,
     ).toBeNull();
+  });
+});
+
+describe("default execution profile", () => {
+  it("keeps only a reference to a configured profile", () => {
+    const configured = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      defaultExecutionProfileId: ExecutionProfileId.make("standard"),
+    });
+    expect(configured.defaultExecutionProfileId).toBe("standard");
+
+    const removed = applyServerSettingsPatch(configured, {
+      executionProfiles: configured.executionProfiles.filter(
+        (profile) => profile.id !== "standard",
+      ),
+    });
+    expect(removed.defaultExecutionProfileId).toBeNull();
+
+    const missing = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      defaultExecutionProfileId: ExecutionProfileId.make("missing"),
+    });
+    expect(missing.defaultExecutionProfileId).toBeNull();
   });
 });

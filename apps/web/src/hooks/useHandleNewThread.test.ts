@@ -116,6 +116,8 @@ const testState = vi.hoisted(() => {
       openDraftRoute = null;
       openDraftGroup = undefined;
       draftHasExplicitModelPick = false;
+      profileSeeds.calls.length = 0;
+      profileSeeds.result = false;
       draftSession = {
         environmentId: "environment-ssh",
         projectId: "project-remote",
@@ -145,6 +147,15 @@ const testState = vi.hoisted(() => {
     router,
   };
 });
+
+const profileSeeds = vi.hoisted(() => ({
+  calls: [] as Array<{
+    readonly draftId: string;
+    readonly projectRef: unknown;
+    readonly cwd: string | null | undefined;
+  }>,
+  result: false,
+}));
 
 const testServerConfigs = () =>
   new Map([
@@ -265,6 +276,16 @@ vi.mock("../state/entities", () => {
   };
 });
 vi.mock("../state/projects", () => ({ defaultProjectFallbackReadyAtom: () => true }));
+vi.mock("../lib/seedDraftModelSelection", () => ({
+  seedDraftExecutionProfile: (
+    draftId: string,
+    projectRef: unknown,
+    cwd?: string | null,
+  ): boolean => {
+    profileSeeds.calls.push({ draftId, projectRef, cwd });
+    return profileSeeds.result;
+  },
+}));
 vi.mock("../state/olderSettledShelf", () => ({ readUnloadedThreadCount: () => 0 }));
 vi.mock("../state/presentation", () => ({
   environmentSummaries: { connectedEnvironmentIdsAtom: "connected-environment-ids" },
@@ -343,6 +364,43 @@ describe("useNewThreadHandler", () => {
       "draft-open",
       "Read the playbook. ",
     );
+  });
+});
+
+describe("default execution profile seeding", () => {
+  it("seeds a new draft with the project workspace", async () => {
+    testState.reset(null);
+
+    const opened = await useNewThreadHandler()({
+      environmentId: "environment-ssh",
+      projectId: "project-remote",
+    } as never);
+
+    expect(profileSeeds.calls).toContainEqual({
+      draftId: opened?.draftId,
+      projectRef: { environmentId: "environment-ssh", projectId: "project-remote" },
+      cwd: "/remote/project",
+    });
+  });
+
+  it("seeds a reusable empty draft after mapping it to the project", async () => {
+    testState.reset({
+      draftId: "draft-existing",
+      environmentId: "environment-ssh",
+      promotedTo: null,
+      threadId: "thread-existing",
+    });
+
+    await useNewThreadHandler()({
+      environmentId: "environment-ssh",
+      projectId: "project-remote",
+    } as never);
+
+    expect(profileSeeds.calls).toContainEqual({
+      draftId: "draft-existing",
+      projectRef: { environmentId: "environment-ssh", projectId: "project-remote" },
+      cwd: "/remote/project",
+    });
   });
 });
 

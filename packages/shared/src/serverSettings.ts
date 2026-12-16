@@ -37,6 +37,16 @@ import {
   resolveBackgroundActivitySettings,
 } from "./backgroundActivitySettings.ts";
 
+export function normalizeDefaultExecutionProfileId(
+  settings: Pick<ServerSettings, "defaultExecutionProfileId" | "executionProfiles">,
+): ServerSettings["defaultExecutionProfileId"] {
+  const profileId = settings.defaultExecutionProfileId;
+  return profileId !== null &&
+    settings.executionProfiles.some((profile) => profile.id === profileId)
+    ? profileId
+    : null;
+}
+
 // Only observability: a value the server migrates on load elsewhere in the file must not drop it.
 const ServerObservabilitySettingsJson = fromLenientJson(
   Schema.Struct({ observability: ServerSettings.fields.observability }),
@@ -608,6 +618,9 @@ export function applyServerSettingsPatch(
     ...(patch.executionProfiles !== undefined
       ? { executionProfiles: patch.executionProfiles }
       : {}),
+    ...(patch.defaultExecutionProfileId !== undefined
+      ? { defaultExecutionProfileId: patch.defaultExecutionProfileId }
+      : {}),
     ...(patch.fallbackModelSelection !== undefined
       ? { fallbackModelSelection: patch.fallbackModelSelection }
       : {}),
@@ -684,6 +697,7 @@ export function applyServerSettingsPatch(
   const nextWithReplacements = {
     ...withIdleCompaction(nextWithReplacementsBase, patchedIdleCompaction(current, patch)),
     ...deriveLegacyProjectOverrides(nextWithReplacementsBase),
+    defaultExecutionProfileId: normalizeDefaultExecutionProfileId(nextWithReplacementsBase),
     backgroundActivity: normalizedBackgroundActivity,
     automaticGitFetchInterval: resolvedBackgroundActivity.automaticGitFetchInterval,
     providerHealthRefreshInterval: resolvedBackgroundActivity.providerHealthRefreshInterval,

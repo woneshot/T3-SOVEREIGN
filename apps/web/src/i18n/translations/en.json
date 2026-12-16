@@ -23372,5 +23372,10 @@
   "f256d224089a7086": "New profile",
   "f377b04610410b82": "Describe how agents using this profile should work.",
   "f786fb14fd0cb5d7": ["Execution profile: ", ["profile"]],
-  "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."]
+  "fcdbe142b09299f5": ["Reconnect ", ["label"], " to configure execution profiles."],
+  "2a24fe00db886d8d": "Default execution profile",
+  "675d8e58ee79bf3f": "No default",
+  "bf13b7b1ed6c6473": "No default",
+  "c6d82a4b3328fa80": "Default for new threads",
+  "e9e1518594c5eead": "Applied when a new draft opens. No default uses the composer's saved selection."
 }

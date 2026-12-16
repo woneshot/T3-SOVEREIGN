@@ -52,6 +52,8 @@ import {
   useSettingsControlLock,
 } from "./settingsLayout";
 
+const NO_DEFAULT_PROFILE_VALUE = "__none__";
+
 function isExecutionProfileRole(value: string | null): value is ExecutionProfileRole {
   return (
     value !== null && (EXECUTION_PROFILE_ROLE_OPTIONS as ReadonlyArray<string>).includes(value)
@@ -556,10 +558,15 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
   );
   const { writable: canWrite, reason: writeBlockReason } = useSettingsControlLock({
     serverScoped: true,
-    settingKeys: ["executionProfiles"],
+    settingKeys: ["executionProfiles", "defaultExecutionProfileId"],
   });
   const [selectedProfileId, setSelectedProfileId] = useState<ExecutionProfileId | null>(null);
   const profiles = settings.executionProfiles;
+  const defaultProfileValue =
+    settings.defaultExecutionProfileId !== null &&
+    profiles.some((profile) => profile.id === settings.defaultExecutionProfileId)
+      ? settings.defaultExecutionProfileId
+      : NO_DEFAULT_PROFILE_VALUE;
   const resolutions = resolveExecutionProfiles({
     profiles,
     providers,
@@ -601,7 +608,12 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
 
   const deleteProfile = (profileId: ExecutionProfileId) => {
     const remaining = profiles.filter((profile) => profile.id !== profileId);
-    updateSettings({ executionProfiles: remaining });
+    updateSettings({
+      executionProfiles: remaining,
+      ...(settings.defaultExecutionProfileId === profileId
+        ? { defaultExecutionProfileId: null }
+        : {}),
+    });
     setSelectedProfileId(remaining[0]?.id ?? null);
   };
 
@@ -641,6 +653,47 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
           </div>
         }
       >
+        <SettingsRow
+          title={gt`Default for new threads`}
+          description={gt`Applied when a new draft opens. No default uses the composer's saved selection.`}
+          control={
+            <Select
+              value={defaultProfileValue}
+              disabled={!canWrite || profiles.length === 0}
+              onValueChange={(value) => {
+                if (value === null) return;
+                if (value === NO_DEFAULT_PROFILE_VALUE) {
+                  updateSettings({ defaultExecutionProfileId: null });
+                  return;
+                }
+                const profile = profiles.find((candidate) => candidate.id === value);
+                if (profile !== undefined) {
+                  updateSettings({ defaultExecutionProfileId: profile.id });
+                }
+              }}
+            >
+              <SelectTrigger size="sm" aria-label={gt`Default execution profile`}>
+                <SelectValue>
+                  {(value: string) =>
+                    value === NO_DEFAULT_PROFILE_VALUE
+                      ? gt`No default`
+                      : (profiles.find((profile) => profile.id === value)?.name ?? value)
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem value={NO_DEFAULT_PROFILE_VALUE}>
+                  <T>No default</T>
+                </SelectItem>
+                {profiles.map((profile) => (
+                  <SelectItem key={profile.id} value={profile.id}>
+                    {profile.name}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          }
+        />
         {resolutions.length === 0 ? (
           <SettingsRow
             title={gt`No execution profiles`}

@@ -1,10 +1,14 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { ExecutionProfileId, ProjectId, UnifiedSettings } from "@t3tools/contracts";
-import { resolveExecutionProfile } from "@t3tools/shared/executionProfiles";
 import { msg, useMessages } from "gt-react";
 import type { Dispatch } from "react";
+import { useEffect } from "react";
 import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import {
+  draftExecutionProfileNeedsSync,
+  resolveDraftExecutionProfile,
+} from "../../lib/executionProfileDraft";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import {
   type EnvironmentId,
@@ -26,6 +30,7 @@ import {
 } from "../../lib/chatThreadActions";
 import {
   composerTargetKey,
+  useComposerDraftExecutionProfileId,
   type DraftThreadEnvMode,
   isSameModel,
   useComposerDraftStore,
@@ -97,14 +102,15 @@ export function useComposerSelection(input: ComposerSelectionInput) {
   );
   const setComposerDraftModelSelection = useComposerDraftStore((store) => store.setModelSelection);
   const setComposerDraftRuntimeMode = useComposerDraftStore((store) => store.setRuntimeMode);
-  const setComposerDraftInteractionMode = useComposerDraftStore(
-    (store) => store.setInteractionMode,
-  );
   const setComposerDraftExecutionProfileId = useComposerDraftStore(
     (store) => store.setExecutionProfileId,
   );
+  const applyComposerExecutionProfile = useComposerDraftStore(
+    (store) => store.applyExecutionProfile,
+  );
   const setDraftThreadContext = useComposerDraftStore((store) => store.setDraftThreadContext);
   const applyThreadModelPick = useApplyThreadModelPick();
+  const selectedExecutionProfileId = useComposerDraftExecutionProfileId(composerDraftTarget);
 
   const handleRuntimeModeChange = (mode: RuntimeMode) => {
     if (mode === runtimeMode) return;
@@ -277,7 +283,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       });
       return;
     }
-    const resolution = resolveExecutionProfile({
+    const resolution = resolveDraftExecutionProfile({
       profile,
       providers: providerStatuses,
       settings,
@@ -310,13 +316,13 @@ export function useComposerSelection(input: ComposerSelectionInput) {
         return;
       }
     }
-    setComposerDraftModelSelection(composerDraftTarget, resolution.modelSelection, {
-      explicit: true,
-      replaceOptions: true,
+    applyComposerExecutionProfile(composerDraftTarget, {
+      executionProfileId: profile.id,
+      modelSelection: resolution.modelSelection,
+      runtimeMode: resolution.runtimeMode,
+      interactionMode: resolution.interactionMode,
     });
     setStickyComposerModelSelection(resolution.modelSelection);
-    setComposerDraftRuntimeMode(composerDraftTarget, resolution.runtimeMode);
-    setComposerDraftInteractionMode(composerDraftTarget, resolution.interactionMode);
     if (isLocalDraftThread) {
       setDraftThreadContext(composerDraftTarget, {
         runtimeMode: resolution.runtimeMode,
@@ -325,7 +331,6 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     } else {
       applyThreadModelPick(composerDraftTarget);
     }
-    setComposerDraftExecutionProfileId(composerDraftTarget, profile.id);
     if (resolution.warnings.length > 0) {
       toastManager.add({
         type: "warning",
@@ -336,6 +341,64 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     scheduleComposerFocus();
   };
   const applyExecutionProfileStable = useStableCallback(applyExecutionProfile);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Profile edits and provider refreshes must reach the selected draft before its next send.
+  useEffect(() => {
+    if (selectedExecutionProfileId === null) return;
+    const store = useComposerDraftStore.getState();
+    const liveDraft = store.getComposerDraft(composerDraftTarget);
+    if (liveDraft === null || liveDraft.executionProfileId !== selectedExecutionProfileId) return;
+    const profile = settings.executionProfiles.find(
+      (candidate) => candidate.id === selectedExecutionProfileId,
+    );
+    if (profile === undefined) {
+      store.setExecutionProfileId(composerDraftTarget, null);
+      return;
+    }
+    const resolution = resolveDraftExecutionProfile({
+      profile,
+      providers: providerStatuses,
+      settings,
+      projectId: activeProjectId,
+      cwd: workspaceCwd,
+    });
+    if (resolution.status !== "ready" || resolution.modelSelection === null) return;
+    const currentProviderInstanceId =
+      runtimeProviderInstanceId ?? currentModelSelection?.instanceId ?? null;
+    if (
+      hasStartedSession &&
+      !supportsProviderSwitchingViaHandoff &&
+      currentProviderInstanceId !== null &&
+      currentProviderInstanceId !== resolution.modelSelection.instanceId
+    ) {
+      store.setExecutionProfileId(composerDraftTarget, null);
+      return;
+    }
+    if (!draftExecutionProfileNeedsSync(liveDraft, resolution)) return;
+    store.applyExecutionProfile(composerDraftTarget, {
+      executionProfileId: profile.id,
+      modelSelection: resolution.modelSelection,
+      runtimeMode: resolution.runtimeMode,
+      interactionMode: resolution.interactionMode,
+    });
+    if (isLocalDraftThread) {
+      store.setDraftThreadContext(composerDraftTarget, {
+        runtimeMode: resolution.runtimeMode,
+        interactionMode: resolution.interactionMode,
+      });
+    }
+  }, [
+    composerDraftTarget,
+    selectedExecutionProfileId,
+    settings,
+    providerStatuses,
+    activeProjectId,
+    workspaceCwd,
+    runtimeProviderInstanceId,
+    hasStartedSession,
+    currentModelSelection?.instanceId,
+    supportsProviderSwitchingViaHandoff,
+    isLocalDraftThread,
+  ]);
   const onEnvModeChange = (mode: DraftThreadEnvMode) => {
     if (multipleModelSelections !== null) return;
     cancelHeldComposerSend(composerTargetKey(composerDraftTarget));

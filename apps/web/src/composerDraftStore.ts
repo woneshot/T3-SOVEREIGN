@@ -509,6 +509,13 @@ export interface ComposerThreadDraftState {
   executionProfileId: ExecutionProfileId | null;
 }
 
+export interface ComposerExecutionProfileApplication {
+  readonly executionProfileId: ExecutionProfileId;
+  readonly modelSelection: ModelSelection;
+  readonly runtimeMode: RuntimeMode;
+  readonly interactionMode: ProviderInteractionMode;
+}
+
 export function composerDraftHasUserContent(
   draft: ComposerThreadDraftState | null | undefined,
 ): boolean {
@@ -718,6 +725,10 @@ interface ComposerDraftStoreState {
   setExecutionProfileId: (
     threadRef: ComposerThreadTarget,
     executionProfileId: ExecutionProfileId | null | undefined,
+  ) => void;
+  applyExecutionProfile: (
+    threadRef: ComposerThreadTarget,
+    application: ComposerExecutionProfileApplication,
   ) => void;
   addImage: (threadRef: ComposerThreadTarget, image: ComposerImageAttachment) => boolean;
   addImages: (
@@ -3762,6 +3773,53 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               nextDraftsByThreadKey[threadKey] = nextDraft;
             }
             return { draftsByThreadKey: nextDraftsByThreadKey };
+          });
+        },
+        applyExecutionProfile: (threadRef, application) => {
+          const threadKey = resolveComposerDraftKey(get(), threadRef) ?? "";
+          if (threadKey.length === 0) {
+            return;
+          }
+          const modelSelection = normalizeModelSelection(application.modelSelection);
+          const executionProfileId = isExecutionProfileId(application.executionProfileId)
+            ? application.executionProfileId
+            : null;
+          const runtimeMode = isRuntimeMode(application.runtimeMode)
+            ? application.runtimeMode
+            : null;
+          const interactionMode =
+            application.interactionMode === "default" || application.interactionMode === "plan"
+              ? application.interactionMode
+              : null;
+          if (
+            modelSelection === null ||
+            executionProfileId === null ||
+            runtimeMode === null ||
+            interactionMode === null
+          ) {
+            return;
+          }
+          set((state) => {
+            const existing = state.draftsByThreadKey[threadKey];
+            const base = existing ?? createEmptyThreadDraft();
+            const nextDraft: ComposerThreadDraftState = {
+              ...base,
+              modelSelectionByProvider: {
+                ...base.modelSelectionByProvider,
+                [modelSelection.instanceId]: modelSelection,
+              },
+              activeProvider: modelSelection.instanceId,
+              modelSelectionExplicit: true,
+              runtimeMode,
+              interactionMode,
+              executionProfileId,
+            };
+            return {
+              draftsByThreadKey: {
+                ...state.draftsByThreadKey,
+                [threadKey]: nextDraft,
+              },
+            };
           });
         },
         addImage: (threadRef, image) => {

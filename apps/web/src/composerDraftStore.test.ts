@@ -1391,6 +1391,28 @@ describe("composerDraftStore modelSelection", () => {
     );
   });
 
+  it("applies a resolved execution profile with its model and modes", () => {
+    const store = useComposerDraftStore.getState();
+    const selection = modelSelection(CODEX_DRIVER, "gpt-5.4", { reasoningEffort: "high" });
+
+    store.applyExecutionProfile(threadRef, {
+      executionProfileId: ExecutionProfileId.make("standard"),
+      modelSelection: selection,
+      runtimeMode: "approval-required",
+      interactionMode: "plan",
+    });
+
+    const draft = draftFor(threadId, TEST_ENVIRONMENT_ID);
+    expect(draft).toMatchObject({
+      activeProvider: CODEX_INSTANCE,
+      modelSelectionExplicit: true,
+      runtimeMode: "approval-required",
+      interactionMode: "plan",
+      executionProfileId: "standard",
+    });
+    expect(draft?.modelSelectionByProvider[CODEX_INSTANCE]).toEqual(selection);
+  });
+
   it("clears a selected execution profile when model traits change", () => {
     const store = useComposerDraftStore.getState();
     store.setExecutionProfileId(threadRef, ExecutionProfileId.make("high"));

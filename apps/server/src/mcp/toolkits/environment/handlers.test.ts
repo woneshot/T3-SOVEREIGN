@@ -3,6 +3,7 @@ import {
   CALM_HOST_PRESSURE,
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
+  ExecutionProfileId,
   type Project,
   ProjectId,
   ProviderInstanceId,
@@ -289,4 +290,13 @@ it("preferences cuts writing-style instructions at a whole grapheme", () => {
     customInstructions: "a".repeat(3999),
     truncated: true,
   });
+});
+
+it("preferences includes the default execution profile", () => {
+  expect(
+    EnvironmentHandlers.preferences({
+      ...DEFAULT_SERVER_SETTINGS,
+      defaultExecutionProfileId: ExecutionProfileId.make("standard"),
+    }).defaultExecutionProfileId,
+  ).toBe("standard");
 });

@@ -60,6 +60,7 @@ import { useThreadRouteTarget } from "./useThreadRouteTarget";
 import { readUnloadedThreadCount } from "../state/olderSettledShelf";
 import { resolveProjectDefaultProviderModelSelection } from "../providerInstances";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
+import { seedDraftExecutionProfile } from "../lib/seedDraftModelSelection";
 
 export const LAST_USED_PROJECT_STORAGE_KEY = "t3code:last-used-project:v1";
 export const lastUsedProjectKeySchema = Schema.NullOr(Schema.String);
@@ -327,10 +328,10 @@ export function createNewThreadHandler(router: AnyRouter) {
             ...(carryInteractionMode ? { interactionMode: carryInteractionMode } : {}),
           });
         }
-        if (
-          !isDraftAlreadyOpen ||
-          !hasExplicitComposerModelSelection(getComposerDraft(emptyStoredDraftThread.draftId))
-        ) {
+        const preserveExplicitModelSelection =
+          isDraftAlreadyOpen &&
+          hasExplicitComposerModelSelection(getComposerDraft(emptyStoredDraftThread.draftId));
+        if (!preserveExplicitModelSelection) {
           applyStickyState(emptyStoredDraftThread.draftId);
           const modelSelectionOverride = resolveModelSelectionOverride(
             emptyStoredDraftThread.draftId,
@@ -355,6 +356,13 @@ export function createNewThreadHandler(router: AnyRouter) {
             ...(group ? { group } : {}),
           },
         );
+        if (!preserveExplicitModelSelection) {
+          seedDraftExecutionProfile(
+            emptyStoredDraftThread.draftId,
+            projectRef,
+            emptyStoredDraftThread.worktreePath ?? project?.workspaceRoot ?? null,
+          );
+        }
         const opened = {
           draftId: emptyStoredDraftThread.draftId,
           threadId: emptyStoredDraftThread.threadId,
@@ -433,6 +441,11 @@ export function createNewThreadHandler(router: AnyRouter) {
       if (modelSelectionOverride) {
         setModelSelection(draftId, modelSelectionOverride, { replaceOptions: true });
       }
+      seedDraftExecutionProfile(
+        draftId,
+        projectRef,
+        options?.worktreePath ?? project?.workspaceRoot ?? null,
+      );
       seedPrompt(draftId);
       defaultEnvMode?.applyProjectFile(draftId);
       await router.navigate({

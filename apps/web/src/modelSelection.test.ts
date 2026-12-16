@@ -1,4 +1,5 @@
 import {
+  ExecutionProfileId,
   ProjectId,
   ProviderDriverKind,
   ProviderInstanceId,
@@ -11,6 +12,10 @@ import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { deriveEffectiveComposerModelState } from "./composerDraftStore";
 import { getComposerProviderState } from "./components/chat/composerProviderState";
 import { resolveComposerProviderSelection } from "./components/ChatView.logic";
+import {
+  draftExecutionProfileNeedsSync,
+  resolveDefaultDraftExecutionProfile,
+} from "./lib/executionProfileDraft";
 import { NO_PROVIDER_MODEL_SELECTION, providerInstanceEntriesFor } from "./providerInstances";
 import { resolveModelPickerSelectedModel } from "./components/chat/ModelPickerContent";
 import { deriveProviderInstanceEntries } from "./providerInstances";
@@ -519,6 +524,108 @@ describe("instance-scoped model selection", () => {
     expect(resolveAppModelSelectionState(settings, [unsupported])).toEqual(
       NO_PROVIDER_MODEL_SELECTION,
     );
+  });
+});
+
+describe("default draft execution profile", () => {
+  const instanceId = ProviderInstanceId.make("deepseek");
+  const driver = ProviderDriverKind.make("acpRegistry");
+  const model = {
+    slug: "vendor/deepseek-v4",
+    name: "DeepSeek V4.1 Flash",
+    isCustom: false,
+    isDefault: true,
+    capabilities: {
+      optionDescriptors: [
+        {
+          id: "effort",
+          label: "Reasoning",
+          type: "select" as const,
+          role: "reasoning" as const,
+          options: [
+            { id: "low", label: "Low" },
+            { id: "medium", label: "Medium", isDefault: true },
+            { id: "high", label: "High" },
+          ],
+        },
+      ],
+    },
+  };
+  const deepseekProvider: ServerProvider = {
+    ...provider({ provider: driver, instanceId, models: [] }),
+    displayName: "DeepSeek Harness",
+    workspaceSnapshots: [
+      {
+        cwd: "/workspace/app",
+        checkedAt: "2026-01-01T00:00:00.000Z",
+        slashCommands: [],
+        skills: [],
+        models: [model],
+      },
+    ],
+  };
+  const settings: UnifiedSettings = {
+    ...DEFAULT_UNIFIED_SETTINGS,
+    providerInstances: {
+      [instanceId]: { driver, enabled: true, config: {} },
+    },
+    defaultExecutionProfileId: ExecutionProfileId.make("standard"),
+  };
+
+  it("resolves the stored default against the draft workspace models", () => {
+    const resolution = resolveDefaultDraftExecutionProfile({
+      settings,
+      providers: [deepseekProvider],
+      projectId: null,
+      cwd: "/workspace/app",
+    });
+
+    expect(resolution?.status).toBe("ready");
+    expect(resolution?.modelSelection).toEqual(
+      createModelSelection(instanceId, model.slug, [{ id: "effort", value: "medium" }]),
+    );
+    expect(
+      resolveDefaultDraftExecutionProfile({
+        settings: { ...settings, defaultExecutionProfileId: null },
+        providers: [deepseekProvider],
+        projectId: null,
+        cwd: "/workspace/app",
+      }),
+    ).toBeNull();
+  });
+
+  it("detects when a selected profile changed the draft's model or modes", () => {
+    const resolution = resolveDefaultDraftExecutionProfile({
+      settings,
+      providers: [deepseekProvider],
+      projectId: null,
+      cwd: "/workspace/app",
+    });
+    expect(resolution?.status).toBe("ready");
+    if (resolution === null || resolution.modelSelection === null) return;
+    const stale = {
+      activeProvider: instanceId,
+      modelSelectionByProvider: {
+        [instanceId]: createModelSelection(instanceId, model.slug, [
+          { id: "effort", value: "low" },
+        ]),
+      },
+      runtimeMode: "full-access" as const,
+      interactionMode: "default" as const,
+    };
+
+    expect(draftExecutionProfileNeedsSync(stale, resolution)).toBe(true);
+    expect(
+      draftExecutionProfileNeedsSync(
+        {
+          ...stale,
+          modelSelectionByProvider: { [instanceId]: resolution.modelSelection },
+          runtimeMode: resolution.runtimeMode,
+          interactionMode: resolution.interactionMode,
+        },
+        resolution,
+      ),
+    ).toBe(false);
   });
 });
 

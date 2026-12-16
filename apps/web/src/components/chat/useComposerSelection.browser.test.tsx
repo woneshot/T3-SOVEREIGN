@@ -3,6 +3,7 @@ import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   EnvironmentId,
+  ExecutionProfileId,
   ProviderDriverKind,
   ProviderInstanceId,
   RunId,
@@ -208,4 +209,95 @@ it("keeps a started thread's hidden model when its checked row is picked again",
   for (const [call] of setModelSelection.mock.calls) {
     expect(call).not.toMatchObject({ input: { modelSelection: { model: "gpt-6-astra" } } });
   }
+});
+
+it("updates the selected draft when its execution profile is edited", async () => {
+  const deepseek = ProviderInstanceId.make("deepseek");
+  const driver = ProviderDriverKind.make("acpRegistry");
+  const profileId = ExecutionProfileId.make("review-profile");
+  const model = {
+    slug: "vendor/deepseek-v4",
+    name: "DeepSeek V4.1 Flash",
+    isCustom: false,
+    isDefault: true,
+    capabilities: {
+      optionDescriptors: [
+        {
+          id: "effort",
+          label: "Reasoning",
+          type: "select" as const,
+          role: "reasoning" as const,
+          options: [
+            { id: "low", label: "Low" },
+            { id: "medium", label: "Medium" },
+            { id: "high", label: "High" },
+          ],
+        },
+      ],
+    },
+  };
+  const provider: ServerProvider = {
+    instanceId: deepseek,
+    driver,
+    displayName: "DeepSeek Harness",
+    enabled: true,
+    installed: true,
+    version: null,
+    status: "ready",
+    auth: { status: "authenticated" },
+    checkedAt: "2026-01-01T00:00:00.000Z",
+    models: [model],
+    slashCommands: [],
+    skills: [],
+  };
+  const settingsFor = (reasoningPreference: "low" | "high"): UnifiedSettings => ({
+    ...DEFAULT_UNIFIED_SETTINGS,
+    providerInstances: {
+      [deepseek]: { driver, enabled: true, config: {} },
+    },
+    executionProfiles: [
+      {
+        ...DEFAULT_UNIFIED_SETTINGS.executionProfiles[0]!,
+        id: profileId,
+        name: "DeepSeek Reviewer",
+        role: "review",
+        reasoningPreference,
+        runtimeMode: "approval-required",
+        interactionMode: "plan",
+      },
+    ],
+  });
+  const thread = cursorThread("thread-profile-sync");
+  const threadRef = scopeThreadRef(environmentId, thread.id);
+  const store = useComposerDraftStore.getState();
+  store.applyExecutionProfile(threadRef, {
+    executionProfileId: profileId,
+    modelSelection: createModelSelection(deepseek, model.slug, [{ id: "effort", value: "low" }]),
+    runtimeMode: "approval-required",
+    interactionMode: "plan",
+  });
+  const picker = (settings: UnifiedSettings) => (
+    <AppAtomRegistryProvider>
+      <Picker
+        thread={thread}
+        runtime={null}
+        model={model.slug}
+        settings={settings}
+        providers={[provider]}
+      />
+    </AppAtomRegistryProvider>
+  );
+
+  await using screen = await render(picker(settingsFor("low")));
+  await screen.rerender(picker(settingsFor("high")));
+
+  await vi.waitFor(() => {
+    const draft = useComposerDraftStore.getState().getComposerDraft(threadRef);
+    expect(draft?.executionProfileId).toBe(profileId);
+    expect(draft?.modelSelectionByProvider[deepseek]).toEqual(
+      createModelSelection(deepseek, model.slug, [{ id: "effort", value: "high" }]),
+    );
+    expect(draft?.runtimeMode).toBe("approval-required");
+    expect(draft?.interactionMode).toBe("plan");
+  });
 });

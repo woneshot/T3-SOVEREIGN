@@ -92,7 +92,12 @@ describe("execution profile settings", () => {
     expect(settings.executionProfiles.every((profile) => profile.modelSelection === null)).toBe(
       true,
     );
+    expect(settings.defaultExecutionProfileId).toBeNull();
     expect(decodeServerSettingsPatch({ executionProfiles: [] }).executionProfiles).toEqual([]);
+    expect(
+      decodeServerSettingsPatch({ defaultExecutionProfileId: "standard" })
+        .defaultExecutionProfileId,
+    ).toBe("standard");
   });
 });
 
