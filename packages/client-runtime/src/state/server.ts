@@ -2193,6 +2193,11 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.executionOverviewSubscribe,
       idleTtlMs: 0,
     }),
+    gitCoordination: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:git-coordination",
+      tag: WS_METHODS.gitCoordinationSubscribe,
+      idleTtlMs: 0,
+    }),
     benchmarks: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:benchmarks",
       tag: WS_METHODS.benchmarksSubscribe,

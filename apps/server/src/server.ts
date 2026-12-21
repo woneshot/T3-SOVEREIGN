@@ -180,6 +180,7 @@ import * as VcsProvisioningService from "./vcs/VcsProvisioningService.ts";
 import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
+import * as GitCoordination from "./git/GitCoordination.ts";
 import * as ReviewService from "./review/ReviewService.ts";
 import * as SourceControlProviderRegistry from "./sourceControl/SourceControlProviderRegistry.ts";
 import * as PullRequestReadCache from "./pullRequest/PullRequestReadCache.ts";
@@ -940,7 +941,15 @@ const layerBenchmarkLab = BenchmarkLab.layer.pipe(
   Layer.provide(ProcessRunner.layer),
 );
 
-const layerRuntimeDependencies = Layer.merge(layerRuntimeDependenciesBase, layerBenchmarkLab);
+const layerGitCoordination = GitCoordination.layer.pipe(
+  Layer.provide(layerRuntimeDependenciesBase),
+);
+
+const layerRuntimeDependencies = Layer.mergeAll(
+  layerRuntimeDependenciesBase,
+  layerBenchmarkLab,
+  layerGitCoordination,
+);
 
 const layerCommandReadiness = HttpRouter.middleware(
   (httpEffect) =>

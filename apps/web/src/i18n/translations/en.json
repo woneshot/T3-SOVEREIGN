@@ -23637,5 +23637,100 @@
   "abe9817aa5f0e1ae": "Add variant",
   "119366428195fbe5": "Variant",
   "3fab877455889f92": "Deleting a suite keeps its completed run history.",
-  "a856aae0a7edb020": "Delete suite"
+  "a856aae0a7edb020": "Delete suite",
+  "4bd3edce14c020ea": "Open git coordination",
+  "a2b482b7001cf845": "Worktree missing",
+  "dc2606d584f02b0d": "Repository checkout missing",
+  "92a785414d0bb3c2": "Branch mismatch",
+  "9049db08bc4f4ab3": "Behind upstream",
+  "1f6779616901f464": "PR conflict",
+  "84eda7a2266ed9b3": "PR checks failing",
+  "07230ae94b5ee673": "PR needs rebase",
+  "4a5c2207f259592c": "Task folder",
+  "bf7f77f3c7c5a64d": "Not a repository",
+  "c3b74ba91e0e8485": "Status unavailable",
+  "7b0aa21dde485b57": "Open",
+  "d60b6b409d88cae5": "Merged",
+  "5c1d2b6a4c2adc66": "Checks passing",
+  "157fff4c984665e4": "Checks failing",
+  "0ebc3a7fd7185e43": "Checks pending",
+  "686bb6f54ee61a7a": "Mergeable",
+  "16269fd6551b6929": "Conflicting",
+  "a406fd731d249c38": "Merge status unknown",
+  "97fe39690af475ac": "Coordination summary",
+  "33d2c934a83a18ec": "Git coordination",
+  "ef49ce3576644b44": "Worktrees",
+  "fe938b7321682c8c": "Active threads",
+  "3d9e40dbb38b37b8": "Dirty worktrees",
+  "325276a3fe4e9d12": "Linked pull requests",
+  "57886ae9c159ba86": "Needs attention",
+
+  "9de9447d3c3ccb1f": [
+    "Live from thread events · synced through event #",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+
+  "46d8d74e26bdade3": [
+    "Showing the ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " most relevant worktrees."
+  ],
+  "d08ccc4d50da41ec": "No worktree sessions yet",
+  "41e78fb82ce8be15": "Start a session in a new worktree and its branch, local changes, and pull requests will appear here.",
+
+  "d06d87e9cbced803": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread"],
+        "other": [["count"], " threads"]
+      }
+    ],
+    " · ",
+    ["active"],
+    " active"
+  ],
+  "b3a15e5437e5f323": [["count"], " behind"],
+  "f988eec402403dc1": [["count"], " ahead"],
+  "223b42d96bbfbadd": "No branch",
+
+  "e2138fe8e503be74": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " more thread"],
+        "other": [["count"], " more threads"]
+      }
+    ]
+  ],
+
+  "53721492eb075947": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " more pull request"],
+        "other": [["count"], " more pull requests"]
+      }
+    ]
+  ],
+  "10f761b6bf75c2c5": "Clean",
+  "1e0fd85b75cbb82f": "Status unknown",
+  "a94f4f487f873c7c": "Draft",
+  "496d8273dc940b90": "Rebase needed",
+  "edfc16a134604439": "No upstream",
+  "ae7b52242ea7517f": "Up to date with upstream",
+  "854ffe5c9c507ef5": "Branch mismatch",
+  "4e15e440ba9dc3f5": "Repositories",
+  "2bd1115338731b8e": "Some repositories were not checked.",
+  "7de6cc7b1fe0d9e6": "Threads",
+  "df61d75353597d65": "Coordination"
 }

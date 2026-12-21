@@ -273,6 +273,7 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarAgentsLink } from "./sidebar/SidebarAgentsLink";
 import { SidebarBenchmarksLink } from "./sidebar/SidebarBenchmarksLink";
+import { SidebarCoordinationLink } from "./sidebar/SidebarCoordinationLink";
 import { SidebarExecutionLink } from "./sidebar/SidebarExecutionLink";
 import { SidebarIntelligenceLink } from "./sidebar/SidebarIntelligenceLink";
 import { SidebarTelemetryLink } from "./sidebar/SidebarTelemetryLink";
@@ -3557,6 +3558,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             />
             <div className="mt-1 flex flex-col gap-0.5">
               <SidebarAgentsLink />
+              <SidebarCoordinationLink />
               <SidebarExecutionLink />
               <SidebarBenchmarksLink />
               <SidebarTelemetryLink />

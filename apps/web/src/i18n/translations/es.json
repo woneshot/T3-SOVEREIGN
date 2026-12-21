@@ -23941,5 +23941,100 @@
   "abe9817aa5f0e1ae": "Añadir variante",
   "119366428195fbe5": "Variante",
   "3fab877455889f92": "Eliminar una suite conserva su historial de ejecuciones completadas.",
-  "a856aae0a7edb020": "Eliminar suite"
+  "a856aae0a7edb020": "Eliminar suite",
+  "4bd3edce14c020ea": "Abrir coordinación de Git",
+  "a2b482b7001cf845": "Falta el worktree",
+  "dc2606d584f02b0d": "Falta el checkout del repositorio",
+  "92a785414d0bb3c2": "La rama no coincide",
+  "9049db08bc4f4ab3": "Por detrás del upstream",
+  "1f6779616901f464": "Conflicto de PR",
+  "84eda7a2266ed9b3": "Comprobaciones de PR fallidas",
+  "07230ae94b5ee673": "El PR necesita rebase",
+  "4a5c2207f259592c": "Carpeta de tareas",
+  "bf7f77f3c7c5a64d": "No es un repositorio",
+  "c3b74ba91e0e8485": "Estado no disponible",
+  "7b0aa21dde485b57": "Abierto",
+  "d60b6b409d88cae5": "Fusionada",
+  "5c1d2b6a4c2adc66": "Comprobaciones superadas",
+  "157fff4c984665e4": "Comprobaciones fallidas",
+  "0ebc3a7fd7185e43": "Comprobaciones pendientes",
+  "686bb6f54ee61a7a": "Se puede fusionar",
+  "16269fd6551b6929": "En conflicto",
+  "a406fd731d249c38": "Estado de fusión desconocido",
+  "97fe39690af475ac": "Resumen de coordinación",
+  "33d2c934a83a18ec": "Coordinación de Git",
+  "ef49ce3576644b44": "Worktrees",
+  "fe938b7321682c8c": "Hilos activos",
+  "3d9e40dbb38b37b8": "Worktrees con cambios",
+  "325276a3fe4e9d12": "Pull requests vinculadas",
+  "57886ae9c159ba86": "Requiere atención",
+
+  "9de9447d3c3ccb1f": [
+    "En vivo desde eventos de hilo · sincronizado hasta el evento #",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+
+  "46d8d74e26bdade3": [
+    "Mostrando los ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " worktrees más relevantes."
+  ],
+  "d08ccc4d50da41ec": "Aún no hay sesiones con worktree",
+  "41e78fb82ce8be15": "Inicia una sesión en un nuevo worktree y aquí aparecerán su rama, los cambios locales y las pull requests.",
+
+  "d06d87e9cbced803": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo"],
+        "other": [["count"], " hilos"]
+      }
+    ],
+    " · ",
+    ["active"],
+    " en curso"
+  ],
+  "b3a15e5437e5f323": [["count"], " por detrás"],
+  "f988eec402403dc1": [["count"], " por delante"],
+  "223b42d96bbfbadd": "Sin rama",
+
+  "e2138fe8e503be74": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo más"],
+        "other": [["count"], " hilos más"]
+      }
+    ]
+  ],
+
+  "53721492eb075947": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " pull request más"],
+        "other": [["count"], " pull requests más"]
+      }
+    ]
+  ],
+  "10f761b6bf75c2c5": "Limpio",
+  "1e0fd85b75cbb82f": "Estado desconocido",
+  "a94f4f487f873c7c": "Borrador",
+  "496d8273dc940b90": "Requiere rebase",
+  "edfc16a134604439": "Sin upstream",
+  "ae7b52242ea7517f": "Al día con el upstream",
+  "854ffe5c9c507ef5": "La rama no coincide",
+  "4e15e440ba9dc3f5": "Repositorios",
+  "2bd1115338731b8e": "No se comprobaron algunos repositorios.",
+  "7de6cc7b1fe0d9e6": "Hilos",
+  "df61d75353597d65": "Coordinación"
 }

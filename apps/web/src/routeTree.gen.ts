@@ -27,6 +27,7 @@ import { Route as ChatNewRouteImport } from './routes/_chat.new'
 import { Route as ChatIssuesRouteImport } from './routes/_chat.issues'
 import { Route as ChatIntelligenceRouteImport } from './routes/_chat.intelligence'
 import { Route as ChatExecutionRouteImport } from './routes/_chat.execution'
+import { Route as ChatCoordinationRouteImport } from './routes/_chat.coordination'
 import { Route as ChatBenchmarksRouteImport } from './routes/_chat.benchmarks'
 import { Route as ChatAgentsRouteImport } from './routes/_chat.agents'
 import { Route as ThreadsEnvironmentIdThreadIdRouteImport } from './routes/threads.$environmentId.$threadId'
@@ -151,6 +152,11 @@ const ChatIntelligenceRoute = ChatIntelligenceRouteImport.update({
 const ChatExecutionRoute = ChatExecutionRouteImport.update({
   id: '/execution',
   path: '/execution',
+  getParentRoute: () => ChatRoute,
+} as any)
+const ChatCoordinationRoute = ChatCoordinationRouteImport.update({
+  id: '/coordination',
+  path: '/coordination',
   getParentRoute: () => ChatRoute,
 } as any)
 const ChatBenchmarksRoute = ChatBenchmarksRouteImport.update({
@@ -354,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof WelcomeRoute
   '/agents': typeof ChatAgentsRoute
   '/benchmarks': typeof ChatBenchmarksRoute
+  '/coordination': typeof ChatCoordinationRoute
   '/execution': typeof ChatExecutionRoute
   '/intelligence': typeof ChatIntelligenceRoute
   '/issues': typeof ChatIssuesRoute
@@ -408,6 +415,7 @@ export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
   '/agents': typeof ChatAgentsRoute
   '/benchmarks': typeof ChatBenchmarksRoute
+  '/coordination': typeof ChatCoordinationRoute
   '/execution': typeof ChatExecutionRoute
   '/intelligence': typeof ChatIntelligenceRoute
   '/issues': typeof ChatIssuesRoute
@@ -465,6 +473,7 @@ export interface FileRoutesById {
   '/welcome': typeof WelcomeRoute
   '/_chat/agents': typeof ChatAgentsRoute
   '/_chat/benchmarks': typeof ChatBenchmarksRoute
+  '/_chat/coordination': typeof ChatCoordinationRoute
   '/_chat/execution': typeof ChatExecutionRoute
   '/_chat/intelligence': typeof ChatIntelligenceRoute
   '/_chat/issues': typeof ChatIssuesRoute
@@ -523,6 +532,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/agents'
     | '/benchmarks'
+    | '/coordination'
     | '/execution'
     | '/intelligence'
     | '/issues'
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/agents'
     | '/benchmarks'
+    | '/coordination'
     | '/execution'
     | '/intelligence'
     | '/issues'
@@ -633,6 +644,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/_chat/agents'
     | '/_chat/benchmarks'
+    | '/_chat/coordination'
     | '/_chat/execution'
     | '/_chat/intelligence'
     | '/_chat/issues'
@@ -818,6 +830,13 @@ declare module '@tanstack/react-router' {
       path: '/execution'
       fullPath: '/execution'
       preLoaderRoute: typeof ChatExecutionRouteImport
+      parentRoute: typeof ChatRoute
+    }
+    '/_chat/coordination': {
+      id: '/_chat/coordination'
+      path: '/coordination'
+      fullPath: '/coordination'
+      preLoaderRoute: typeof ChatCoordinationRouteImport
       parentRoute: typeof ChatRoute
     }
     '/_chat/benchmarks': {
@@ -1148,6 +1167,7 @@ const ChatSettingsRouteWithChildren = ChatSettingsRoute._addFileChildren(
 interface ChatRouteChildren {
   ChatAgentsRoute: typeof ChatAgentsRoute
   ChatBenchmarksRoute: typeof ChatBenchmarksRoute
+  ChatCoordinationRoute: typeof ChatCoordinationRoute
   ChatExecutionRoute: typeof ChatExecutionRoute
   ChatIntelligenceRoute: typeof ChatIntelligenceRoute
   ChatIssuesRoute: typeof ChatIssuesRoute
@@ -1166,6 +1186,7 @@ interface ChatRouteChildren {
 const ChatRouteChildren: ChatRouteChildren = {
   ChatAgentsRoute: ChatAgentsRoute,
   ChatBenchmarksRoute: ChatBenchmarksRoute,
+  ChatCoordinationRoute: ChatCoordinationRoute,
   ChatExecutionRoute: ChatExecutionRoute,
   ChatIntelligenceRoute: ChatIntelligenceRoute,
   ChatIssuesRoute: ChatIssuesRoute,

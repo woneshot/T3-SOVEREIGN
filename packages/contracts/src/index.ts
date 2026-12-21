@@ -27,6 +27,7 @@ export * from "./executionProfiles.ts";
 export * from "./teamPresets.ts";
 export * from "./executionOverview.ts";
 export * from "./benchmarks.ts";
+export * from "./gitCoordination.ts";
 export * from "./chatAttachment.ts";
 export * from "./checkpointDiff.ts";
 export * from "./model.ts";

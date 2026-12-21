@@ -23778,5 +23778,100 @@
   "abe9817aa5f0e1ae": "Lägg till variant",
   "119366428195fbe5": "Variant",
   "3fab877455889f92": "Om du tar bort en svit behålls historiken över slutförda körningar.",
-  "a856aae0a7edb020": "Ta bort svit"
+  "a856aae0a7edb020": "Ta bort svit",
+  "4bd3edce14c020ea": "Öppna Git-koordinering",
+  "a2b482b7001cf845": "Worktree saknas",
+  "dc2606d584f02b0d": "Repots utcheckning saknas",
+  "92a785414d0bb3c2": "Grenen stämmer inte",
+  "9049db08bc4f4ab3": "Efter uppströms",
+  "1f6779616901f464": "PR-konflikt",
+  "84eda7a2266ed9b3": "PR-kontroller misslyckades",
+  "07230ae94b5ee673": "PR behöver rebase",
+  "4a5c2207f259592c": "Uppgiftsmapp",
+  "bf7f77f3c7c5a64d": "Inte ett arkiv",
+  "c3b74ba91e0e8485": "Status ej tillgänglig",
+  "7b0aa21dde485b57": "Öppen",
+  "d60b6b409d88cae5": "Mergad",
+  "5c1d2b6a4c2adc66": "Kontroller godkända",
+  "157fff4c984665e4": "Kontroller misslyckade",
+  "0ebc3a7fd7185e43": "Kontroller väntar",
+  "686bb6f54ee61a7a": "Kan mergas",
+  "16269fd6551b6929": "Konflikt",
+  "a406fd731d249c38": "Sammanslagningsstatus okänd",
+  "97fe39690af475ac": "Koordineringsöversikt",
+  "33d2c934a83a18ec": "Git-koordinering",
+  "ef49ce3576644b44": "Worktrees",
+  "fe938b7321682c8c": "Aktiva trådar",
+  "3d9e40dbb38b37b8": "Worktrees med ändringar",
+  "325276a3fe4e9d12": "Länkade pull requests",
+  "57886ae9c159ba86": "Behöver åtgärdas",
+
+  "9de9447d3c3ccb1f": [
+    "Live från trådhändelser · synkat till händelse #",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+
+  "46d8d74e26bdade3": [
+    "Visar de ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " mest relevanta worktrees."
+  ],
+  "d08ccc4d50da41ec": "Inga worktree-sessioner än",
+  "41e78fb82ce8be15": "Starta en session i en ny worktree så visas dess gren, lokala ändringar och pull requests här.",
+
+  "d06d87e9cbced803": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd"],
+        "other": [["count"], " trådar"]
+      }
+    ],
+    " · ",
+    ["active"],
+    " igång"
+  ],
+  "b3a15e5437e5f323": [["count"], " efter"],
+  "f988eec402403dc1": [["count"], " före"],
+  "223b42d96bbfbadd": "Ingen gren",
+
+  "e2138fe8e503be74": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["ytterligare ", ["count"], " tråd"],
+        "other": ["ytterligare ", ["count"], " trådar"]
+      }
+    ]
+  ],
+
+  "53721492eb075947": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["ytterligare ", ["count"], " pull request"],
+        "other": ["ytterligare ", ["count"], " pull requests"]
+      }
+    ]
+  ],
+  "10f761b6bf75c2c5": "Ren",
+  "1e0fd85b75cbb82f": "Status okänd",
+  "a94f4f487f873c7c": "Utkast",
+  "496d8273dc940b90": "Rebase krävs",
+  "edfc16a134604439": "Ingen uppströms",
+  "ae7b52242ea7517f": "Uppdaterad mot uppströms",
+  "854ffe5c9c507ef5": "Grenen stämmer inte",
+  "4e15e440ba9dc3f5": "Repon",
+  "2bd1115338731b8e": "Vissa repon kontrollerades inte.",
+  "7de6cc7b1fe0d9e6": "Trådar",
+  "df61d75353597d65": "Koordinering"
 }

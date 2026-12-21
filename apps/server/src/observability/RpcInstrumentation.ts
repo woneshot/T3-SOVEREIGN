@@ -118,6 +118,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.serverSignalProcess]: "server",
   [WS_METHODS.serverReportClientActivity]: "server",
   [WS_METHODS.executionOverviewSubscribe]: "orchestration",
+  [WS_METHODS.gitCoordinationSubscribe]: "git",
   [WS_METHODS.benchmarksSubscribe]: "benchmarks",
   [WS_METHODS.benchmarksUpsertSuite]: "benchmarks",
   [WS_METHODS.benchmarksDeleteSuite]: "benchmarks",

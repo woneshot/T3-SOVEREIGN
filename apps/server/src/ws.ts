@@ -275,6 +275,7 @@ import * as WorkspacePaths from "./workspace/WorkspacePaths.ts";
 import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as VcsProvisioningService from "./vcs/VcsProvisioningService.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
+import * as GitCoordination from "./git/GitCoordination.ts";
 import { assertCheckoutIdle } from "./git/sharedCheckoutGuard.ts";
 import { refreshPushedPullRequests } from "./git/refreshPushedPullRequests.ts";
 import { linkCreatedPullRequest } from "./git/linkCreatedPullRequest.ts";
@@ -2083,6 +2084,7 @@ export const layerWsRpc = (
       const workflows = yield* Workflows.Workflows;
       const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
       const benchmarkLab = yield* BenchmarkLab.BenchmarkLab;
+      const gitCoordination = yield* GitCoordination.GitCoordination;
       // The service's messages are built from its own attributes, so they are safe to send.
       const toWorkflowRequestError = (error: Workflows.WorkflowError) =>
         new WorkflowRequestError({ message: error.message });
@@ -3312,6 +3314,7 @@ export const layerWsRpc = (
           input.changes === true ? workflows.watch : Workflows.wholeLists(workflows.watch),
         [WS_METHODS.executionOverviewSubscribe]: (input) =>
           ExecutionOverview.subscribeExecutionOverview(input),
+        [WS_METHODS.gitCoordinationSubscribe]: () => gitCoordination.subscribe(),
         [WS_METHODS.benchmarksSubscribe]: (input) => benchmarkLab.subscribe(input),
         [WS_METHODS.benchmarksUpsertSuite]: (input) => benchmarkLab.upsertSuite(input),
         [WS_METHODS.benchmarksDeleteSuite]: (input) => benchmarkLab.deleteSuite(input),

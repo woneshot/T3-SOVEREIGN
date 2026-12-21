@@ -76,6 +76,7 @@ import {
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
+  GitBranchIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   ListTreeIcon,
@@ -2051,6 +2052,28 @@ function OpenCommandPaletteDialog(props: {
     icon: <BookOpenIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/intelligence" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:coordination",
+    searchTerms: [
+      "git coordination",
+      "coordination",
+      "worktree",
+      "worktrees",
+      "branch",
+      "branches",
+      "pull request",
+      "pr",
+      "git",
+      "agents",
+    ],
+    title: gt`Open git coordination`,
+    icon: <GitBranchIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/coordination" });
     },
   });
 

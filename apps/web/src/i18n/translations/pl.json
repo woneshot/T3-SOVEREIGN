@@ -25579,5 +25579,106 @@
   "abe9817aa5f0e1ae": "Dodaj wariant",
   "119366428195fbe5": "Wariant",
   "3fab877455889f92": "Usunięcie zestawu zachowuje historię zakończonych przebiegów.",
-  "a856aae0a7edb020": "Usuń zestaw"
+  "a856aae0a7edb020": "Usuń zestaw",
+  "4bd3edce14c020ea": "Otwórz koordynację Git",
+  "a2b482b7001cf845": "Brak worktree",
+  "dc2606d584f02b0d": "Brak checkoutu repozytorium",
+  "92a785414d0bb3c2": "Niezgodna gałąź",
+  "9049db08bc4f4ab3": "Za upstreamem",
+  "1f6779616901f464": "Konflikt PR",
+  "84eda7a2266ed9b3": "Testy PR nie przeszły",
+  "07230ae94b5ee673": "PR wymaga rebase",
+  "4a5c2207f259592c": "Folder zadań",
+  "bf7f77f3c7c5a64d": "To nie jest repozytorium",
+  "c3b74ba91e0e8485": "Status niedostępny",
+  "7b0aa21dde485b57": "Otwarte",
+  "d60b6b409d88cae5": "Scalone",
+  "5c1d2b6a4c2adc66": "Testy przeszły",
+  "157fff4c984665e4": "Testy nie przeszły",
+  "0ebc3a7fd7185e43": "Testy oczekują",
+  "686bb6f54ee61a7a": "Można scalić",
+  "16269fd6551b6929": "Konflikt",
+  "a406fd731d249c38": "Nieznany status scalania",
+  "97fe39690af475ac": "Podsumowanie koordynacji",
+  "33d2c934a83a18ec": "Koordynacja Git",
+  "ef49ce3576644b44": "Worktree",
+  "fe938b7321682c8c": "Aktywne wątki",
+  "3d9e40dbb38b37b8": "Worktree ze zmianami",
+  "325276a3fe4e9d12": "Powiązane pull requesty",
+  "57886ae9c159ba86": "Wymaga uwagi",
+
+  "9de9447d3c3ccb1f": [
+    "Na żywo ze zdarzeń wątków · zsynchronizowano do zdarzenia #",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+
+  "46d8d74e26bdade3": [
+    "Pokazuję ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " najważniejszych worktree."
+  ],
+  "d08ccc4d50da41ec": "Brak sesji w worktree",
+  "41e78fb82ce8be15": "Rozpocznij sesję w nowym worktree, a jej gałąź, lokalne zmiany i pull requesty pojawią się tutaj.",
+
+  "d06d87e9cbced803": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek"],
+        "few": [["count"], " wątki"],
+        "many": [["count"], " wątków"],
+        "other": [["count"], " wątku"]
+      }
+    ],
+    " · ",
+    ["active"],
+    " w toku"
+  ],
+  "b3a15e5437e5f323": [["count"], " za upstreamem"],
+  "f988eec402403dc1": [["count"], " przed upstreamem"],
+  "223b42d96bbfbadd": "Brak gałęzi",
+
+  "e2138fe8e503be74": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["jeszcze ", ["count"], " wątek"],
+        "few": ["jeszcze ", ["count"], " wątki"],
+        "many": ["jeszcze ", ["count"], " wątków"],
+        "other": ["jeszcze ", ["count"], " wątku"]
+      }
+    ]
+  ],
+
+  "53721492eb075947": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["jeszcze ", ["count"], " pull request"],
+        "few": ["jeszcze ", ["count"], " pull requesty"],
+        "many": ["jeszcze ", ["count"], " pull requestów"],
+        "other": ["jeszcze ", ["count"], " pull requestów"]
+      }
+    ]
+  ],
+  "10f761b6bf75c2c5": "Czysto",
+  "1e0fd85b75cbb82f": "Status nieznany",
+  "a94f4f487f873c7c": "Szkic",
+  "496d8273dc940b90": "Wymaga rebase",
+  "edfc16a134604439": "Brak upstream",
+  "ae7b52242ea7517f": "Aktualne względem upstream",
+  "854ffe5c9c507ef5": "Niezgodna gałąź",
+  "4e15e440ba9dc3f5": "Repozytoria",
+  "2bd1115338731b8e": "Nie sprawdzono niektórych repozytoriów.",
+  "7de6cc7b1fe0d9e6": "Wątki",
+  "df61d75353597d65": "Koordynacja"
 }

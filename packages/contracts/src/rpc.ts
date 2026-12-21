@@ -544,6 +544,11 @@ import {
   BenchmarkSuiteDeleteResult,
   BenchmarkSuiteUpsertInput,
 } from "./benchmarks.ts";
+import {
+  GitCoordinationError,
+  GitCoordinationSnapshot,
+  GitCoordinationSubscribeInput,
+} from "./gitCoordination.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -724,6 +729,7 @@ export const WS_METHODS = {
   workflowsSaveDefinition: "workflows.saveDefinition",
   workflowsDeleteDefinition: "workflows.deleteDefinition",
   executionOverviewSubscribe: "executionOverview.subscribe",
+  gitCoordinationSubscribe: "gitCoordination.subscribe",
   benchmarksSubscribe: "benchmarks.subscribe",
   benchmarksUpsertSuite: "benchmarks.upsertSuite",
   benchmarksDeleteSuite: "benchmarks.deleteSuite",
@@ -2615,6 +2621,13 @@ const WsExecutionOverviewSubscribeRpc = Rpc.make(WS_METHODS.executionOverviewSub
   stream: true,
 });
 
+const WsGitCoordinationSubscribeRpc = Rpc.make(WS_METHODS.gitCoordinationSubscribe, {
+  payload: GitCoordinationSubscribeInput,
+  success: GitCoordinationSnapshot,
+  error: Schema.Union([GitCoordinationError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
 const WsBenchmarksSubscribeRpc = Rpc.make(WS_METHODS.benchmarksSubscribe, {
   payload: BenchmarkSubscribeInput,
   success: BenchmarkSnapshot,
@@ -2893,6 +2906,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerRefreshUsageRatesRpc,
   WsServerSignalProcessRpc,
   WsExecutionOverviewSubscribeRpc,
+  WsGitCoordinationSubscribeRpc,
   WsBenchmarksSubscribeRpc,
   WsBenchmarksUpsertSuiteRpc,
   WsBenchmarksDeleteSuiteRpc,
