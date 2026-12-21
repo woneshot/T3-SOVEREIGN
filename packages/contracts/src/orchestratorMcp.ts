@@ -416,7 +416,7 @@ export const OrchestratorMcpThreadStatus = Schema.Union([
 ]);
 export type OrchestratorMcpThreadStatus = typeof OrchestratorMcpThreadStatus.Type;
 
-const OrchestratorMcpProjectTarget = Schema.optional(
+export const OrchestratorMcpProjectTarget = Schema.optional(
   ProjectId.annotate({
     description: "Project to use. Default: your thread's project. Required outside a thread.",
   }),

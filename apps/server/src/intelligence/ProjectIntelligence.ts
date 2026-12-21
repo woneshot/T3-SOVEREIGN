@@ -29,6 +29,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Semaphore from "effect/Semaphore";
 
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
@@ -168,6 +169,7 @@ const make = Effect.gen(function* () {
   const projectStore = yield* ProjectStore.ProjectStoreV2;
   const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
   const git = yield* GitVcsDriver.GitVcsDriver;
+  const refreshSemaphore = yield* Semaphore.make(1);
 
   const resolveProject = Effect.fn("ProjectIntelligence.resolveProject")(function* (
     projectId: ProjectId,
@@ -722,7 +724,7 @@ const make = Effect.gen(function* () {
     });
   });
 
-  const refresh = Effect.fn("ProjectIntelligence.refresh")(function* (
+  const refreshInternal = Effect.fn("ProjectIntelligence.refreshInternal")(function* (
     input: ProjectIntelligenceRefreshInput,
   ) {
     const project = yield* resolveProject(input.projectId);
@@ -952,6 +954,13 @@ const make = Effect.gen(function* () {
       state: snapshot.state,
       changedFiles: [...new Set(changedFiles)].toSorted((left, right) => left.localeCompare(right)),
     } satisfies ProjectIntelligenceRefreshResult;
+  });
+
+  const refresh = Effect.fn("ProjectIntelligence.refresh")(function* (
+    input: ProjectIntelligenceRefreshInput,
+  ) {
+    // Serialize refreshes so concurrent atomic file writes cannot leave mixed generations.
+    return yield* refreshSemaphore.withPermits(1)(refreshInternal(input));
   });
 
   return ProjectIntelligence.of({
