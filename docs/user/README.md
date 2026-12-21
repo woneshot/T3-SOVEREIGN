@@ -61,6 +61,10 @@ T3 Code is an open-source control plane for coding agents. It gives the coding a
 - [Files in question answers](./question-attachments.md) — Attaching files and images when answering agent questions.
 - [Terminal](./terminal.md) — Integrated host terminals, scrollback limits, custom shells, and fish config.
 
+### NEXUS workspace
+
+- [NEXUS workspace](./nexus.md) — Execution profiles, team presets, live execution and telemetry, Git coordination, Project Intelligence, and Benchmark Lab.
+
 ### Workspace tools & media
 
 - [Built-in browser](./browser.md) — Preview tabs, profiles, viewports, element picker, annotations, recordings, and agent browser access.

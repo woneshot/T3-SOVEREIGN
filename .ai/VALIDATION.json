@@ -441,6 +441,111 @@
       "command": "Usage summary and telemetry after fifth paid DeepSeek call",
       "summary": "5 billed records across 4 sessions: 162,767 total input tokens (100,656 uncached + 62,111 cached), 69 output tokens (47 reasoning), estimated $0.030652266 (Usage UI rounds to $0.03) with 100% pricing coverage and 0 unpriced records; cache savings $0.018260634. Live userdata and live .codex-opencode were not written.",
       "checkedAt": "2026-12-21T18:09:26.935Z"
+    },
+    {
+      "name": "nexus-targeted-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/processRunner.test.ts apps/server/src/benchmarks/BenchmarkLab.test.ts apps/server/src/benchmarks/BenchmarkLab.logic.test.ts",
+      "summary": "3 test files passed: 16 tests passed and 5 Linux-only tests skipped; includes a regression test that ProcessRunner.runInShell passes a complete shell script with quoted arguments to the shell instead of quoting argv. apps/web/src/components/execution/executionGraphView.test.ts also passed (3 tests).",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-code-changed-checks",
+      "status": "passed",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Against aa393b7aa5eb with 10 changed files: format, check, Knip, GraphQL, i18n, 4 affected test files, and React Compiler passed with no failures; unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8186 modules successfully with React Compiler after the timing, group-label, Home-note, and benchmark-runner fixes.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-i18n-check",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop; the UI changes reused existing Active, Total, and more-sessions copy.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-knip-check",
+      "status": "passed",
+      "command": "vp run knip:check",
+      "summary": "No unused files, exports, or dependencies reported.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-docs-guide-check",
+      "status": "partial",
+      "command": "vp run --filter @t3tools/docs check",
+      "summary": "Added docs/user/nexus.md and indexed it in docs/user/README.md and docs/README.md; vp fmt --check passed for all three docs. Blume validation reports one pre-existing broken link at docs/user/custom-frontends.md:34 (../operations/00_development.md); the new guide adds no broken links.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-timing-ui-qa",
+      "status": "passed",
+      "command": "Electron desktop UI QA after timing and group-label fixes",
+      "summary": "Before the fix, Execution and Telemetry showed 1h-old runs as Requested just now because Date.parse treated the UTC minute string as local time. After the fix, recent runs show 49m ago and 1h ago; team headers read Active 0 · Total 2 instead of unexplained 0/2; Home with 8 sessions shows 6 rows plus More sessions are available in the sidebar. No console or page errors.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-benchmark-windows-qa",
+      "status": "passed",
+      "command": "Paid DeepSeek Benchmark Lab file verification in Electron desktop (Windows)",
+      "summary": "Created Audit Implementer (full-access) and a file task that creates result.txt with AUDIT_BENCH_OK. The first attempt completed the agent work correctly (result.txt existed with exact content) but verification failed because cmd.exe /d /s /c mangled the quoted node -e command; it recorded 131,867 input (125,064 cached), 654 output, and $0.003576084. After adding ProcessRunner.runInShell and rerunning the same suite, the attempt passed 1/1 with verification output 'verified result.txt', 133,875 input (103,936 cached), 631 output (67 reasoning), $0.010362516, 15.3s duration, and 3.5s queue wait. UI showed Passed 1/1, Cost $0.0104, and the worktree file matched.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-team-launch-qa",
+      "status": "passed",
+      "command": "Paid DeepSeek team launch from Electron Agents (DeepSeek Paid Team, 2 members)",
+      "summary": "Selected Reply With Exact PAID_OK on main, launched a two-member team with prompt 'Do not use tools or modify files. Reply with exactly: AUDIT_TEAM_OK'. Both members were Ready, both new worktree threads completed in ~10s, and both assistant messages were exactly AUDIT_TEAM_OK on separate branches (t3/audit-team-ok-1 and t3/audit-team-ok). Usage: 32,661 + 32,916 input (4,608 cached each), 24 + 15 output, and no console or page errors.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-intelligence-qa",
+      "status": "passed",
+      "command": "Project Intelligence initialize, external-change, refresh, and context-pack QA in Electron desktop",
+      "summary": "Initialize memory created 11 .ai files plus the marked AGENTS.md section; UI showed Fresh and 11/11. Appending a marker to README.md and remounting Intelligence showed External changes; Refresh updated memory, listed README.md +2/-0 plus AGENTS.md as uncommitted, and restored Fresh. Reverting README and refreshing returned to 1 changed file. Quick, Task-specific, Architecture, Full, and Emergency context packs produced distinct content and included the task text in Task-specific mode.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-coordination-qa",
+      "status": "passed",
+      "command": "Git Coordination dirty-file and branch-change QA in Electron desktop",
+      "summary": "An untracked file raised Dirty worktrees to 1 after Refresh with a changed-file badge; removing it and refreshing returned to 0. Changing the checkout to audit/mismatch triggered WorktreeBranchSync, updated thread metadata to the real branch through an orchestration event, and avoided a false mismatch warning; switching back restored t3/paid-qa-smoke. Final data showed 7 worktrees and 2 dirty benchmark worktrees containing result.txt.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-settings-qa",
+      "status": "passed",
+      "command": "Execution profile, Composer picker, and unsaved settings guard QA in Electron desktop",
+      "summary": "Created and saved Audit Implementer with Low reasoning and Full access; settings.json persisted the profile. Composer picker changed a draft from Custom to Audit Implementer with DeepSeek V4.1 Flash 1214 and Full access, then reset to Custom. Unsaved profile edits prompted Leave without saving?; Cancel preserved the draft and Confirm closed without changing settings.json. Team preset unsaved edits preserved on Cancel, reset on Discard, and closed without changing settings.json.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-final-routes-qa",
+      "status": "passed",
+      "command": "Final Electron desktop route audit at desktop and compact widths",
+      "summary": "With final QA data: Home showed 8 recent sessions (6 rows plus sidebar note); Agents 8 parallel sessions; Execution 2 team groups and 9 completed runs; Telemetry 9 runs / 9 completed, 494K input, 300K cached, 1.39K output, 396 reasoning; Coordination 7 worktrees / 2 dirty; Intelligence Fresh; Benchmark Lab Passed 1/1 / $0.0104; Usage 8 sessions / 495K processed tokens / $0.06. Zero horizontal overflow at approximate widths 1110, 520, and 403 px; consoleErrors and pageErrors were empty; the last 1500 server trace lines had no runtime errors.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-paid-total",
+      "status": "passed",
+      "command": "Cumulative paid DeepSeek audit in isolated nexus-paid-qa",
+      "summary": "Four additional real DeepSeek calls (two team members and two benchmark attempts) brought the isolated QA aggregate to 9 completed provider turns across 8 sessions: 494,086 input (300,327 cached + 193,759 uncached), 1,393 output (396 reasoning), estimated $0.061601262 (Usage UI rounds to $0.06), all priced with 0 unpriced records. Live C:\\Users\\woneshot\\.t3\\userdata and live .codex-opencode were not written.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-desktop-session-cleanup",
+      "status": "passed",
+      "command": "Cleanup after Electron desktop QA",
+      "summary": "Stopped the dev desktop session with Ctrl+C and confirmed listening ports 13903, 5863, and 9223 were free. The QA threads, worktrees, and paid usage remain only in C:\\Users\\woneshot\\.t3\\nexus-paid-qa.",
+      "checkedAt": "2026-12-21T19:27:40.971Z"
     }
   ]
 }
