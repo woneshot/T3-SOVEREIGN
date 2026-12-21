@@ -203,6 +203,62 @@
       "command": "evals/mcp-tool-use",
       "summary": "No API keys or .env are present. MCP tool schema changes are covered by AgentContextBudget.test.ts at 67419 bytes; paid model evals were not run.",
       "checkedAt": "2026-12-21T11:52:44.733Z"
+    },
+    {
+      "name": "benchmark-lab-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/benchmarks/BenchmarkLab.test.ts apps/server/src/benchmarks/BenchmarkLab.logic.test.ts apps/server/src/auth/RpcAuthorization.test.ts",
+      "summary": "3 test files, 36 tests passed covering suite/run persistence, async worktree verification, usage/cost aggregation, attempt settling, and RPC authorization.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-i18n-check",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop after adding the '1 repeat' gt key to all 11 web catalogs.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-knip",
+      "status": "passed",
+      "command": "vp run knip:check",
+      "summary": "No unused exports or files reported.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8176 modules successfully.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-wire-benchmark",
+      "status": "passed",
+      "command": "vp run report:wire run --only server",
+      "summary": "Server wire-transfer ceilings passed: Remote 250.6 KiB composite / 3.73 MiB decoded, Uncompressed 3.75 MiB / 3.74 MiB.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA (/benchmarks, 1154 px and 390 px)",
+      "summary": "Verified suite creation, command verification passing 1/1 after the async worktreePath fix, '1 repeat' display, and no horizontal overflow at 390 px. Hidden-tab unmounting was removed so unsaved suite edits survive tab switches.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-changed-checks",
+      "status": "partial",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, GraphQL, i18n, Astro, and React Compiler passed. Only two pre-existing Windows-only test assertions failed: symlink EPERM in apps/server/src/ws.test.ts and JSON-escaped Windows path comparison in apps/server/src/usage/UsageService.test.ts. Unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "benchmark-lab-paid-provider",
+      "status": "not-run",
+      "command": "Paid DeepSeek/ACP provider run and desktop QA",
+      "summary": "Not exercised. QA used isolated dev state and the free Replay provider; desktop was not separately tested and mobile remains out of scope by explicit user instruction.",
+      "checkedAt": "2026-12-21T13:53:00.000Z"
     }
   ]
 }
