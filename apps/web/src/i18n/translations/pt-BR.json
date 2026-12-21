@@ -24107,5 +24107,6 @@
   "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
   "691c553fdb46fd9f": "Iniciar restantes",
   "3e8d6c78185ffb31": "Descartar alterações não salvas?",
-  "86b7c5fc6a743f9c": "Sair sem salvar? Suas alterações serão perdidas."
+  "86b7c5fc6a743f9c": "Sair sem salvar? Suas alterações serão perdidas.",
+  "945e3cc6b08c61e4": "Os custos cobrem apenas os turnos de orquestração. Chamadas auxiliares internas do provedor, como Codex auto-review, aparecem em Usage."
 }

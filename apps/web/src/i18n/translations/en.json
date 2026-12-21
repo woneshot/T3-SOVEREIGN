@@ -23784,5 +23784,6 @@
   "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
   "691c553fdb46fd9f": "Launch remaining",
   "3e8d6c78185ffb31": "Discard unsaved changes?",
-  "86b7c5fc6a743f9c": "Leave without saving? Your changes will be lost."
+  "86b7c5fc6a743f9c": "Leave without saving? Your changes will be lost.",
+  "945e3cc6b08c61e4": "Costs cover orchestration turns only. Provider-internal helper calls such as Codex auto-review appear in Usage."
 }

@@ -12,7 +12,11 @@ import {
   ThreadId,
   type BenchmarkTask,
   type ServerProvider,
+  type TeamPreset,
+  TeamPresetId,
+  TeamPresetMemberId,
 } from "@t3tools/contracts";
+import * as Deferred from "effect/Deferred";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -66,7 +70,14 @@ const deepseekProvider: ServerProvider = {
   skills: [],
 };
 
-const testLayer = () => {
+const testLayer = (
+  options: {
+    readonly teamPresets?: ReadonlyArray<TeamPreset>;
+    readonly beforeThreadCompletes?: (
+      input: ThreadManagementService.ThreadManagementWaitInput,
+    ) => Effect.Effect<void>;
+  } = {},
+) => {
   const project = {
     id: projectId,
     title: "Benchmark Project",
@@ -80,6 +91,7 @@ const testLayer = () => {
         enabled: true,
       },
     },
+    ...(options.teamPresets === undefined ? {} : { teamPresets: options.teamPresets }),
   });
   const projects = Layer.succeed(ProjectService.ProjectService, {
     getById: () => Effect.succeedSome(project),
@@ -130,7 +142,10 @@ const testLayer = () => {
   } as unknown as ThreadLaunchService.ThreadLaunchService["Service"]);
   const threadManagement = Layer.succeed(ThreadManagementService.ThreadManagementService, {
     waitForThread: (input: ThreadManagementService.ThreadManagementWaitInput) =>
-      Effect.sync(() => {
+      Effect.gen(function* () {
+        if (options.beforeThreadCompletes !== undefined) {
+          yield* options.beforeThreadCompletes(input);
+        }
         waitedForThread = true;
         return {
           threadId: input.threadId,
@@ -369,5 +384,94 @@ describe("BenchmarkLab", () => {
         verificationOutput: "/worktrees/benchmark",
       });
     }).pipe(Effect.scoped, Effect.provide(testLayer())),
+  );
+
+  it.live("publishes completed team members before the attempt finishes", () =>
+    Effect.gen(function* () {
+      const secondStarted = yield* Deferred.make<void>();
+      const releaseSecond = yield* Deferred.make<void>();
+      const teamPreset: TeamPreset = {
+        id: TeamPresetId.make("progress-pair"),
+        name: "Progress Pair",
+        description: "",
+        members: [
+          {
+            id: TeamPresetMemberId.make("first"),
+            name: "First",
+            profileId: ExecutionProfileId.make("standard"),
+            instructions: "",
+          },
+          {
+            id: TeamPresetMemberId.make("second"),
+            name: "Second",
+            profileId: ExecutionProfileId.make("standard"),
+            instructions: "",
+          },
+        ],
+      };
+      const layer = testLayer({
+        teamPresets: [teamPreset],
+        beforeThreadCompletes: (input) =>
+          String(input.threadId).endsWith(":1")
+            ? Deferred.succeed(secondStarted, undefined).pipe(
+                Effect.andThen(Deferred.await(releaseSecond)),
+              )
+            : Effect.void,
+      });
+
+      return yield* Effect.gen(function* () {
+        const lab = yield* BenchmarkLab.BenchmarkLab;
+        const suiteId = BenchmarkSuiteId.make("team-progress");
+        yield* lab.upsertSuite({
+          suiteId,
+          projectId,
+          title: "Team progress",
+          description: "Publishes each teammate as it finishes",
+          baseRef: "main",
+          tasks: [task],
+          variants: [
+            {
+              id: BenchmarkVariantId.make("pair"),
+              label: "Pair",
+              target: { kind: "teamPreset", teamPresetId: teamPreset.id },
+            },
+          ],
+        });
+
+        const started = yield* lab.startRun({ suiteId, repeats: 1 });
+        yield* Deferred.await(secondStarted);
+        const progress = yield* lab.subscribe({ projectId, suiteId, runId: started.run.id }).pipe(
+          Stream.filter((snapshot) => {
+            const attempt = snapshot.selectedRun?.attempts[0];
+            return attempt?.status === "running" && attempt.threads[0]?.status === "completed";
+          }),
+          Stream.take(1),
+          Stream.runCollect,
+          Effect.timeoutOption(Duration.seconds(5)),
+        );
+
+        expect(Option.isSome(progress)).toBe(true);
+        if (Option.isSome(progress)) {
+          const attempt = Array.from(progress.value)[0]!.selectedRun!.attempts[0]!;
+          expect(attempt.status).toBe("running");
+          expect(attempt.threads[0]).toMatchObject({
+            status: "completed",
+            verificationStatus: "pending",
+          });
+          expect(attempt.threads[1]).toMatchObject({ status: "queued" });
+        }
+
+        yield* Deferred.succeed(releaseSecond, undefined);
+        const terminal = yield* waitForTerminalRun(lab, suiteId);
+        expect(Option.isSome(terminal)).toBe(true);
+        if (Option.isSome(terminal)) {
+          const detail = Array.from(terminal.value)[0]!.selectedRun!;
+          expect(detail.attempts[0]?.status).toBe("completed");
+          expect(detail.attempts[0]?.threads.every((thread) => thread.status === "completed")).toBe(
+            true,
+          );
+        }
+      }).pipe(Effect.scoped, Effect.provide(layer));
+    }),
   );
 });

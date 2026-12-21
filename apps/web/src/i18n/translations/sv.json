@@ -23937,5 +23937,6 @@
   "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
   "691c553fdb46fd9f": "Starta återstående",
   "3e8d6c78185ffb31": "Kasta osparade ändringar?",
-  "86b7c5fc6a743f9c": "Lämna utan att spara? Dina ändringar går förlorade."
+  "86b7c5fc6a743f9c": "Lämna utan att spara? Dina ändringar går förlorade.",
+  "945e3cc6b08c61e4": "Kostnader omfattar endast orkestreringsvarv. Leverantörens interna hjälpsamtal, till exempel Codex auto-review, visas i Usage."
 }

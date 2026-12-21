@@ -25741,5 +25741,6 @@
   "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
   "691c553fdb46fd9f": "Uruchom pozostałe",
   "3e8d6c78185ffb31": "Odrzucić niezapisane zmiany?",
-  "86b7c5fc6a743f9c": "Wyjść bez zapisywania? Twoje zmiany zostaną utracone."
+  "86b7c5fc6a743f9c": "Wyjść bez zapisywania? Twoje zmiany zostaną utracone.",
+  "945e3cc6b08c61e4": "Koszty obejmują tylko tury orkiestracji. Wewnętrzne wywołania pomocnicze dostawcy, takie jak Codex auto-review, są widoczne w Usage."
 }

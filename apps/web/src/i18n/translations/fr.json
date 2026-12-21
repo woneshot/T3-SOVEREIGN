@@ -24226,5 +24226,6 @@
   "7873b02e1f0ee6df": [["member"], " : ", ["message"]],
   "691c553fdb46fd9f": "Lancer les restants",
   "3e8d6c78185ffb31": "Abandonner les modifications non enregistrées ?",
-  "86b7c5fc6a743f9c": "Quitter sans enregistrer ? Vos modifications seront perdues."
+  "86b7c5fc6a743f9c": "Quitter sans enregistrer ? Vos modifications seront perdues.",
+  "945e3cc6b08c61e4": "Les coûts couvrent uniquement les tours d’orchestration. Les appels d’assistance internes du fournisseur, comme Codex auto-review, apparaissent dans Usage."
 }

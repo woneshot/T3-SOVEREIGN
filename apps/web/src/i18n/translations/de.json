@@ -24172,5 +24172,6 @@
   "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
   "691c553fdb46fd9f": "Verbleibende starten",
   "3e8d6c78185ffb31": "Nicht gespeicherte Änderungen verwerfen?",
-  "86b7c5fc6a743f9c": "Ohne Speichern verlassen? Deine Änderungen gehen verloren."
+  "86b7c5fc6a743f9c": "Ohne Speichern verlassen? Deine Änderungen gehen verloren.",
+  "945e3cc6b08c61e4": "Kosten umfassen nur Orchestrierungs-Turns. Provider-interne Hilfsaufrufe wie Codex auto-review erscheinen in Usage."
 }

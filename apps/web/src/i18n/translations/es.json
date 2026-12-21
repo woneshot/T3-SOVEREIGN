@@ -24106,5 +24106,6 @@
   "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
   "691c553fdb46fd9f": "Iniciar restantes",
   "3e8d6c78185ffb31": "¿Descartar los cambios sin guardar?",
-  "86b7c5fc6a743f9c": "¿Salir sin guardar? Se perderán los cambios."
+  "86b7c5fc6a743f9c": "¿Salir sin guardar? Se perderán los cambios.",
+  "945e3cc6b08c61e4": "Los costes cubren solo los turnos de orquestación. Las llamadas auxiliares internas del proveedor, como Codex auto-review, aparecen en Usage."
 }

@@ -1600,6 +1600,22 @@ const make = Effect.gen(function* () {
     yield* saveAttemptRow(current);
     yield* notifyChanged;
 
+    const progressLock = yield* Semaphore.make(1);
+    const recordMemberResult = (memberIndex: number, result: BenchmarkThreadResult) =>
+      progressLock.withPermits(1)(
+        Effect.gen(function* () {
+          const updatedAt = yield* nowIso;
+          current = {
+            ...current,
+            threads: current.threads.map((thread, index) =>
+              index === memberIndex ? result : thread,
+            ),
+            updatedAt,
+          };
+          yield* saveAttemptRow(current);
+          yield* notifyChanged;
+        }),
+      );
     const threadInputs = input.item.variant.members.map((member, memberIndex) => ({
       member,
       memberIndex,
@@ -1615,7 +1631,7 @@ const make = Effect.gen(function* () {
           member,
           baseCommit: input.baseCommit,
           controller: input.controller,
-        }),
+        }).pipe(Effect.tap((result) => recordMemberResult(memberIndex, result))),
       { concurrency: "unbounded" },
     );
     const completedAt = yield* nowIso;

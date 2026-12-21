@@ -90,6 +90,7 @@ function aggregateAttemptMetrics(attempts: ReadonlyArray<BenchmarkAttempt>) {
     costPerPassed,
     usageStatus,
     inputTokens: sumKnown(attempts.map((attempt) => attempt.inputTokens)),
+    cachedInputTokens: sumKnown(attempts.map((attempt) => attempt.cachedInputTokens)),
     outputTokens: sumKnown(attempts.map((attempt) => attempt.outputTokens)),
     otherInputTokens: sumKnown(attempts.map((attempt) => attempt.otherInputTokens)),
     otherOutputTokens: sumKnown(attempts.map((attempt) => attempt.otherOutputTokens)),
@@ -253,6 +254,8 @@ function ThreadResultCard(props: {
   const tokenInput = thread.inputTokens === null ? "-" : formatTokens(thread.inputTokens, locale);
   const tokenOutput =
     thread.outputTokens === null ? "-" : formatTokens(thread.outputTokens, locale);
+  const tokenCached =
+    thread.cachedInputTokens === null ? null : formatTokens(thread.cachedInputTokens, locale);
   const hasTokens = thread.inputTokens !== null || thread.outputTokens !== null;
 
   return (
@@ -299,6 +302,11 @@ function ThreadResultCard(props: {
             <>{gt`input ${{ input: tokenInput }} · output ${{ output: tokenOutput }}`}</>
           )}
         </span>
+        {tokenCached === null ? null : (
+          <span>
+            <T>Cached input</T> {tokenCached}
+          </span>
+        )}
         {thread.otherInputTokens === null && thread.otherOutputTokens === null ? null : (
           <span>
             {gt`Other usage: ${{ input: formatTokens(thread.otherInputTokens ?? 0, locale) }} in / ${{ output: formatTokens(thread.otherOutputTokens ?? 0, locale) }} out`}
@@ -477,6 +485,12 @@ export function BenchmarkRunDetailView(props: {
   const active = isActiveBenchmarkRunStatus(run.run.status);
   const terminal = isTerminalBenchmarkRunStatus(run.run.status);
   const metrics = aggregateAttemptMetrics(run.attempts);
+  const cachedInputDetail =
+    metrics.cachedInputTokens === null ? null : (
+      <>
+        <T>Cached input</T> {formatTokens(metrics.cachedInputTokens, locale)}
+      </>
+    );
   const taskTypeById = new Map(run.tasks.map((task) => [task.id, task.verification.type]));
   const profileNamesByVariant = new Map(
     run.variants.map(
@@ -621,7 +635,9 @@ export function BenchmarkRunDetailView(props: {
             : metrics.usageStatus === "unavailable"
               ? { detail: <T>Provider did not report usage</T> }
               : metrics.otherInputTokens === null && metrics.otherOutputTokens === null
-                ? {}
+                ? cachedInputDetail === null
+                  ? {}
+                  : { detail: cachedInputDetail }
                 : {
                     detail: (
                       <>
@@ -631,6 +647,12 @@ export function BenchmarkRunDetailView(props: {
                   })}
         />
       </div>
+      <p className="px-3 pb-2 text-2xs text-muted-foreground">
+        <T>
+          Costs cover orchestration turns only. Provider-internal helper calls such as Codex
+          auto-review appear in Usage.
+        </T>
+      </p>
 
       <div className="px-3 pb-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
