@@ -4,6 +4,8 @@ NEXUS is the desktop-oriented workspace layer in this T3 Code fork. It exposes t
 
 NEXUS is implemented in the web and desktop clients. The mobile apps are outside the scope of this fork's NEXUS work.
 
+Русская практическая версия: [NEXUS: практический гайд](./nexus.ru.md).
+
 ## Launching the desktop app
 
 Use your installed desktop app for normal work. To run the desktop client from this checkout, run `vp run dev:desktop` from the repository root.
@@ -73,6 +75,8 @@ In **Agents**, select the session that represents the work context, then use **L
 3. Launch the team.
 
 When the selected session has a branch, each teammate starts in its own worktree based on that branch. If there is no branch to branch from, the card falls back to the project workspace and the description changes accordingly. Every member receives its resolved profile instructions and its team-member context.
+
+A team launch fans out the same prompt to independent worktrees. It does not automatically decompose the task, share a working tree, merge branches, or resolve conflicts between members; use an orchestrator profile or explicit follow-up work when integration is required.
 
 If only part of a team starts, the card keeps the already-started member IDs and the original base branch, marks started members with **Started**, changes the action to **Launch remaining**, and retries only members that did not start. Switching to another preset and back restores that progress. Already-started members are not launched twice.
 
@@ -191,12 +195,16 @@ The check runs inside the attempt's worktree, so `result.txt` is the file the ag
 Open a run to see:
 
 - run status, pinned base commit, attempts, and pass count;
-- total cost, cost per passed task, and observed input/output tokens;
+- total cost, cost per passed task, observed input/output tokens, and cached input;
 - each attempt's task, variant, status, duration, tokens, cost, and worktree;
 - each member thread's verification output and a link to the real thread;
 - manual review controls only for completed manual-verification attempts.
 
 Usage and cost are nullable by design. Token totals come only from provider turn usage; missing counters stay unknown. Cost is priced from saved model rates, custom price overrides, and model aliases. If a model or upstream identifier is not priced, the attempt shows **Cost unknown** instead of `$0`.
+
+Team attempts publish each completed member result while the attempt is still running, so the completed-thread count and thread details update before the whole team finishes.
+
+Benchmark Lab and Telemetry count orchestration (root) provider turns. Usage scans the provider's transcripts, so it can include provider-internal helper calls that the orchestration protocol does not report. For example, Codex `Auto` mode runs a guardian auto-review subagent; that work appears in Usage and can make Usage cost higher than Benchmark Lab cost. The run detail states this beside the cost metrics. Use `Full access` only for trusted disposable worktrees when you want to avoid auto-review overhead.
 
 To add pricing, open **Usage → Model prices → Custom model prices**, add the reported model ID, and either enter per-million-token prices or map it to a priced catalog model. For example, a custom upstream may report `deepseek-v4.1-flash` while the saved rate table has `opencode_go/deepseek-v4.1-flash`; map the former to the latter. Mapping applies to past usage shown in Usage and to future runs. A benchmark attempt that was already completed with an unknown stored cost keeps that stored value.
 
@@ -211,7 +219,7 @@ Use these checks after changing NEXUS or setting up a new environment:
 3. In a benchmark, intentionally break the verification command or expected file once. Confirm the attempt is reported as failed, not passed. Then fix it and run again; confirm the worktree contains the artifact and the command output appears in the attempt card.
 4. In `Intelligence`, initialize memory, edit a tracked file without refreshing, and reopen `Intelligence`. Confirm the badge changes to **External changes**, then refresh and confirm the file appears under uncommitted changes and memory returns to **Fresh**.
 5. Make an uncommitted edit in a worktree and click **Refresh** in `Coordination`. Confirm the dirty count and changed-file count update. Change the worktree branch and confirm the branch metadata follows the real checkout.
-6. Open `Usage` and compare provider/model totals with `Telemetry`. Prices may be rounded in the UI, but unknown counters should stay unknown and priced sessions should show a real model/cost row.
+6. Open `Usage` and compare provider/model totals with `Telemetry`. Prices may be rounded in the UI, and Usage can include provider-internal helper calls that root-turn telemetry cannot see. Unknown counters should stay unknown and priced sessions should show a real model/cost row.
 
 ## Behavior and limits to expect
 
@@ -219,6 +227,7 @@ Use these checks after changing NEXUS or setting up a new environment:
 - **No background Git polling.** Coordination reacts to orchestration events; local edits outside an event require **Refresh**.
 - **Sequential benchmark runs.** One active benchmark run per environment, with attempts executed one at a time to keep load bounded.
 - **No automatic cleanup.** Benchmark threads and worktrees stay after deleting a run record.
+- **Codex Auto review has hidden cost.** Codex `Auto` mode can run provider-internal guardian reviews. Their tokens and cost appear in `Usage`, not in root-turn `Benchmark Lab` or `Telemetry` totals. `Full access` avoids those reviews only on trusted disposable worktrees.
 - **No fake cost or token numbers.** Missing provider usage and unpriced models are shown as unknown/not reported.
 - **Mobile is outside this fork's NEXUS scope.** Web and desktop remain supported surfaces.
 

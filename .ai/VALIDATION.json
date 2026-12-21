@@ -546,6 +546,118 @@
       "command": "Cleanup after Electron desktop QA",
       "summary": "Stopped the dev desktop session with Ctrl+C and confirmed listening ports 13903, 5863, and 9223 were free. The QA threads, worktrees, and paid usage remain only in C:\\Users\\woneshot\\.t3\\nexus-paid-qa.",
       "checkedAt": "2026-12-21T19:27:40.971Z"
+    },
+    {
+      "name": "nexus-deep-targeted-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/benchmarks/BenchmarkLab.test.ts apps/server/src/benchmarks/BenchmarkLab.logic.test.ts scripts/build-desktop-artifact.test.ts",
+      "summary": "3 test files, 39 tests passed. Coverage includes immediate publication of a completed team member before the remaining member finishes and 80 prepared server compile-cache files fitting within the Windows payload file budget.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-changed-checks",
+      "status": "passed",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Before the code commit, against 2151e1480a: format, check, Knip, GraphQL, i18n, 4 affected test files, and React Compiler passed with no failures; unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-i18n-check",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Catalog key parity and UTF-8 checks passed after adding the localized Benchmark Lab orchestration-cost note to all 11 web catalogs.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-knip-check",
+      "status": "passed",
+      "command": "vp run knip:check",
+      "summary": "No unused files, exports, or dependencies reported.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8186 modules successfully with React Compiler.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-packaged-build",
+      "status": "passed",
+      "command": "Windows x64 packaged desktop build (T3-Code-0.1.18-nexus.2-x64.exe)",
+      "summary": "Windows payload validation passed with 145 files and 29 sidecar natives after raising the loose-file limit from 80 to 160 for the prepared server compile cache. The package was built from the pre-commit working tree, so its About view still showed 2151e1480a80; rebuild from 1d6a0a5063 before replacing the live install.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-real-benchmark",
+      "status": "passed",
+      "command": "Paid DeepSeek Benchmark Lab on npm/ini issues #298, #322, and #319",
+      "summary": "Provider codex -> opencode-go, model deepseek-v4.1-flash. Three tasks x three variants (DeepSeek Standard, DeepSeek High, NEXUS Real Pair): 9/9 attempts passed across 12 threads in ~19 minutes. Total cost $0.37743201 (UI $0.3774); input 6,893,280 (6,322,185 cached), output 140,142 (82,686 reasoning). All 12 worktrees changed only lib/ini.js; package.json and dependencies stayed untouched. Ran in isolated C:\\Users\\woneshot\\.t3\\nexus-deep-qa without writing live userdata or .codex-opencode.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-team-launch",
+      "status": "passed",
+      "command": "Paid DeepSeek Launch team from Agents for npm/ini#326 (NEXUS Real Pair)",
+      "summary": "Two members started in separate worktrees and branches, both finished in 113 seconds, both changed lib/ini.js (+3/-2), and both passed the hidden verify-326.cjs check. Execution showed the NEXUS Real Pair group with Active 0 · Total 2 (team-eb3ce3fd-792a-4735-99cc-8ea6bb2dc222).",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-usage-guardian",
+      "status": "passed",
+      "command": "Usage vs Benchmark Lab and Telemetry transcript audit in isolated nexus-deep-qa",
+      "summary": "All Codex transcripts in QA: 28 sessions = 14 root sessions (8,009,979 input / 7,367,305 cached / 165,001 output / 99,926 reasoning / $0.43500723) + 14 provider guardian auto-review sessions (2,407,914 input / 2,130,592 cached / 3,507 output / 2,392 reasoning / $0.100188552). Combined: 10,417,893 input / 9,497,897 cached / 168,508 output / 102,318 reasoning / $0.535195782 (UI $0.54), 89.7% cached, cache savings $2.79. Benchmark Lab ($0.3774) and Telemetry count root orchestration turns only; Usage scans full transcripts.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-auto-vs-full-access",
+      "status": "passed",
+      "command": "Paid DeepSeek A/B on npm/ini#298: DeepSeek Standard (Auto) vs DeepSeek Full Access",
+      "summary": "Auto: 142,151 ms, root $0.028090296, full $0.03436428 including guardian, 2 Codex sessions. Full Access (same Balanced reasoning): 78,103 ms, 450,862 input (398,898 cached), 9,989 output (4,024 reasoning), $0.029969388, 1 session, no guardian, verify-298 passed. Full Access was ~45% faster and ~13% cheaper on full cost in a trusted disposable worktree.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-packaged-qa",
+      "status": "passed",
+      "command": "Packaged NEXUS 0.1.18-nexus.2 desktop QA in isolated nexus-deep-qa state",
+      "summary": "Verified Benchmark Lab Passed 9/9, Total cost $0.3774, 6.89M input / 140K output, Cached input 6.32M, the orchestration-only cost note, and expanded #298 thread showing Cached input 419K and verify-298 passed. At 402 px docOverflow=0 and bodyOverflow=0. Execution showed 14 completed runs and 1 team group; Telemetry 14 runs / 14 completed (8.01M input, 7.37M cached, 165K output, 99.9K reasoning); Coordination 14 worktrees / 14 dirty / 0 needs attention; Usage 28 sessions / $0.54; Agents 14 sessions; Intelligence Fresh. The user's live installation stayed on 0.1.18-nexus.1.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-project-intelligence-qa",
+      "status": "passed",
+      "command": "Packaged NEXUS Project Intelligence QA on npm/ini",
+      "summary": "Initialize memory created 11 .ai files and the marked AGENTS.md section; UI showed Fresh and 11/11. Context pack sizes: Quick 2,328 chars, Task-specific 1,884 (includes task text), Architecture 2,315, Full 7,564, Emergency 2,626.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-docs-format",
+      "status": "passed",
+      "command": "vp fmt --check docs/user/nexus.ru.md docs/user/nexus.md docs/user/README.md docs/README.md",
+      "summary": "All four user-guide files use the repository format.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-docs-check",
+      "status": "partial",
+      "command": "vp run --filter @t3tools/docs check",
+      "summary": "Added the Russian practical guide and indexed it in docs/README.md and docs/user/README.md. Blume validation reports only the pre-existing broken link at docs/user/custom-frontends.md:34 (../operations/00_development.md); the NEXUS guides add no broken links.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-cleanup",
+      "status": "passed",
+      "command": "QA process and port cleanup",
+      "summary": "Stopped all isolated QA processes and confirmed ports 14003, 14004, 9333, and 9334 were free; live C:\\Users\\woneshot\\.t3\\userdata, live .codex-opencode, and the user's running 0.1.18-nexus.1 desktop process were not touched.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-deep-limits",
+      "status": "not-run",
+      "command": "Paid evals/mcp-tool-use and live-install replacement",
+      "summary": "Paid evals were not run because .env/API keys are absent. The validated 0.1.18-nexus.2 installer remains outside the worktree and was not installed over the user's running 0.1.18-nexus.1 app; rebuild it from 1d6a0a5063 before distribution. Mobile remains out of scope.",
+      "checkedAt": "2026-12-21T21:12:51.455Z"
     }
   ]
 }

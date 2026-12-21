@@ -64,6 +64,7 @@ T3 Code is an open-source control plane for coding agents. It gives the coding a
 ### NEXUS workspace
 
 - [NEXUS workspace](./nexus.md) — Execution profiles, team presets, live execution and telemetry, Git coordination, Project Intelligence, and Benchmark Lab.
+- [NEXUS: практический гайд](./nexus.ru.md) — практический русский гайд с проверенными сценариями, цифрами токенов и стоимости, ограничениями и советами по экономии.
 
 ### Workspace tools & media
 
