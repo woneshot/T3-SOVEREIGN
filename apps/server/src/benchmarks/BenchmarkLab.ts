@@ -58,7 +58,6 @@ import {
   type ExecutionProfileResolution,
 } from "@t3tools/shared/executionProfiles";
 import { applyTeamMemberToPrompt, mergeTeamMemberContext } from "@t3tools/shared/teamPresets";
-import { windowsSystem32Path } from "@t3tools/shared/windowsSystem";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -537,7 +536,6 @@ const make = Effect.gen(function* () {
   const usage = yield* UsageService.UsageService;
   const hostEnvironment = yield* HostProcess.Environment;
   const hostPlatform = yield* HostProcess.Platform;
-  const onWindows = hostPlatform === "win32";
 
   const revisionRef = yield* Ref.make(0);
   const changes = yield* PubSub.sliding<void>(1);
@@ -1487,10 +1485,9 @@ const make = Effect.gen(function* () {
           const verificationOutcome = yield* Effect.race(
             processes
               .run({
-                command: onWindows ? windowsSystem32Path(hostEnvironment, "cmd.exe") : "sh",
-                args: onWindows
-                  ? ["/d", "/s", "/c", item.task.verification.command]
-                  : ["-c", item.task.verification.command],
+                command: item.task.verification.command,
+                args: [],
+                runInShell: true,
                 cwd: worktreePath,
                 env: {
                   ...hostEnvironment,

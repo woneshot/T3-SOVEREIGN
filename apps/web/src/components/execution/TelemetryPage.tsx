@@ -109,7 +109,7 @@ export function TelemetryPage() {
 function TelemetryLive(props: { readonly environmentId: EnvironmentId }) {
   const messages = useMessages();
   const locale = useFormattingLocale();
-  const nowMs = Date.parse(useNowMinute());
+  const nowMs = Date.parse(`${useNowMinute()}:00.000Z`);
   const query = useEnvironmentQuery(
     serverEnvironment.executionOverview({
       environmentId: props.environmentId,

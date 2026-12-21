@@ -73,7 +73,7 @@ export function ExecutionNodeDetail(props: {
   const gt = useGT();
   const messages = useMessages();
   const locale = useFormattingLocale();
-  const nowMs = Date.parse(useNowMinute());
+  const nowMs = Date.parse(`${useNowMinute()}:00.000Z`);
   const { node, environmentId } = props;
   const threadRef = node.threadId == null ? null : scopeThreadRef(environmentId, node.threadId);
   const projection = useQuietThreadProjection(threadRef)?.projection ?? null;

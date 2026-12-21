@@ -9,7 +9,7 @@ import * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { resolveSpawnCommand } from "@t3tools/shared/shell";
+import { resolveSpawnCommand, type ResolvedSpawnCommand } from "@t3tools/shared/shell";
 import {
   collectUint8StreamText,
   decodeUtf8,
@@ -19,6 +19,8 @@ import {
 export interface ProcessRunInput {
   readonly command: string;
   readonly args: ReadonlyArray<string>;
+  /** Treat `command` as the whole shell script instead of argv; preserves quotes in Windows `cmd.exe` commands. */
+  readonly runInShell?: boolean | undefined;
   readonly cwd?: string | undefined;
   readonly spawnCwd?: string | undefined;
   readonly timeout?: Duration.Input | undefined;
@@ -274,11 +276,16 @@ const runProcessCore = Effect.fn("processRunner.runProcessCore")(function* (
   const outputMode = input.outputMode ?? "error";
   const truncatedMarker = input.truncatedMarker ?? "";
   const extendEnv = input.env !== undefined;
-  const spawnCommand = yield* resolveSpawnCommand(
-    input.command,
-    input.args,
-    input.env === undefined ? {} : { env: input.env, extendEnv },
-  );
+  let spawnCommand: ResolvedSpawnCommand;
+  if (input.runInShell === true) {
+    spawnCommand = { command: input.command, args: input.args, shell: true };
+  } else {
+    spawnCommand = yield* resolveSpawnCommand(
+      input.command,
+      input.args,
+      input.env === undefined ? {} : { env: input.env, extendEnv },
+    );
+  }
 
   const toSpawnError = (cause: unknown) =>
     new ProcessSpawnError({

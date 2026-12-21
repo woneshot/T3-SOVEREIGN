@@ -131,6 +131,28 @@ describe("runProcess", () => {
     );
   });
 
+  it.effect("runs a shell command as one script instead of quoting its arguments", () => {
+    const spawner = makeSpawner((command) =>
+      Effect.sync(() => {
+        expect(command.command).toBe(`node -e "console.log('OK')"`);
+        expect(command.args).toEqual([]);
+        expect(command.options.shell).toBe(true);
+        return makeHandle({ stdout: "OK" });
+      }),
+    );
+
+    return runWith(spawner)({
+      command: `node -e "console.log('OK')"`,
+      args: [],
+      runInShell: true,
+    }).pipe(
+      Effect.provideService(HostProcess.Platform, "win32"),
+      Effect.map((result) => {
+        expect(result.stdout).toBe("OK");
+      }),
+    );
+  });
+
   it.effect("fails when output exceeds max buffer in default mode", () =>
     Effect.gen(function* () {
       const spawner = makeSpawner(() => Effect.succeed(makeHandle({ stdout: "x".repeat(2048) })));

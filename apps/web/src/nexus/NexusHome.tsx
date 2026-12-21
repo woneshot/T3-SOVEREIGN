@@ -366,6 +366,11 @@ export function NexusHome() {
                   ))}
                 </ul>
               )}
+              {shellsBootstrapped && sortedThreads.length > recentThreads.length ? (
+                <p className="mt-2 px-1 text-2xs text-muted-foreground">
+                  <T>More sessions are available in the sidebar.</T>
+                </p>
+              ) : null}
             </section>
 
             <section aria-labelledby="home-projects-heading">

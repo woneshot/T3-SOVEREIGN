@@ -123,7 +123,7 @@ function ExecutionGraphLive(props: {
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const nowMs = Date.parse(useNowMinute());
+  const nowMs = Date.parse(`${useNowMinute()}:00.000Z`);
   const query = useEnvironmentQuery(
     serverEnvironment.executionOverview({
       environmentId: props.environmentId,
@@ -299,7 +299,7 @@ function TeamGroupBlock(props: {
           {props.group.group.name}
         </h3>
         <span className="shrink-0 text-2xs text-muted-foreground tabular-nums">
-          {props.group.activeCount}/{props.group.totalCount}
+          <T>Active</T> {props.group.activeCount} · <T>Total</T> {props.group.totalCount}
         </span>
       </header>
       <ul className="flex list-none flex-col gap-0.5 p-1.5">
