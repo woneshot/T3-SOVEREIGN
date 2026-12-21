@@ -1,70 +1,70 @@
 {
   "schemaVersion": 1,
   "generator": "t3-code/project-intelligence",
-  "updatedAt": "2026-12-21T15:28:00.000Z",
+  "updatedAt": "2026-12-21T16:48:40.427Z",
   "source": "t3-code",
   "git": {
     "available": true,
     "branch": "nexus",
-    "headSha": "83721dac029196bff132cb187b60e0d263e9c13d",
-    "headSubject": "feat(git): add live git coordination",
+    "headSha": "2cae8364602be2e4ebfc1408a98d76524bf3ffd2",
+    "headSubject": "feat(nexus): polish execution profiles and team launches",
     "dirty": false,
     "changedFileCount": 0,
     "changedFiles": [],
     "insertions": 0,
     "deletions": 0,
-    "fingerprint": "e23d3c2426e1a7b495b56abb581bd91af39106c49f40997d7d836c973d2f18b1",
-    "capturedAt": "2026-12-21T15:28:00.000Z"
+    "fingerprint": "e3efe4692a0607fad90412d04afd46aaa9550e2ed40a83e3a9f5edc8cca169ba",
+    "capturedAt": "2026-12-21T16:48:40.427Z"
   },
   "files": {
     ".ai/START_HERE.md": {
-      "sha256": "a9e88579cb7d5055c46c3064e3040e98f18661ff6a8426f821f745834ad6d80d",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "66d68f06ea782e3712863c56a126d0fdff0e30189c6f57de0133c31ce022ab90",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": true
     },
     ".ai/PROJECT_STATE.md": {
-      "sha256": "b9c1386cdd93efa3ead8e78f9c49820123aa3992c16812e17ed9aa2ae9eb25b9",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "7d83730d4cf09e6e3c611b756f970713091e32d1a04c8fc682fa23787f5f9ca9",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": true
     },
     ".ai/ARCHITECTURE.md": {
-      "sha256": "314a682482df231792d9470124235ff9c1e16da2cd53606968e1dbccd4ef18aa",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "e11cb85de2567745c8c07a01891ff87354f817b535ddf317f8cb2a0e7c3d1d37",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": true
     },
     ".ai/DECISIONS.jsonl": {
-      "sha256": "ea6d2f1a085e2b09c22179cf9514e40479851a17f8c40b7b2fc1fb705b4f9c19",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "c650b25819c55d9dc64c1086d21c143d5c30f395a4fabdd66973213634502874",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": false
     },
     ".ai/TASKS.json": {
       "sha256": "5fea3c132e7880ec9d537924ff37a057bff789e09f3fc3731ac06b5e6648d63c",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": false
     },
     ".ai/ACTIVE_WORK.json": {
-      "sha256": "099c0ec3af50613e0ef59ed0f24263ea64e0379e705153bba3572e98e5fba5ac",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "a52ef316278b8ac5d1dac8c74a16f586d1cd4ef5d53a62f8b938df204e376a6b",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": true
     },
     ".ai/CHANGELOG.jsonl": {
-      "sha256": "08c3198673a3ed8f9a7c79edd032725c6640de7be87a1c4e9bc99f17c182e058",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "99929c46f5e838f2384fcf4b29a1a4c549d8467e35f22d2a541137f79b584ce9",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": true
     },
     ".ai/BLOCKERS.json": {
       "sha256": "3a31e1a91ecaf19aac463b1be751a73a62e695c22cd890e069eb5fc8c31b6f76",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": false
     },
     ".ai/VALIDATION.json": {
-      "sha256": "201b01020c909258a3af9a8427cb24a0dd432208a7c6550a6e3a912279764b9d",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "03799f79f922fd08df956243309a268850435a333593dca041889f31766e05b8",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": false
     },
     ".ai/HANDOFF.md": {
-      "sha256": "ce0cf51b086f74190be7f7c9b44bc861e4eb4b58571bd1b3671ff483bda34a7f",
-      "updatedAt": "2026-12-21T15:28:00.000Z",
+      "sha256": "9d82d9d98c6fac57ef6848da752cbbc5716270d725775f61cc714ffc9c8ea650",
+      "updatedAt": "2026-12-21T16:48:40.427Z",
       "generated": true
     }
   }

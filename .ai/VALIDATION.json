@@ -322,6 +322,55 @@
       "command": "Paid DeepSeek/ACP provider, desktop, and paid evals",
       "summary": "No paid provider, desktop run, or paid evals/mcp-tool-use run was performed; QA used isolated dev state and existing persisted data. Desktop was not separately tested, MCP tool schemas and model-facing text were unchanged, and mobile remains out of scope by explicit user instruction.",
       "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "execution-profile-polish-tests",
+      "status": "passed",
+      "command": "vp test run packages/shared/src/executionProfiles.test.ts packages/shared/src/teamPresets.test.ts apps/web/src/lib/teamPresetLaunch.test.ts apps/web/src/components/AppRouteModal.browser.test.tsx apps/web/src/components/chat/useComposerSelection.browser.test.tsx apps/web/src/components/chat/ComposerPermissionsSection.browser.test.tsx apps/server/src/benchmarks/BenchmarkLab.test.ts apps/server/src/benchmarks/BenchmarkLab.logic.test.ts apps/server/src/mcp/OrchestratorMcpService.test.ts",
+      "summary": "9 test files, 99 tests passed covering structured resolver diagnostics, team preset launch helpers, modal close guard, composer profile selection, composer permissions, Benchmark Lab, and MCP orchestration.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "execution-profile-polish-i18n-check",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop after adding 21 localized execution-profile and team-preset diagnostic keys to all 11 web catalogs.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "execution-profile-polish-knip-check",
+      "status": "passed",
+      "command": "vp run knip:check",
+      "summary": "No unused files, exports, or dependencies reported.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "execution-profile-polish-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8186 modules successfully with React Compiler.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "execution-profile-polish-web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA (/settings/execution-profiles, /settings/team-presets, /agents, /benchmarks; 1280 px and 390 px)",
+      "summary": "Verified unsaved-edit confirmation on Close/Esc/backdrop/Discard/editor switch/route leave, localized resolver and managed-policy diagnostics, blocked launch for a team above the managed runtime-mode ceiling, preserved started-member progress across partial launches and preset switches, resolved profile names in Benchmark Lab run details, and no horizontal overflow at 390 px.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "execution-profile-polish-changed-checks",
+      "status": "passed",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, i18n, Astro, React Compiler, and 6 affected test files passed with no failures. Unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "execution-profile-polish-paid-provider",
+      "status": "not-run",
+      "command": "Paid DeepSeek/ACP provider, desktop QA, and paid evals/mcp-tool-use",
+      "summary": "Not exercised. QA used isolated dev state and the free Replay provider; desktop was not separately tested and mobile remains out of scope by explicit user instruction.",
+      "checkedAt": "2026-12-21T16:48:40.427Z"
     }
   ]
 }
