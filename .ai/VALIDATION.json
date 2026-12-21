@@ -371,6 +371,48 @@
       "command": "Paid DeepSeek/ACP provider, desktop QA, and paid evals/mcp-tool-use",
       "summary": "Not exercised. QA used isolated dev state and the free Replay provider; desktop was not separately tested and mobile remains out of scope by explicit user instruction.",
       "checkedAt": "2026-12-21T16:48:40.427Z"
+    },
+    {
+      "name": "nexus-final-static-check",
+      "status": "passed",
+      "command": "vp run check",
+      "summary": "Format passed for 9348 files; Astro check passed (43 files, 0 errors/warnings/hints); effect-tsgo check passed for 8881 files with no warnings, lint errors, or type errors.",
+      "checkedAt": "2026-12-21T17:25:48.769Z"
+    },
+    {
+      "name": "nexus-final-wire-benchmark",
+      "status": "passed",
+      "command": "vp run report:wire run --only server --out C:\\Users\\woneshot\\AppData\\Local\\Temp\\nexus-final-wire.json",
+      "summary": "Server wire-transfer ceilings passed: Remote 250.6 KiB composite (226.0 KiB RX / 24.5 KiB TX) / 3.73 MiB decoded; Uncompressed 3.75 MiB (3.69 MiB RX / 62.3 KiB TX) / 3.74 MiB decoded.",
+      "checkedAt": "2026-12-21T17:25:48.769Z"
+    },
+    {
+      "name": "nexus-final-integration-qa",
+      "status": "passed",
+      "command": "Isolated browser integration QA across NEXUS routes (1280 px and 390 px)",
+      "summary": "Verified Home, Agents, Execution, Telemetry, Intelligence, Benchmark Lab, Coordination, execution profiles, and team presets with real persisted runs. Execution showed 4 completed sessions and the team group; Telemetry showed 4 runs, 130K input, 29.9K cached, and 63 output tokens; Coordination showed 3 clean worktrees; no horizontal overflow at 390 px and no server trace errors.",
+      "checkedAt": "2026-12-21T17:25:48.769Z"
+    },
+    {
+      "name": "paid-deepseek-nexus-integration",
+      "status": "passed",
+      "command": "Paid DeepSeek integration QA (provider codex → opencode-go, model deepseek-v4.1-flash)",
+      "summary": "Used an isolated QA state and isolated Codex-home without writing live userdata or live .codex-opencode. Four real calls completed: single execution profile replied PAID_OK in 4.1s; two-member team replied TEAM_OK in 3.3–3.6s in separate worktrees; Benchmark Lab completed Passed 1/1 in 9.8s with 32.5K input / 16 output and 'NEXUS paid verification passed'. Total observed usage was 130K input / 63 output tokens (~$0.03 at saved opencode_go rates after alias).",
+      "checkedAt": "2026-12-21T17:25:48.769Z"
+    },
+    {
+      "name": "paid-deepseek-usage-pricing",
+      "status": "passed",
+      "command": "Usage custom model price alias deepseek-v4.1-flash → opencode_go/deepseek-v4.1-flash",
+      "summary": "The saved LiteLLM table has no bare deepseek-v4.1-flash rate, so Benchmark Lab reported cost unknown until mapped. Adding the alias in Usage custom model prices repriced all 4 existing sessions to $0.03 with 100% coverage and no additional model calls; future benchmark runs will use it, while the already completed attempt remains unknown.",
+      "checkedAt": "2026-12-21T17:25:48.769Z"
+    },
+    {
+      "name": "paid-deepseek-limits",
+      "status": "not-run",
+      "command": "Desktop QA and paid evals/mcp-tool-use",
+      "summary": "Not exercised. Paid validation was limited to four short DeepSeek calls in an isolated QA state; desktop was not separately tested, paid evals require API keys, and mobile remains out of scope by explicit user instruction.",
+      "checkedAt": "2026-12-21T17:25:48.769Z"
     }
   ]
 }
