@@ -259,6 +259,69 @@
       "command": "Paid DeepSeek/ACP provider run and desktop QA",
       "summary": "Not exercised. QA used isolated dev state and the free Replay provider; desktop was not separately tested and mobile remains out of scope by explicit user instruction.",
       "checkedAt": "2026-12-21T13:53:00.000Z"
+    },
+    {
+      "name": "git-coordination-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/git/GitCoordination.test.ts apps/server/src/git/GitCoordination.logic.test.ts apps/server/src/auth/RpcAuthorization.test.ts packages/contracts/src/rpc.test.ts packages/client-runtime/src/state/wireEfficiency.test.ts",
+      "summary": "5 test files, 34 tests passed covering worktree grouping and snapshot bounds, live event updates, RPC authorization, RPC registration, and client wire efficiency.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-browser-tests",
+      "status": "passed",
+      "command": "vp test run apps/web/src/components/Sidebar.browser.test.tsx apps/web/src/components/CommandPalette.browser.test.tsx apps/web/src/components/CommandPalette.composition.browser.test.tsx",
+      "summary": "3 test files, 33 tests passed covering sidebar and command-palette navigation after adding Coordination.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-i18n-check",
+      "status": "passed",
+      "command": "vp run i18n:check",
+      "summary": "Catalogs match source in apps/web, apps/mobile, and apps/desktop after adding 47 new Coordination keys across all 11 web catalogs.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-knip",
+      "status": "passed",
+      "command": "vp run knip:check",
+      "summary": "No unused exports, files, or dependencies reported.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8183 modules successfully with React Compiler.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-wire-benchmark",
+      "status": "passed",
+      "command": "vp run report:wire run --only server --out C:\\Users\\woneshot\\AppData\\Local\\Temp\\nexus-git-coordination-wire",
+      "summary": "Server wire-transfer ceilings passed: Remote 250.6 KiB composite (226.0 KiB RX / 24.6 KiB TX) / 3.73 MiB decoded; Uncompressed 3.75 MiB (3.69 MiB RX / 62.3 KiB TX) / 3.74 MiB decoded.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA (/coordination, 1280 px and 390 px)",
+      "summary": "Verified environment-scoped 5-worktree snapshot from persisted QA state, sidebar and command-palette navigation, thread and PR links, live sequence #877 -> #878 after navigation, manual Refresh detecting and clearing a real dirty file, and no horizontal overflow at 390 px.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-changed-checks",
+      "status": "partial",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, GraphQL, i18n, Astro, and React Compiler passed. 255 of 256 affected tests passed; the only failure is the pre-existing Windows symlink EPERM in apps/server/src/ws.test.ts. Unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
+    },
+    {
+      "name": "git-coordination-paid-provider",
+      "status": "not-run",
+      "command": "Paid DeepSeek/ACP provider, desktop, and paid evals",
+      "summary": "No paid provider, desktop run, or paid evals/mcp-tool-use run was performed; QA used isolated dev state and existing persisted data. Desktop was not separately tested, MCP tool schemas and model-facing text were unchanged, and mobile remains out of scope by explicit user instruction.",
+      "checkedAt": "2026-12-21T15:28:00.000Z"
     }
   ]
 }
