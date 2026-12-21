@@ -658,6 +658,55 @@
       "command": "Paid evals/mcp-tool-use and live-install replacement",
       "summary": "Paid evals were not run because .env/API keys are absent. The validated 0.1.18-nexus.2 installer remains outside the worktree and was not installed over the user's running 0.1.18-nexus.1 app; rebuild it from 1d6a0a5063 before distribution. Mobile remains out of scope.",
       "checkedAt": "2026-12-21T21:12:51.455Z"
+    },
+    {
+      "name": "nexus-2-rebuild",
+      "status": "passed",
+      "command": "T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=true node scripts/build-desktop-artifact.ts --platform win --target nsis --arch x64 --build-version 0.1.18-nexus.2 --output-dir C:\\Users\\woneshot\\AppData\\Local\\Temp\\nexus-nexus2-final --verbose",
+      "summary": "Rebuilt from HEAD 0f579de071 (code 1d6a0a5063). Produced T3-Code-0.1.18-nexus.2-x64.exe (242,756,650 bytes, SHA-256 D474C83BE78FE39B9B230EE865F61B9DC68ECE46D47BB310748116536A3531C5). Windows payload validation passed with 145 files, 29 sidecar natives, and 75 server compile-cache files.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
+    },
+    {
+      "name": "nexus-2-side-by-side-install",
+      "status": "passed",
+      "command": "7za x T3-Code-0.1.18-nexus.2-x64.exe -oC:\\Users\\woneshot\\AppData\\Local\\Programs\\t3code-nexus-final -y",
+      "summary": "Installed side-by-side in t3code-nexus-final without invoking the shared NSIS uninstaller. Executable FileVersion is 0.1.18-nexus.2. Desktop NEXUS.lnk, Desktop T3 Code (Beta).lnk, and Start Menu T3 Code (Beta).lnk now target the new executable. Official t3code 0.1.16 and the running t3code-nexus-next .1 installation were not modified.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
+    },
+    {
+      "name": "nexus-2-installed-qa",
+      "status": "passed",
+      "command": "Installed .2 isolated launch against C:\\Users\\woneshot\\.t3\\nexus-deep-qa (port 14006, CDP 9336)",
+      "summary": "Installed .2 launched successfully in isolated state. About showed Version 0.1.18-nexus.2; Home exposed Agents, Coordination, Execution, Benchmark Lab, Telemetry, and Intelligence; Benchmark Lab suite showed 9/9, $0.3774, Cached input, and the orchestration-cost note; Agents loaded; zero console or page errors. Live userdata and live .codex-opencode were not touched.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
+    },
+    {
+      "name": "nexus-2-guide-format",
+      "status": "passed",
+      "command": "vp fmt --check docs/user/nexus.ru.md docs/user/nexus.md docs/user/README.md docs/README.md",
+      "summary": "Rewritten step-by-step Russian guide is formatted and passes repository checks.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
+    },
+    {
+      "name": "nexus-2-docs-check",
+      "status": "partial",
+      "command": "vp run --filter @t3tools/docs check",
+      "summary": "Blume validation reports only the pre-existing broken link at docs/user/custom-frontends.md:34 (../operations/00_development.md); the rewritten Russian guide adds no broken links.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
+    },
+    {
+      "name": "nexus-2-switch",
+      "status": "pending",
+      "command": "Detached post-response switch helper",
+      "summary": "A detached WMI helper will close the captured running .1 processes and start t3code-nexus-final .2 on the live profile. The live switch cannot be observed from inside .1 because .1 hosts the active session; verify the new executable path and add a passing validation in the next session.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
+    },
+    {
+      "name": "nexus-2-limits",
+      "status": "not-run",
+      "command": "Paid evals/mcp-tool-use and mobile",
+      "summary": "Paid evals were not run because .env/API keys are absent. Mobile remains out of scope. The .1 directory is kept as a rollback install until the switched .2 session is verified.",
+      "checkedAt": "2026-12-21T22:24:04.351Z"
     }
   ]
 }
