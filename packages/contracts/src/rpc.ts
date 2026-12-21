@@ -524,6 +524,11 @@ import {
   ProjectIntelligenceRefreshResult,
   ProjectIntelligenceState,
 } from "./intelligence.ts";
+import {
+  ExecutionOverviewError,
+  ExecutionOverviewInput,
+  ExecutionOverviewSnapshot,
+} from "./executionOverview.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -703,6 +708,7 @@ export const WS_METHODS = {
   workflowsGetDefinition: "workflows.getDefinition",
   workflowsSaveDefinition: "workflows.saveDefinition",
   workflowsDeleteDefinition: "workflows.deleteDefinition",
+  executionOverviewSubscribe: "executionOverview.subscribe",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
@@ -2580,6 +2586,13 @@ const WsWorkflowsSubscribeRpc = Rpc.make(WS_METHODS.workflowsSubscribe, {
   stream: true,
 });
 
+const WsExecutionOverviewSubscribeRpc = Rpc.make(WS_METHODS.executionOverviewSubscribe, {
+  payload: ExecutionOverviewInput,
+  success: ExecutionOverviewSnapshot,
+  error: Schema.Union([ExecutionOverviewError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
 const WsWorkflowsCountsRpc = Rpc.make(WS_METHODS.workflowsCounts, {
   payload: WorkflowRunsSubscribeInput,
   success: WorkflowCounts,
@@ -2814,6 +2827,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetUsageSummaryRpc,
   WsServerRefreshUsageRatesRpc,
   WsServerSignalProcessRpc,
+  WsExecutionOverviewSubscribeRpc,
   WsWorkflowsSubscribeRpc,
   WsWorkflowsCountsRpc,
   WsWorkflowsGetRpc,

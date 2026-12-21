@@ -2188,6 +2188,11 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-task:webhook-delivery",
       tag: WS_METHODS.scheduledTasksGetWebhookDelivery,
     }),
+    executionOverview: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:execution-overview",
+      tag: WS_METHODS.executionOverviewSubscribe,
+      idleTtlMs: 0,
+    }),
     workflowsLive,
     workflowsLiveAcross,
     workflowRun: createEnvironmentRpcQueryAtomFamily(runtime, {

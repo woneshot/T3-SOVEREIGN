@@ -77,6 +77,7 @@ import {
   FolderPlusIcon,
   MessageSquareDashedIcon,
   LinkIcon,
+  ListTreeIcon,
   MessageSquareIcon,
   PaletteIcon,
   PanelsTopLeftIcon,
@@ -2049,6 +2050,28 @@ function OpenCommandPaletteDialog(props: {
     icon: <BookOpenIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/intelligence" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:execution",
+    searchTerms: ["execution", "graph", "live", "orchestration", "subagents", "workflows"],
+    title: gt`Open execution graph`,
+    icon: <ListTreeIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/execution" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:telemetry",
+    searchTerms: ["telemetry", "runs", "tokens", "duration", "metrics", "performance"],
+    title: gt`Open telemetry`,
+    icon: <ChartNoAxesColumnIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/telemetry" });
     },
   });
 
