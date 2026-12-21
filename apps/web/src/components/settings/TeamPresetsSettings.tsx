@@ -11,6 +11,7 @@ import {
   type EnvironmentId,
   type ExecutionProfile,
   type ExecutionProfileId,
+  type ManagedPolicySummary,
   type ServerProvider,
   type TeamPreset,
   type TeamPresetMember,
@@ -24,9 +25,15 @@ import { useState } from "react";
 import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { withKnownWorkspaceModels } from "../../lib/executionProfileProviders";
 import { useEnvironmentProviders } from "../../state/environments";
+import { useManagedPolicy } from "../../state/managedPolicy";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
+import {
+  firstExecutionProfileDiagnosticText,
+  firstTeamPresetDiagnosticText,
+  teamPresetDiagnosticTexts,
+} from "../executionProfileDiagnostics";
 import { EXECUTION_PROFILE_INTERACTION_LABELS } from "../executionProfileLabels";
-import { runtimeModeConfig } from "../chat/runtimeModeConfig";
+import { runtimeModeConfig, runtimeModeDenial } from "../chat/runtimeModeConfig";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -38,6 +45,7 @@ import {
   SettingsSection,
   useSettingsControlLock,
 } from "./settingsLayout";
+import { confirmDiscardSettingsChanges, useUnsavedSettingsGuard } from "./useUnsavedSettingsGuard";
 
 function nextCustomTeamPreset(existing: ReadonlyArray<TeamPreset>): {
   id: TeamPresetId;
@@ -85,7 +93,11 @@ function normalizedTeamPreset(preset: TeamPreset): TeamPreset {
   };
 }
 
-function resolutionSummary(resolution: TeamPresetResolution, gt: ReturnType<typeof useGT>): string {
+function resolutionSummary(
+  resolution: TeamPresetResolution,
+  gt: ReturnType<typeof useGT>,
+  messages: ReturnType<typeof useMessages>,
+): string {
   if (resolution.status === "ready") {
     return resolution.readyMemberCount === 1
       ? gt`1 teammate ready`
@@ -94,32 +106,47 @@ function resolutionSummary(resolution: TeamPresetResolution, gt: ReturnType<type
   if (resolution.status === "partial") {
     return gt`${{ ready: resolution.readyMemberCount }} of ${{ total: resolution.members.length }} teammates ready`;
   }
-  return resolution.reasons[0] ?? gt`No teammate can run`;
+  return (
+    firstTeamPresetDiagnosticText(resolution.reasonDiagnostics, messages) ?? gt`No teammate can run`
+  );
+}
+
+function firstTeamPolicyDenial(
+  resolution: TeamPresetResolution,
+  managedPolicy: ManagedPolicySummary | undefined,
+  messages: ReturnType<typeof useMessages>,
+): string | null {
+  for (const member of resolution.members) {
+    if (member.status !== "ready") continue;
+    const denial = runtimeModeDenial(managedPolicy, member.runtimeMode, messages);
+    if (denial !== undefined) return denial;
+  }
+  return null;
 }
 
 function TeamPresetEditor(props: {
-  preset: TeamPreset;
+  draft: TeamPreset;
+  dirty: boolean;
+  managedPolicy: ManagedPolicySummary | undefined;
   profiles: ReadonlyArray<ExecutionProfile>;
   providers: ReadonlyArray<ServerProvider>;
   settings: UnifiedSettings;
   canWrite: boolean;
+  onChange: (patch: Partial<TeamPreset>) => void;
+  onDiscard: () => void;
   onSave: (preset: TeamPreset) => void;
   onDelete: (presetId: TeamPresetId) => void;
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const [draft, setDraft] = useState<TeamPreset>(() => ({
-    ...props.preset,
-    members: props.preset.members.map((member) => ({ ...member })),
-  }));
+  const draft = props.draft;
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(props.preset);
   const allProfilesKnown = draft.members.every((member) =>
     props.profiles.some((profile) => profile.id === member.profileId),
   );
   const canSave =
     props.canWrite &&
-    dirty &&
+    props.dirty &&
     draft.name.trim().length > 0 &&
     draft.members.length > 0 &&
     draft.members.every((member) => member.name.trim().length > 0) &&
@@ -132,19 +159,34 @@ function TeamPresetEditor(props: {
       settings: props.settings,
       projectId: null,
     })[0] ?? null;
+  const resolutionReasons =
+    resolution === null ? [] : teamPresetDiagnosticTexts(resolution.reasonDiagnostics, messages);
+  const resolutionWarnings =
+    resolution === null ? [] : teamPresetDiagnosticTexts(resolution.warningDiagnostics, messages);
+  const memberPolicyDenials =
+    resolution?.members.map((member) =>
+      member.status === "ready"
+        ? runtimeModeDenial(props.managedPolicy, member.runtimeMode, messages)
+        : undefined,
+    ) ?? [];
+  const firstPolicyDenial =
+    resolution === null ? null : firstTeamPolicyDenial(resolution, props.managedPolicy, messages);
+  const displayStatus =
+    resolution === null
+      ? null
+      : resolution.status === "ready" && firstPolicyDenial !== null
+        ? "unavailable"
+        : resolution.status;
   const profileIds = new Set(props.profiles.map((profile) => profile.id as string));
 
-  const updateDraft = (patch: Partial<TeamPreset>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
+  const updateDraft = props.onChange;
 
   const updateMember = (memberId: TeamPresetMemberId, patch: Partial<TeamPresetMember>) => {
-    setDraft((current) => ({
-      ...current,
-      members: current.members.map((member) =>
+    updateDraft({
+      members: draft.members.map((member) =>
         member.id === memberId ? { ...member, ...patch } : member,
       ),
-    }));
+    });
   };
 
   const addMember = () => {
@@ -174,13 +216,10 @@ function TeamPresetEditor(props: {
           <Button
             size="xs"
             variant="ghost"
-            disabled={!props.canWrite || !dirty}
+            disabled={!props.canWrite || !props.dirty}
             onClick={() => {
-              setDraft({
-                ...props.preset,
-                members: props.preset.members.map((member) => ({ ...member })),
-              });
               setConfirmDelete(false);
+              props.onDiscard();
             }}
           >
             <RotateCcwIcon aria-hidden="true" />
@@ -191,7 +230,6 @@ function TeamPresetEditor(props: {
             disabled={!canSave}
             onClick={() => {
               const next = normalizedTeamPreset(draft);
-              setDraft(next);
               props.onSave(next);
             }}
           >
@@ -241,6 +279,7 @@ function TeamPresetEditor(props: {
           ) : null}
           {draft.members.map((member, index) => {
             const memberResolution = resolution?.members[index] ?? null;
+            const memberPolicyDenial = memberPolicyDenials[index];
             const knownProfile = profileIds.has(member.profileId);
             return (
               <div key={member.id} className="rounded-lg border border-border bg-background/40 p-3">
@@ -309,12 +348,22 @@ function TeamPresetEditor(props: {
                   }
                 />
                 {memberResolution ? (
-                  <p className="mt-1.5 text-2xs text-muted-foreground">
-                    {memberResolution.status === "ready" &&
-                    memberResolution.model &&
-                    memberResolution.provider
-                      ? `${memberResolution.provider.displayName ?? memberResolution.provider.instanceId} · ${memberResolution.model.name} · ${messages(runtimeModeConfig[memberResolution.runtimeMode].label)} · ${messages(EXECUTION_PROFILE_INTERACTION_LABELS[memberResolution.interactionMode])}`
-                      : memberResolution.reasons[0]}
+                  <p
+                    className={
+                      memberPolicyDenial === undefined
+                        ? "mt-1.5 text-2xs text-muted-foreground"
+                        : "mt-1.5 text-2xs text-warning-foreground"
+                    }
+                  >
+                    {memberPolicyDenial ??
+                      (memberResolution.status === "ready" &&
+                      memberResolution.model &&
+                      memberResolution.provider
+                        ? `${memberResolution.provider.displayName ?? memberResolution.provider.instanceId} · ${memberResolution.model.name} · ${messages(runtimeModeConfig[memberResolution.runtimeMode].label)} · ${messages(EXECUTION_PROFILE_INTERACTION_LABELS[memberResolution.interactionMode])}`
+                        : (firstExecutionProfileDiagnosticText(
+                            memberResolution.reasonDiagnostics,
+                            messages,
+                          ) ?? memberResolution.reasons[0]))}
                   </p>
                 ) : null}
               </div>
@@ -345,30 +394,34 @@ function TeamPresetEditor(props: {
             </span>
             <Badge
               variant={
-                resolution.status === "ready"
+                displayStatus === "ready"
                   ? "success"
-                  : resolution.status === "partial"
+                  : displayStatus === "partial"
                     ? "warning"
                     : "error"
               }
               size="sm"
             >
-              {resolution.status === "ready" ? (
+              {displayStatus === "ready" ? (
                 <T>Ready</T>
-              ) : resolution.status === "partial" ? (
+              ) : displayStatus === "partial" ? (
                 <T>Partial</T>
               ) : (
                 <T>Unavailable</T>
               )}
             </Badge>
-            <span className="text-muted-foreground">{resolutionSummary(resolution, gt)}</span>
+            <span className="text-muted-foreground">
+              {displayStatus === "unavailable" && firstPolicyDenial !== null
+                ? firstPolicyDenial
+                : resolutionSummary(resolution, gt, messages)}
+            </span>
           </div>
-          {resolution.reasons.map((reason) => (
+          {resolutionReasons.map((reason) => (
             <p key={reason} className="text-muted-foreground">
               {reason}
             </p>
           ))}
-          {resolution.warnings.map((warning) => (
+          {resolutionWarnings.map((warning) => (
             <p key={warning} className="text-muted-foreground">
               {warning}
             </p>
@@ -388,7 +441,7 @@ function TeamPresetEditor(props: {
                 size="xs"
                 variant="destructive"
                 disabled={!props.canWrite}
-                onClick={() => props.onDelete(props.preset.id)}
+                onClick={() => props.onDelete(draft.id)}
               >
                 <T>Delete</T>
               </Button>
@@ -412,16 +465,22 @@ function TeamPresetEditor(props: {
 
 export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
   const gt = useGT();
+  const messages = useMessages();
   const settings = useEnvironmentSettings(props.environmentId);
   const updateSettings = useUpdateEnvironmentSettings(props.environmentId);
   const providers = withKnownWorkspaceModels(
     useEnvironmentProviders().get(props.environmentId) ?? EMPTY_SERVER_PROVIDERS,
   );
+  const managedPolicy = useManagedPolicy(props.environmentId);
   const { writable: canWrite, reason: writeBlockReason } = useSettingsControlLock({
     serverScoped: true,
     settingKeys: ["teamPresets"],
   });
   const [selectedPresetId, setSelectedPresetId] = useState<TeamPresetId | null>(null);
+  const [editedPreset, setEditedPreset] = useState<{
+    readonly presetId: TeamPresetId;
+    readonly draft: TeamPreset;
+  } | null>(null);
   const profiles = settings.executionProfiles;
   const presets = settings.teamPresets;
   const resolutions = resolveTeamPresets({
@@ -433,19 +492,58 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
   });
   const selectedPreset =
     presets.find((preset) => preset.id === selectedPresetId) ?? presets[0] ?? null;
+  const selectedDraft =
+    selectedPreset === null
+      ? null
+      : editedPreset?.presetId === selectedPreset.id
+        ? editedPreset.draft
+        : selectedPreset;
+  const selectedDirty =
+    selectedPreset !== null &&
+    selectedDraft !== null &&
+    JSON.stringify(selectedDraft) !== JSON.stringify(selectedPreset);
   const selectedResolution =
     selectedPreset === null
       ? null
       : (resolutions.find((resolution) => resolution.preset.id === selectedPreset.id) ?? null);
+  useUnsavedSettingsGuard(selectedDirty);
+
+  const confirmDiscard = async () =>
+    !selectedDirty || confirmDiscardSettingsChanges(gt`Discard unsaved changes?`);
+
+  const updateSelectedPreset = (patch: Partial<TeamPreset>) => {
+    if (selectedPreset === null) return;
+    setEditedPreset((current) => ({
+      presetId: selectedPreset.id,
+      draft: {
+        ...(current?.presetId === selectedPreset.id ? current.draft : selectedPreset),
+        ...patch,
+      },
+    }));
+  };
+
+  const discardSelectedPreset = async () => {
+    if (!(await confirmDiscard())) return;
+    setEditedPreset(null);
+  };
+
+  const editPreset = async (presetId: TeamPresetId) => {
+    if (presetId === selectedPreset?.id) return;
+    if (!(await confirmDiscard())) return;
+    setSelectedPresetId(presetId);
+    setEditedPreset(null);
+  };
 
   const savePreset = (preset: TeamPreset) => {
+    setEditedPreset({ presetId: preset.id, draft: preset });
     updateSettings({
       teamPresets: presets.map((candidate) => (candidate.id === preset.id ? preset : candidate)),
     });
   };
 
-  const addPreset = () => {
+  const addPreset = async () => {
     if (!canWrite || presets.length >= TEAM_PRESETS_MAX) return;
+    if (!(await confirmDiscard())) return;
     const profileId = defaultMemberProfileId(profiles);
     if (profileId === null) return;
     const { id, index } = nextCustomTeamPreset(presets);
@@ -464,20 +562,24 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
     };
     updateSettings({ teamPresets: [...presets, preset] });
     setSelectedPresetId(id);
+    setEditedPreset(null);
   };
 
   const deletePreset = (presetId: TeamPresetId) => {
     const remaining = presets.filter((preset) => preset.id !== presetId);
     updateSettings({ teamPresets: remaining });
     setSelectedPresetId(remaining[0]?.id ?? null);
+    setEditedPreset(null);
   };
 
-  const restoreDefaults = () => {
+  const restoreDefaults = async () => {
+    if (!(await confirmDiscard())) return;
     const builtInIds = new Set(DEFAULT_TEAM_PRESETS.map((preset) => preset.id as string));
     const customPresets = presets.filter((preset) => !builtInIds.has(preset.id));
     updateSettings({
       teamPresets: [...DEFAULT_TEAM_PRESETS, ...customPresets],
     });
+    setEditedPreset(null);
   };
 
   return (
@@ -492,7 +594,12 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
         icon={<BotIcon className="size-4 text-muted-foreground" aria-hidden="true" />}
         headerAction={
           <div className="flex items-center gap-1.5">
-            <Button size="xs" variant="outline" disabled={!canWrite} onClick={restoreDefaults}>
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={!canWrite}
+              onClick={() => void restoreDefaults()}
+            >
               <RotateCcwIcon aria-hidden="true" />
               <span className="max-sm:sr-only">
                 <T>Restore defaults</T>
@@ -501,7 +608,7 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
             <Button
               size="xs"
               disabled={!canWrite || presets.length >= TEAM_PRESETS_MAX || profiles.length === 0}
-              onClick={addPreset}
+              onClick={() => void addPreset()}
             >
               <PlusIcon aria-hidden="true" />
               <T>New team preset</T>
@@ -522,6 +629,11 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
         ) : (
           resolutions.map((resolution) => {
             const preset = resolution.preset;
+            const policyDenial = firstTeamPolicyDenial(resolution, managedPolicy, messages);
+            const displayStatus =
+              resolution.status === "ready" && policyDenial !== null
+                ? "unavailable"
+                : resolution.status;
             return (
               <SettingsRow
                 key={preset.id}
@@ -532,22 +644,26 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
                     ? gt`1 teammate`
                     : gt`${{ count: preset.members.length }} teammates`)
                 }
-                status={resolutionSummary(resolution, gt)}
+                status={
+                  displayStatus === "unavailable" && policyDenial !== null
+                    ? policyDenial
+                    : resolutionSummary(resolution, gt, messages)
+                }
                 control={
                   <div className="flex items-center gap-1.5">
                     <Badge
                       variant={
-                        resolution.status === "ready"
+                        displayStatus === "ready"
                           ? "success"
-                          : resolution.status === "partial"
+                          : displayStatus === "partial"
                             ? "warning"
                             : "error"
                       }
                       size="sm"
                     >
-                      {resolution.status === "ready" ? (
+                      {displayStatus === "ready" ? (
                         <T>Ready</T>
-                      ) : resolution.status === "partial" ? (
+                      ) : displayStatus === "partial" ? (
                         <T>Partial</T>
                       ) : (
                         <T>Unavailable</T>
@@ -556,7 +672,7 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
                     <Button
                       size="xs"
                       variant={preset.id === selectedPreset?.id ? "secondary" : "outline"}
-                      onClick={() => setSelectedPresetId(preset.id)}
+                      onClick={() => void editPreset(preset.id)}
                     >
                       {preset.id === selectedPreset?.id ? <T>Editing</T> : <T>Edit</T>}
                     </Button>
@@ -568,14 +684,18 @@ export function TeamPresetsSettings(props: { environmentId: EnvironmentId }) {
         )}
       </SettingsSection>
 
-      {selectedPreset && selectedResolution ? (
+      {selectedPreset && selectedDraft && selectedResolution ? (
         <TeamPresetEditor
-          key={JSON.stringify(selectedPreset)}
-          preset={selectedPreset}
+          key={selectedPreset.id}
+          draft={selectedDraft}
+          dirty={selectedDirty}
+          managedPolicy={managedPolicy}
           profiles={profiles}
           providers={providers}
           settings={settings}
           canWrite={canWrite}
+          onChange={updateSelectedPreset}
+          onDiscard={() => void discardSelectedPreset()}
           onSave={savePreset}
           onDelete={deletePreset}
         />

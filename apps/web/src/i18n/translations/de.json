@@ -24102,5 +24102,75 @@
   "4e15e440ba9dc3f5": "Repositorys",
   "2bd1115338731b8e": "Einige Repositorys wurden nicht geprüft.",
   "7de6cc7b1fe0d9e6": "Threads",
-  "df61d75353597d65": "Koordination"
+  "df61d75353597d65": "Koordination",
+
+  "b9737b4ab6117d87": [
+    "Ausführungsprofil ",
+    ["profile"],
+    " wurde in dieser Umgebung nicht gefunden."
+  ],
+
+  "7b84c7f833fdb9a6": [
+    "Provider-Instanz ",
+    ["instance"],
+    " ist in dieser Umgebung nicht registriert."
+  ],
+
+  "5cce70362e4559c7": ["Provider-Instanz ", ["instance"], " ist für dieses Projekt deaktiviert."],
+  "88ff7d37cd608cf9": ["Provider-Instanz ", ["instance"], " ist nicht verfügbar."],
+  "1bb128ccc8120dac": ["Provider-Instanz ", ["instance"], " ist nicht installiert."],
+  "1c46f874eac01568": ["Provider-Instanz ", ["instance"], " hat den Status ", ["status"], "."],
+  "9e850fdadd06059f": ["Provider-Instanz ", ["instance"], " ist nicht authentifiziert."],
+
+  "40c823b78cca5db8": [
+    "Modell ",
+    ["model"],
+    " wird von Provider ",
+    ["instance"],
+    " nicht angeboten."
+  ],
+  "4e400b9484c18c11": "Kein Provider mit angebotenen Modellen ist verfügbar. Konfiguriere einen Provider oder lege ein Modell im Profil fest.",
+  "aec5d70ff75f49c3": "Kein verfügbarer Provider bietet ein DeepSeek-Modell an. Konfiguriere ein DeepSeek-Modell oder lege eines im Profil fest.",
+  "8cbabe4be40687f9": "Das ausgewählte Modell bietet keine Steuerung für das Reasoning an; es wird die Backend-Standardeinstellung verwendet.",
+
+  "cfbc9817c254ff41": [
+    "Die Reasoning-Steuerung ",
+    ["option"],
+    " hat keine auswählbaren Optionen; es wird die Backend-Standardeinstellung verwendet."
+  ],
+  "4a7330a2ea26d622": "Das ausgewählte Modell bietet keine Optionsbeschreibungen an; die Reasoning-Präferenz wurde nicht angewendet.",
+
+  "3c26dd755c31c095": [
+    "Option ",
+    ["option"],
+    " steuert den eigenen Modus des Agenten und wurde weggelassen."
+  ],
+
+  "c25f58fbe3f932c7": [
+    "Das ausgewählte Modell bietet die Option ",
+    ["option"],
+    " nicht mehr an; sie wurde weggelassen."
+  ],
+
+  "3f8a748726978364": [
+    "Option ",
+    ["option"],
+    " akzeptiert ",
+    ["value"],
+    " für dieses Modell nicht; sie wurde weggelassen."
+  ],
+
+  "a1f1efef23f0f910": [
+    "Provider-Instanz ",
+    ["instance"],
+    " bietet den Laufzeitmodus ",
+    ["requested"],
+    " nicht an; stattdessen wird ",
+    ["fallback"],
+    " verwendet."
+  ],
+  "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
+  "691c553fdb46fd9f": "Verbleibende starten",
+  "3e8d6c78185ffb31": "Nicht gespeicherte Änderungen verwerfen?",
+  "86b7c5fc6a743f9c": "Ohne Speichern verlassen? Deine Änderungen gehen verloren."
 }

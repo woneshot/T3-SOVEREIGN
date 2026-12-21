@@ -23,6 +23,7 @@ import { type SetStateAction } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toastManager } from "../ui/toast";
 import { resolveAppModelSelectionForInstance } from "../../modelSelection";
+import { executionProfileDiagnosticTexts } from "../executionProfileDiagnostics";
 import {
   draftModelSelectionApplies,
   resolveNewDraftStartFromOrigin,
@@ -294,7 +295,9 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       toastManager.add({
         type: "error",
         title: messages(msg`${{ profile: profile.name }} cannot run`),
-        description: resolution.reasons.join(" "),
+        description: executionProfileDiagnosticTexts(resolution.reasonDiagnostics, messages).join(
+          " ",
+        ),
       });
       return;
     }
@@ -335,7 +338,9 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       toastManager.add({
         type: "warning",
         title: messages(msg`${{ profile: profile.name }} applied with adjustments`),
-        description: resolution.warnings.join(" "),
+        description: executionProfileDiagnosticTexts(resolution.warningDiagnostics, messages).join(
+          " ",
+        ),
       });
     }
     scheduleComposerFocus();

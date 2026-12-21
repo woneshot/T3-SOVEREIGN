@@ -24040,5 +24040,72 @@
   "4e15e440ba9dc3f5": "Repositórios",
   "2bd1115338731b8e": "Alguns repositórios não foram verificados.",
   "7de6cc7b1fe0d9e6": "Threads",
-  "df61d75353597d65": "Coordenação"
+  "df61d75353597d65": "Coordenação",
+
+  "b9737b4ab6117d87": ["O perfil de execução ", ["profile"], " não foi encontrado neste ambiente."],
+
+  "7b84c7f833fdb9a6": [
+    "A instância do provedor ",
+    ["instance"],
+    " não está registrada neste ambiente."
+  ],
+
+  "5cce70362e4559c7": [
+    "A instância do provedor ",
+    ["instance"],
+    " está desativada para este projeto."
+  ],
+  "88ff7d37cd608cf9": ["A instância do provedor ", ["instance"], " está indisponível."],
+  "1bb128ccc8120dac": ["A instância do provedor ", ["instance"], " não está instalada."],
+
+  "1c46f874eac01568": ["A instância do provedor ", ["instance"], " tem o status ", ["status"], "."],
+  "9e850fdadd06059f": ["A instância do provedor ", ["instance"], " não está autenticada."],
+
+  "40c823b78cca5db8": [
+    "O modelo ",
+    ["model"],
+    " não é oferecido pelo provedor ",
+    ["instance"],
+    "."
+  ],
+  "4e400b9484c18c11": "Nenhum provedor com modelos anunciados está disponível. Configure um provedor ou fixe um modelo no perfil.",
+  "aec5d70ff75f49c3": "Nenhum provedor disponível oferece um modelo DeepSeek. Configure um modelo DeepSeek ou fixe um no perfil.",
+  "8cbabe4be40687f9": "O modelo selecionado não oferece um controle de raciocínio; o padrão do backend é usado.",
+
+  "cfbc9817c254ff41": [
+    "O controle de raciocínio ",
+    ["option"],
+    " não tem opções selecionáveis; o padrão do backend é usado."
+  ],
+  "4a7330a2ea26d622": "O modelo selecionado não anuncia descritores de opções; a preferência de raciocínio não foi aplicada.",
+
+  "3c26dd755c31c095": ["A opção ", ["option"], " controla o modo do próprio agente e foi omitida."],
+
+  "c25f58fbe3f932c7": [
+    "O modelo selecionado não oferece mais a opção ",
+    ["option"],
+    "; ela foi omitida."
+  ],
+
+  "3f8a748726978364": [
+    "A opção ",
+    ["option"],
+    " não aceita ",
+    ["value"],
+    " neste modelo; foi omitida."
+  ],
+
+  "a1f1efef23f0f910": [
+    "A instância do provedor ",
+    ["instance"],
+    " não oferece o modo de execução ",
+    ["requested"],
+    "; ",
+    ["fallback"],
+    " é usado em vez disso."
+  ],
+  "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
+  "691c553fdb46fd9f": "Iniciar restantes",
+  "3e8d6c78185ffb31": "Descartar alterações não salvas?",
+  "86b7c5fc6a743f9c": "Sair sem salvar? Suas alterações serão perdidas."
 }

@@ -2,13 +2,14 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, TeamPresetId, TeamPresetMemberId } from "@t3tools/contracts";
 import { resolveTeamPresets, type TeamPresetResolution } from "@t3tools/shared/teamPresets";
 import { Link } from "@tanstack/react-router";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
-import { useEnvironmentSettings } from "~/hooks/useSettings";
-import { withKnownWorkspaceModels } from "~/lib/executionProfileProviders";
-import { useEnvironmentProviders } from "~/state/environments";
-import { EMPTY_SERVER_PROVIDERS } from "~/state/server";
+import { runtimeModeDenial } from "~/components/chat/runtimeModeConfig";
+import {
+  firstExecutionProfileDiagnosticText,
+  firstTeamPresetDiagnosticText,
+} from "~/components/executionProfileDiagnostics";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -20,9 +21,18 @@ import {
 } from "~/components/ui/select";
 import { Spinner } from "~/components/ui/spinner";
 import { Textarea } from "~/components/ui/textarea";
+import { useEnvironmentSettings } from "~/hooks/useSettings";
+import { withKnownWorkspaceModels } from "~/lib/executionProfileProviders";
+import { useEnvironmentProviders } from "~/state/environments";
+import { useManagedPolicy } from "~/state/managedPolicy";
+import { EMPTY_SERVER_PROVIDERS } from "~/state/server";
 import { useTeamPresetLaunch } from "./useTeamPresetLaunch";
 
-function statusSummary(resolution: TeamPresetResolution, gt: ReturnType<typeof useGT>): string {
+function statusSummary(
+  resolution: TeamPresetResolution,
+  gt: ReturnType<typeof useGT>,
+  messages: ReturnType<typeof useMessages>,
+): string {
   if (resolution.status === "ready") {
     return resolution.readyMemberCount === 1
       ? gt`1 teammate ready`
@@ -31,7 +41,9 @@ function statusSummary(resolution: TeamPresetResolution, gt: ReturnType<typeof u
   if (resolution.status === "partial") {
     return gt`${{ ready: resolution.readyMemberCount }} of ${{ total: resolution.members.length }} teammates ready`;
   }
-  return gt`No teammate can run`;
+  return (
+    firstTeamPresetDiagnosticText(resolution.reasonDiagnostics, messages) ?? gt`No teammate can run`
+  );
 }
 
 function StatusBadge({ status }: { readonly status: TeamPresetResolution["status"] }) {
@@ -57,23 +69,20 @@ export function TeamPresetLaunchCard(props: {
   readonly baseBranch: string | null;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const settings = useEnvironmentSettings(props.environmentId);
   const providers = withKnownWorkspaceModels(
     useEnvironmentProviders().get(props.environmentId) ?? EMPTY_SERVER_PROVIDERS,
   );
+  const managedPolicy = useManagedPolicy(props.environmentId);
   const [selectedPresetId, setSelectedPresetId] = useState<TeamPresetId | null>(null);
   const [prompt, setPrompt] = useState("");
   const [launching, setLaunching] = useState(false);
   const [launchProgress, setLaunchProgress] = useState<{
     readonly presetId: TeamPresetId;
     readonly startedMemberIds: ReadonlyArray<TeamPresetMemberId>;
+    readonly baseBranch: string | null;
   } | null>(null);
-  const launchTeam = useTeamPresetLaunch({
-    environmentId: props.environmentId,
-    project: props.project,
-    baseBranch: props.baseBranch,
-    startFromOrigin: settings.newWorktreesStartFromOrigin,
-  });
   const resolutions = resolveTeamPresets({
     presets: settings.teamPresets,
     profiles: settings.executionProfiles,
@@ -87,20 +96,40 @@ export function TeamPresetLaunchCard(props: {
     resolutions.find((resolution) => resolution.status === "ready") ??
     resolutions[0] ??
     null;
-  const startedMemberIds = (
+  const priorProgress =
     launchProgress !== null && launchProgress.presetId === selectedResolution?.preset.id
-      ? launchProgress.startedMemberIds
-      : []
-  ).filter(
+      ? launchProgress
+      : null;
+  const startedMemberIds = (priorProgress?.startedMemberIds ?? []).filter(
     (memberId) =>
       selectedResolution?.members.some((member) => member.member.id === memberId) === true,
   );
+  const effectiveBaseBranch = priorProgress === null ? props.baseBranch : priorProgress.baseBranch;
+  const launchTeam = useTeamPresetLaunch({
+    environmentId: props.environmentId,
+    project: props.project,
+    baseBranch: effectiveBaseBranch,
+    startFromOrigin: settings.newWorktreesStartFromOrigin,
+  });
   const pendingMemberCount =
     selectedResolution === null ? 0 : selectedResolution.members.length - startedMemberIds.length;
+  const pendingPolicyDenials =
+    selectedResolution?.members.map((member) =>
+      startedMemberIds.includes(member.member.id) || member.status !== "ready"
+        ? undefined
+        : runtimeModeDenial(managedPolicy, member.runtimeMode, messages),
+    ) ?? [];
+  const firstPendingPolicyDenial =
+    pendingPolicyDenials.find((denial) => denial !== undefined) ?? null;
+  const displayStatus =
+    selectedResolution?.status === "ready" && firstPendingPolicyDenial !== null
+      ? "unavailable"
+      : selectedResolution?.status;
   const canLaunch =
     !launching &&
     selectedResolution !== null &&
     selectedResolution.status === "ready" &&
+    firstPendingPolicyDenial === null &&
     prompt.trim().length > 0 &&
     pendingMemberCount > 0;
 
@@ -123,6 +152,7 @@ export function TeamPresetLaunchCard(props: {
         setLaunchProgress({
           presetId: selectedResolution.preset.id,
           startedMemberIds: nextStarted,
+          baseBranch: effectiveBaseBranch,
         });
       }
     } finally {
@@ -182,7 +212,6 @@ export function TeamPresetLaunchCard(props: {
           onValueChange={(value) => {
             if (value !== null) {
               setSelectedPresetId(value as TeamPresetId);
-              setLaunchProgress(null);
             }
           }}
         >
@@ -206,32 +235,61 @@ export function TeamPresetLaunchCard(props: {
         {selectedResolution ? (
           <div className="rounded-md border border-border/70 bg-background/60 px-2.5 py-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <StatusBadge status={selectedResolution.status} />
+              <StatusBadge status={displayStatus ?? "unavailable"} />
               <span className="text-2xs text-muted-foreground">
-                {statusSummary(selectedResolution, gt)}
+                {displayStatus === "unavailable" && firstPendingPolicyDenial !== null
+                  ? firstPendingPolicyDenial
+                  : statusSummary(selectedResolution, gt, messages)}
               </span>
             </div>
             <ul className="mt-1.5 flex list-none flex-col gap-1 p-0">
-              {selectedResolution.members.map((member) => (
-                <li
-                  key={member.member.id}
-                  className="flex min-w-0 items-baseline justify-between gap-2 text-2xs"
-                >
-                  <span className="truncate font-medium text-foreground">{member.member.name}</span>
-                  <span className="truncate text-right text-muted-foreground">
-                    {member.status === "ready" && member.model
-                      ? member.model.name
-                      : (member.reasons[0] ?? gt`Unavailable`)}
-                  </span>
-                </li>
-              ))}
+              {selectedResolution.members.map((member, index) => {
+                const started = startedMemberIds.includes(member.member.id);
+                const memberPolicyDenial = pendingPolicyDenials[index];
+                return (
+                  <li
+                    key={member.member.id}
+                    className="flex min-w-0 items-baseline justify-between gap-2 text-2xs"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <span className="truncate font-medium text-foreground">
+                        {member.member.name}
+                      </span>
+                      {started ? (
+                        <Badge variant="success" size="sm">
+                          <T>Started</T>
+                        </Badge>
+                      ) : null}
+                    </span>
+                    <span
+                      className={
+                        memberPolicyDenial === undefined
+                          ? "truncate text-right text-muted-foreground"
+                          : "truncate text-right text-warning-foreground"
+                      }
+                    >
+                      {memberPolicyDenial ??
+                        (member.status === "ready" && member.model
+                          ? member.model.name
+                          : (firstExecutionProfileDiagnosticText(
+                              member.reasonDiagnostics,
+                              messages,
+                            ) ??
+                            member.reasons[0] ??
+                            gt`Unavailable`))}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ) : null}
 
         {selectedResolution?.status !== "ready" && selectedResolution ? (
           <p className="text-2xs text-muted-foreground">
-            {selectedResolution.reasons[0] ?? <T>All teammates must be ready before launching.</T>}
+            {firstTeamPresetDiagnosticText(selectedResolution.reasonDiagnostics, messages) ?? (
+              <T>All teammates must be ready before launching.</T>
+            )}
           </p>
         ) : null}
 
@@ -248,7 +306,7 @@ export function TeamPresetLaunchCard(props: {
         <div className="flex items-center justify-end">
           <Button size="xs" disabled={!canLaunch} onClick={() => void startLaunch()}>
             {launching ? <Spinner size="xs" aria-hidden="true" /> : null}
-            <T>Launch team</T>
+            {startedMemberIds.length > 0 ? <T>Launch remaining</T> : <T>Launch team</T>}
           </Button>
         </div>
       </div>

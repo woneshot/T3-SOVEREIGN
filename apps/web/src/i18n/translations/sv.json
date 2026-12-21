@@ -23873,5 +23873,69 @@
   "4e15e440ba9dc3f5": "Repon",
   "2bd1115338731b8e": "Vissa repon kontrollerades inte.",
   "7de6cc7b1fe0d9e6": "Trådar",
-  "df61d75353597d65": "Koordinering"
+  "df61d75353597d65": "Koordinering",
+  "b9737b4ab6117d87": ["Exekveringsprofilen ", ["profile"], " hittades inte i den här miljön."],
+
+  "7b84c7f833fdb9a6": [
+    "Leverantörsinstansen ",
+    ["instance"],
+    " är inte registrerad i den här miljön."
+  ],
+
+  "5cce70362e4559c7": [
+    "Leverantörsinstansen ",
+    ["instance"],
+    " är inaktiverad för det här projektet."
+  ],
+  "88ff7d37cd608cf9": ["Leverantörsinstansen ", ["instance"], " är inte tillgänglig."],
+  "1bb128ccc8120dac": ["Leverantörsinstansen ", ["instance"], " är inte installerad."],
+  "1c46f874eac01568": ["Leverantörsinstansen ", ["instance"], " har statusen ", ["status"], "."],
+  "9e850fdadd06059f": ["Leverantörsinstansen ", ["instance"], " är inte autentiserad."],
+
+  "40c823b78cca5db8": [
+    "Modellen ",
+    ["model"],
+    " annonseras inte av leverantören ",
+    ["instance"],
+    "."
+  ],
+  "4e400b9484c18c11": "Ingen leverantör med annonserade modeller är tillgänglig. Konfigurera en leverantör eller fäst en modell i profilen.",
+  "aec5d70ff75f49c3": "Ingen tillgänglig leverantör annonserar en DeepSeek-modell. Konfigurera en DeepSeek-modell eller fäst en i profilen.",
+  "8cbabe4be40687f9": "Den valda modellen annonserar ingen resonemangsinställning; backendens standardvärde används.",
+
+  "cfbc9817c254ff41": [
+    "Resonemangsinställningen ",
+    ["option"],
+    " har inga valbara alternativ; backendens standardvärde används."
+  ],
+  "4a7330a2ea26d622": "Den valda modellen annonserar inga alternativbeskrivningar; resonemangspreferensen tillämpades inte.",
+  "3c26dd755c31c095": ["Alternativet ", ["option"], " styr agentens eget läge och utelämnades."],
+
+  "c25f58fbe3f932c7": [
+    "Den valda modellen annonserar inte längre alternativet ",
+    ["option"],
+    "; det utelämnades."
+  ],
+
+  "3f8a748726978364": [
+    "Alternativet ",
+    ["option"],
+    " accepterar inte ",
+    ["value"],
+    " på den här modellen; det utelämnades."
+  ],
+
+  "a1f1efef23f0f910": [
+    "Leverantörsinstansen ",
+    ["instance"],
+    " erbjuder inte körläget ",
+    ["requested"],
+    "; ",
+    ["fallback"],
+    " används i stället."
+  ],
+  "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
+  "691c553fdb46fd9f": "Starta återstående",
+  "3e8d6c78185ffb31": "Kasta osparade ändringar?",
+  "86b7c5fc6a743f9c": "Lämna utan att spara? Dina ändringar går förlorade."
 }

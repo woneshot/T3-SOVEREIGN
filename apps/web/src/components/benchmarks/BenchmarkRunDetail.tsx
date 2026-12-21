@@ -7,6 +7,7 @@ import type {
   BenchmarkRunDetail,
   BenchmarkThreadResult,
   EnvironmentId,
+  ExecutionProfileId,
 } from "@t3tools/contracts";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
@@ -241,13 +242,14 @@ function AttemptReviewControls(props: {
 function ThreadResultCard(props: {
   readonly environmentId: EnvironmentId;
   readonly thread: BenchmarkThreadResult;
+  readonly profileName: string | null;
 }) {
   const gt = useGT();
   const messages = useMessages();
   const locale = useFormattingLocale();
   const { thread } = props;
   const resultRoute = buildThreadRouteParams(scopeThreadRef(props.environmentId, thread.threadId));
-  const name = thread.memberName ?? thread.executionProfileId;
+  const name = thread.memberName ?? props.profileName ?? thread.executionProfileId;
   const tokenInput = thread.inputTokens === null ? "-" : formatTokens(thread.inputTokens, locale);
   const tokenOutput =
     thread.outputTokens === null ? "-" : formatTokens(thread.outputTokens, locale);
@@ -344,6 +346,7 @@ function ThreadResultCard(props: {
 function AttemptCard(props: {
   readonly environmentId: EnvironmentId;
   readonly attempt: BenchmarkAttempt;
+  readonly profileNames: ReadonlyMap<ExecutionProfileId, string> | null;
   readonly runTerminal: boolean;
   readonly canOperate: boolean;
   readonly taskType: "command" | "manual";
@@ -423,6 +426,7 @@ function AttemptCard(props: {
                   key={thread.threadId}
                   environmentId={props.environmentId}
                   thread={thread}
+                  profileName={props.profileNames?.get(thread.executionProfileId) ?? null}
                 />
               ))
             )}
@@ -474,6 +478,15 @@ export function BenchmarkRunDetailView(props: {
   const terminal = isTerminalBenchmarkRunStatus(run.run.status);
   const metrics = aggregateAttemptMetrics(run.attempts);
   const taskTypeById = new Map(run.tasks.map((task) => [task.id, task.verification.type]));
+  const profileNamesByVariant = new Map(
+    run.variants.map(
+      (variant) =>
+        [
+          variant.id,
+          new Map(variant.members.map((member) => [member.executionProfileId, member.profileName])),
+        ] as const,
+    ),
+  );
   const cancel = async () => {
     if (cancelling) return;
     setCancelling(true);
@@ -645,6 +658,7 @@ export function BenchmarkRunDetailView(props: {
               key={attempt.id}
               environmentId={props.environmentId}
               attempt={attempt}
+              profileNames={profileNamesByVariant.get(attempt.variantId) ?? null}
               runTerminal={terminal}
               canOperate={props.canOperate}
               taskType={taskTypeById.get(attempt.taskId) ?? "manual"}

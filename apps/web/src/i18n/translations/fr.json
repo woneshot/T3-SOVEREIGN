@@ -24145,5 +24145,86 @@
   "4e15e440ba9dc3f5": "Dépôts",
   "2bd1115338731b8e": "Certains dépôts n’ont pas été vérifiés.",
   "7de6cc7b1fe0d9e6": "Conversations",
-  "df61d75353597d65": "Coordination"
+  "df61d75353597d65": "Coordination",
+
+  "b9737b4ab6117d87": [
+    "Le profil d’exécution ",
+    ["profile"],
+    " est introuvable dans cet environnement."
+  ],
+
+  "7b84c7f833fdb9a6": [
+    "L’instance de fournisseur ",
+    ["instance"],
+    " n’est pas enregistrée dans cet environnement."
+  ],
+
+  "5cce70362e4559c7": [
+    "L’instance de fournisseur ",
+    ["instance"],
+    " est désactivée pour ce projet."
+  ],
+  "88ff7d37cd608cf9": ["L’instance de fournisseur ", ["instance"], " n’est pas disponible."],
+  "1bb128ccc8120dac": ["L’instance de fournisseur ", ["instance"], " n’est pas installée."],
+
+  "1c46f874eac01568": [
+    "L’instance de fournisseur ",
+    ["instance"],
+    " a le statut ",
+    ["status"],
+    "."
+  ],
+  "9e850fdadd06059f": ["L’instance de fournisseur ", ["instance"], " n’est pas authentifiée."],
+
+  "40c823b78cca5db8": [
+    "Le modèle ",
+    ["model"],
+    " n’est pas proposé par le fournisseur ",
+    ["instance"],
+    "."
+  ],
+  "4e400b9484c18c11": "Aucun fournisseur avec des modèles annoncés n’est disponible. Configurez un fournisseur ou fixez un modèle dans le profil.",
+  "aec5d70ff75f49c3": "Aucun fournisseur disponible ne propose de modèle DeepSeek. Configurez un modèle DeepSeek ou fixez-en un dans le profil.",
+  "8cbabe4be40687f9": "Le modèle sélectionné ne propose pas de contrôle de raisonnement ; la valeur par défaut du backend est utilisée.",
+
+  "cfbc9817c254ff41": [
+    "Le contrôle de raisonnement ",
+    ["option"],
+    " n’a aucune option sélectionnable ; la valeur par défaut du backend est utilisée."
+  ],
+  "4a7330a2ea26d622": "Le modèle sélectionné n’annonce pas de descripteurs d’options ; la préférence de raisonnement n’a pas été appliquée.",
+
+  "3c26dd755c31c095": [
+    "L’option ",
+    ["option"],
+    " contrôle le mode propre de l’agent et a été omise."
+  ],
+
+  "c25f58fbe3f932c7": [
+    "Le modèle sélectionné ne propose plus l’option ",
+    ["option"],
+    " ; elle a été omise."
+  ],
+
+  "3f8a748726978364": [
+    "L’option ",
+    ["option"],
+    " n’accepte pas ",
+    ["value"],
+    " sur ce modèle ; elle a été omise."
+  ],
+
+  "a1f1efef23f0f910": [
+    "L’instance de fournisseur ",
+    ["instance"],
+    " ne propose pas le mode d’exécution ",
+    ["requested"],
+    " ; ",
+    ["fallback"],
+    " est utilisé à la place."
+  ],
+  "7873b02e1f0ee6df": [["member"], " : ", ["message"]],
+  "691c553fdb46fd9f": "Lancer les restants",
+  "3e8d6c78185ffb31": "Abandonner les modifications non enregistrées ?",
+  "86b7c5fc6a743f9c": "Quitter sans enregistrer ? Vos modifications seront perdues."
 }

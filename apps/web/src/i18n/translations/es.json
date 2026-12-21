@@ -24036,5 +24036,75 @@
   "4e15e440ba9dc3f5": "Repositorios",
   "2bd1115338731b8e": "No se comprobaron algunos repositorios.",
   "7de6cc7b1fe0d9e6": "Hilos",
-  "df61d75353597d65": "Coordinación"
+  "df61d75353597d65": "Coordinación",
+
+  "b9737b4ab6117d87": ["El perfil de ejecución ", ["profile"], " no se encontró en este entorno."],
+
+  "7b84c7f833fdb9a6": [
+    "La instancia de proveedor ",
+    ["instance"],
+    " no está registrada en este entorno."
+  ],
+
+  "5cce70362e4559c7": [
+    "La instancia de proveedor ",
+    ["instance"],
+    " está deshabilitada para este proyecto."
+  ],
+  "88ff7d37cd608cf9": ["La instancia de proveedor ", ["instance"], " no está disponible."],
+  "1bb128ccc8120dac": ["La instancia de proveedor ", ["instance"], " no está instalada."],
+
+  "1c46f874eac01568": [
+    "La instancia de proveedor ",
+    ["instance"],
+    " tiene el estado ",
+    ["status"],
+    "."
+  ],
+  "9e850fdadd06059f": ["La instancia de proveedor ", ["instance"], " no está autenticada."],
+  "40c823b78cca5db8": ["El modelo ", ["model"], " no lo ofrece el proveedor ", ["instance"], "."],
+  "4e400b9484c18c11": "No hay ningún proveedor con modelos anunciados disponible. Configura un proveedor o fija un modelo en el perfil.",
+  "aec5d70ff75f49c3": "Ningún proveedor disponible ofrece un modelo DeepSeek. Configura un modelo DeepSeek o fija uno en el perfil.",
+  "8cbabe4be40687f9": "El modelo seleccionado no ofrece un control de razonamiento; se usa el valor predeterminado del backend.",
+
+  "cfbc9817c254ff41": [
+    "El control de razonamiento ",
+    ["option"],
+    " no tiene opciones seleccionables; se usa el valor predeterminado del backend."
+  ],
+  "4a7330a2ea26d622": "El modelo seleccionado no anuncia descriptores de opciones; no se aplicó la preferencia de razonamiento.",
+
+  "3c26dd755c31c095": [
+    "La opción ",
+    ["option"],
+    " controla el modo propio del agente y se omitió."
+  ],
+
+  "c25f58fbe3f932c7": [
+    "El modelo seleccionado ya no ofrece la opción ",
+    ["option"],
+    "; se omitió."
+  ],
+
+  "3f8a748726978364": [
+    "La opción ",
+    ["option"],
+    " no acepta ",
+    ["value"],
+    " en este modelo; se omitió."
+  ],
+
+  "a1f1efef23f0f910": [
+    "La instancia de proveedor ",
+    ["instance"],
+    " no ofrece el modo de ejecución ",
+    ["requested"],
+    "; en su lugar se usa ",
+    ["fallback"],
+    "."
+  ],
+  "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
+  "691c553fdb46fd9f": "Iniciar restantes",
+  "3e8d6c78185ffb31": "¿Descartar los cambios sin guardar?",
+  "86b7c5fc6a743f9c": "¿Salir sin guardar? Se perderán los cambios."
 }

@@ -122,6 +122,14 @@ describe("execution profile resolution", () => {
     expect(resolution.status).toBe("ready");
     expect(resolution.runtimeMode).toBe("auto");
     expect(resolution.runtimeModeAdjusted).toBe(true);
+    expect(resolution.warningDiagnostics).toEqual([
+      {
+        code: "runtime_mode_adjusted",
+        instanceId: "deepseek-acp",
+        requested: "full-access",
+        fallback: "auto",
+      },
+    ]);
     expect(resolution.warnings.join(" ")).toContain("runtime mode full-access");
   });
 
@@ -147,6 +155,7 @@ describe("execution profile resolution", () => {
     expect(resolution.status).toBe("ready");
     expect(resolution.modelSelection?.options).toBeUndefined();
     expect(resolution.reasoning.value).toBeNull();
+    expect(resolution.warningDiagnostics).toEqual([{ code: "option_descriptors_missing" }]);
     expect(resolution.warnings.join(" ")).toContain("does not advertise option descriptors");
   });
 
@@ -203,6 +212,9 @@ describe("execution profile resolution", () => {
 
     expect(resolution.modelSelection?.options).toBeUndefined();
     expect(resolution.reasoning.value).toBeNull();
+    expect(resolution.warningDiagnostics).toEqual([
+      { code: "reasoning_control_empty", optionId: "effort" },
+    ]);
     expect(resolution.warnings.join(" ")).toContain("no selectable choices");
   });
 
@@ -217,6 +229,13 @@ describe("execution profile resolution", () => {
     });
 
     expect(resolution.status).toBe("unavailable");
+    expect(resolution.reasonDiagnostics).toEqual([
+      {
+        code: "model_not_advertised",
+        instanceId: "deepseek-acp",
+        model: "vendor/retired",
+      },
+    ]);
     expect(resolution.reasons.join(" ")).toContain("vendor/retired");
     expect(resolution.modelSelection).toBeNull();
   });

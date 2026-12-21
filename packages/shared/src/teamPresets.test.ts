@@ -157,6 +157,20 @@ describe("team preset resolution", () => {
       "Broken teammate: Execution profile retired was not found in this environment.",
       "Pinned teammate: Model vendor/retired is not advertised by provider deepseek-acp.",
     ]);
+    expect(resolution.reasonDiagnostics).toEqual([
+      {
+        memberName: "Broken teammate",
+        diagnostic: { code: "execution_profile_missing", profileId: "retired" },
+      },
+      {
+        memberName: "Pinned teammate",
+        diagnostic: {
+          code: "model_not_advertised",
+          instanceId: "deepseek-acp",
+          model: "vendor/retired",
+        },
+      },
+    ]);
   });
 
   it("is unavailable when no member can resolve", () => {

@@ -25680,5 +25680,66 @@
   "4e15e440ba9dc3f5": "Repozytoria",
   "2bd1115338731b8e": "Nie sprawdzono niektórych repozytoriów.",
   "7de6cc7b1fe0d9e6": "Wątki",
-  "df61d75353597d65": "Koordynacja"
+  "df61d75353597d65": "Koordynacja",
+  "b9737b4ab6117d87": ["Nie znaleziono profilu wykonania ", ["profile"], " w tym środowisku."],
+
+  "7b84c7f833fdb9a6": [
+    "Instancja dostawcy ",
+    ["instance"],
+    " nie jest zarejestrowana w tym środowisku."
+  ],
+
+  "5cce70362e4559c7": ["Instancja dostawcy ", ["instance"], " jest wyłączona dla tego projektu."],
+  "88ff7d37cd608cf9": ["Instancja dostawcy ", ["instance"], " jest niedostępna."],
+  "1bb128ccc8120dac": ["Instancja dostawcy ", ["instance"], " nie jest zainstalowana."],
+  "1c46f874eac01568": ["Instancja dostawcy ", ["instance"], " ma status ", ["status"], "."],
+  "9e850fdadd06059f": ["Instancja dostawcy ", ["instance"], " nie jest uwierzytelniona."],
+
+  "40c823b78cca5db8": [
+    "Model ",
+    ["model"],
+    " nie jest udostępniany przez dostawcę ",
+    ["instance"],
+    "."
+  ],
+  "4e400b9484c18c11": "Brak dostępnego dostawcy z udostępnionymi modelami. Skonfiguruj dostawcę lub przypnij model w profilu.",
+  "aec5d70ff75f49c3": "Żaden dostępny dostawca nie udostępnia modelu DeepSeek. Skonfiguruj model DeepSeek lub przypnij go w profilu.",
+  "8cbabe4be40687f9": "Wybrany model nie udostępnia kontroli rozumowania; używana jest wartość domyślna backendu.",
+
+  "cfbc9817c254ff41": [
+    "Kontrola rozumowania ",
+    ["option"],
+    " nie ma wybieralnych opcji; używana jest wartość domyślna backendu."
+  ],
+  "4a7330a2ea26d622": "Wybrany model nie udostępnia opisów opcji; preferencja rozumowania nie została zastosowana.",
+
+  "3c26dd755c31c095": ["Opcja ", ["option"], " kontroluje tryb samego agenta i została pominięta."],
+
+  "c25f58fbe3f932c7": [
+    "Wybrany model nie udostępnia już opcji ",
+    ["option"],
+    "; została pominięta."
+  ],
+
+  "3f8a748726978364": [
+    "Opcja ",
+    ["option"],
+    " nie akceptuje wartości ",
+    ["value"],
+    " w tym modelu; została pominięta."
+  ],
+
+  "a1f1efef23f0f910": [
+    "Instancja dostawcy ",
+    ["instance"],
+    " nie oferuje trybu uruchamiania ",
+    ["requested"],
+    "; zamiast tego używany jest ",
+    ["fallback"],
+    "."
+  ],
+  "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
+  "691c553fdb46fd9f": "Uruchom pozostałe",
+  "3e8d6c78185ffb31": "Odrzucić niezapisane zmiany?",
+  "86b7c5fc6a743f9c": "Wyjść bez zapisywania? Twoje zmiany zostaną utracone."
 }

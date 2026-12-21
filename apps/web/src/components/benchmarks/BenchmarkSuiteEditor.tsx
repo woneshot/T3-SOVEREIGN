@@ -23,9 +23,13 @@ import {
 import { resolveExecutionProfile } from "@t3tools/shared/executionProfiles";
 import { resolveTeamPreset } from "@t3tools/shared/teamPresets";
 import { CheckIcon, PlusIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
+import {
+  firstExecutionProfileDiagnosticText,
+  firstTeamPresetDiagnosticText,
+} from "~/components/executionProfileDiagnostics";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -173,6 +177,7 @@ function VariantResolution(props: {
   readonly settings: UnifiedSettings;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   if (props.variant.kind === "executionProfile") {
     const profile = props.profiles.find((candidate) => candidate.id === props.variant.targetId);
     if (profile === undefined) {
@@ -197,7 +202,8 @@ function VariantResolution(props: {
         <span className="min-w-0 truncate text-muted-foreground">
           {resolution.status === "ready" && resolution.model !== null
             ? `${resolution.provider?.displayName ?? resolution.provider?.instanceId ?? ""} · ${resolution.model.name}`
-            : (resolution.reasons[0] ?? gt`Profile is unavailable`)}
+            : (firstExecutionProfileDiagnosticText(resolution.reasonDiagnostics, messages) ??
+              gt`Profile is unavailable`)}
         </span>
       </div>
     );
@@ -241,7 +247,8 @@ function VariantResolution(props: {
       <span className="min-w-0 truncate text-muted-foreground">
         {resolution.status === "ready"
           ? gt`${{ count: resolution.readyMemberCount }} teammates ready`
-          : (resolution.reasons[0] ?? gt`No teammate can run`)}
+          : (firstTeamPresetDiagnosticText(resolution.reasonDiagnostics, messages) ??
+            gt`No teammate can run`)}
       </span>
     </div>
   );

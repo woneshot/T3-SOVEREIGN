@@ -1,4 +1,5 @@
 import {
+  clampManagedRuntimeMode,
   DEFAULT_EXECUTION_PROFILES,
   EXECUTION_PROFILE_DESCRIPTION_MAX_LENGTH,
   EXECUTION_PROFILE_INSTRUCTIONS_MAX_LENGTH,
@@ -9,6 +10,7 @@ import {
   type ExecutionProfile,
   type ExecutionProfileRole,
   type ExecutionReasoningPreference,
+  type ManagedPolicySummary,
   type ProviderInteractionMode,
   type RuntimeMode,
   type ServerProvider,
@@ -26,7 +28,12 @@ import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hook
 import { withKnownWorkspaceModels } from "../../lib/executionProfileProviders";
 import { providerInstanceEntriesFor } from "../../providerInstances";
 import { useEnvironmentProviders } from "../../state/environments";
+import { useManagedPolicy } from "../../state/managedPolicy";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
+import {
+  executionProfileDiagnosticTexts,
+  firstExecutionProfileDiagnosticText,
+} from "../executionProfileDiagnostics";
 import {
   EXECUTION_PROFILE_INTERACTION_LABELS,
   EXECUTION_PROFILE_INTERACTION_OPTIONS,
@@ -36,8 +43,9 @@ import {
   EXECUTION_PROFILE_ROLE_OPTIONS,
 } from "../executionProfileLabels";
 import {
+  resolveRuntimeModeOptions,
   runtimeModeConfig,
-  resolveRuntimeModeOption,
+  runtimeModeDenial,
   runtimeModeOptions,
 } from "../chat/runtimeModeConfig";
 import { Badge } from "../ui/badge";
@@ -52,6 +60,7 @@ import {
   SettingsSection,
   useSettingsControlLock,
 } from "./settingsLayout";
+import { confirmDiscardSettingsChanges, useUnsavedSettingsGuard } from "./useUnsavedSettingsGuard";
 
 const NO_DEFAULT_PROFILE_VALUE = "__none__";
 
@@ -114,26 +123,39 @@ function normalizedProfile(profile: ExecutionProfile): ExecutionProfile {
 }
 
 function ExecutionProfileEditor(props: {
-  profile: ExecutionProfile;
+  draft: ExecutionProfile;
+  dirty: boolean;
+  managedPolicy: ManagedPolicySummary | undefined;
   providers: ReadonlyArray<ServerProvider>;
   settings: UnifiedSettings;
   canWrite: boolean;
   affectedTeamNames: ReadonlyArray<string>;
+  onChange: (patch: Partial<ExecutionProfile>) => void;
+  onDiscard: () => void;
   onSave: (profile: ExecutionProfile) => void;
   onDelete: (profileId: ExecutionProfileId) => void;
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const [draft, setDraft] = useState<ExecutionProfile>(() => ({ ...props.profile }));
+  const draft = props.draft;
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(props.profile);
-  const canSave = props.canWrite && dirty && draft.name.trim().length > 0;
+  const runtimeModeDenied = runtimeModeDenial(props.managedPolicy, draft.runtimeMode, messages);
+  const canSave =
+    props.canWrite &&
+    props.dirty &&
+    draft.name.trim().length > 0 &&
+    runtimeModeDenied === undefined;
   const resolution = resolveExecutionProfile({
     profile: draft,
     providers: props.providers,
     settings: props.settings,
     projectId: null,
   });
+  const resolutionReasons = executionProfileDiagnosticTexts(resolution.reasonDiagnostics, messages);
+  const resolutionWarnings = executionProfileDiagnosticTexts(
+    resolution.warningDiagnostics,
+    messages,
+  );
   const entries = providerInstanceEntriesFor(props.providers, props.settings, null);
   const selectableEntries = entries.filter((entry) => entry.enabled && entry.models.length > 0);
   const currentInstanceId = draft.modelSelection?.instanceId ?? selectableEntries[0]?.instanceId;
@@ -141,12 +163,14 @@ function ExecutionProfileEditor(props: {
   const models = currentEntry?.models ?? [];
   const currentModelSlug = draft.modelSelection?.model ?? models[0]?.slug ?? "";
   const autoModel = draft.modelSelection === null;
-  const runtimeOptions = runtimeModeOptions.map((mode) => resolveRuntimeModeOption(mode, messages));
+  const runtimeOptions = resolveRuntimeModeOptions(
+    runtimeModeOptions,
+    props.managedPolicy,
+    messages,
+  );
   const selectedRuntime = runtimeOptions.find((option) => option.mode === draft.runtimeMode);
 
-  const updateDraft = (patch: Partial<ExecutionProfile>) => {
-    setDraft((current) => ({ ...current, ...patch }));
-  };
+  const updateDraft = props.onChange;
 
   const selectProvider = (instanceId: string | null) => {
     if (instanceId === null) return;
@@ -178,10 +202,10 @@ function ExecutionProfileEditor(props: {
           <Button
             size="xs"
             variant="ghost"
-            disabled={!props.canWrite || !dirty}
+            disabled={!props.canWrite || !props.dirty}
             onClick={() => {
-              setDraft({ ...props.profile });
               setConfirmDelete(false);
+              props.onDiscard();
             }}
           >
             <RotateCcwIcon aria-hidden="true" />
@@ -192,7 +216,6 @@ function ExecutionProfileEditor(props: {
             disabled={!canSave}
             onClick={() => {
               const next = normalizedProfile(draft);
-              setDraft(next);
               props.onSave(next);
             }}
           >
@@ -371,7 +394,9 @@ function ExecutionProfileEditor(props: {
       <SettingsRow
         title={gt`Permissions`}
         description={
-          selectedRuntime?.description ?? messages(runtimeModeConfig[draft.runtimeMode].description)
+          selectedRuntime?.disabledReason ??
+          selectedRuntime?.description ??
+          messages(runtimeModeConfig[draft.runtimeMode].description)
         }
         control={
           <Select
@@ -391,11 +416,30 @@ function ExecutionProfileEditor(props: {
               </SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
-              {runtimeOptions.map((option) => (
-                <SelectItem key={option.mode} value={option.mode}>
-                  {option.label}
-                </SelectItem>
-              ))}
+              {runtimeOptions.map((option) => {
+                const OptionIcon = option.icon;
+                return (
+                  <SelectItem
+                    key={option.mode}
+                    value={option.mode}
+                    disabled={option.disabledReason !== undefined}
+                    className="min-w-64"
+                  >
+                    <div className="grid gap-0.5">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <OptionIcon
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                        />
+                        {option.label}
+                      </span>
+                      <span className="text-xs leading-4 text-muted-foreground">
+                        {option.disabledReason ?? option.description}
+                      </span>
+                    </div>
+                  </SelectItem>
+                );
+              })}
             </SelectPopup>
           </Select>
         }
@@ -486,14 +530,14 @@ function ExecutionProfileEditor(props: {
             <div className="font-medium text-destructive">
               <T>Cannot resolve this profile yet</T>
             </div>
-            {resolution.reasons.map((reason) => (
+            {resolutionReasons.map((reason) => (
               <p key={reason} className="text-muted-foreground">
                 {reason}
               </p>
             ))}
           </div>
         )}
-        {resolution.warnings.map((warning) => (
+        {resolutionWarnings.map((warning) => (
           <p key={warning} className="text-muted-foreground">
             {warning}
           </p>
@@ -524,7 +568,7 @@ function ExecutionProfileEditor(props: {
                 size="xs"
                 variant="destructive"
                 disabled={!props.canWrite}
-                onClick={() => props.onDelete(props.profile.id)}
+                onClick={() => props.onDelete(draft.id)}
               >
                 <T>Delete</T>
               </Button>
@@ -549,6 +593,7 @@ function ExecutionProfileEditor(props: {
 export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId }) {
   const gt = useGT();
   const messages = useMessages();
+  const managedPolicy = useManagedPolicy(props.environmentId);
   const settings = useEnvironmentSettings(props.environmentId);
   const updateSettings = useUpdateEnvironmentSettings(props.environmentId);
   const providers = withKnownWorkspaceModels(
@@ -559,6 +604,10 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
     settingKeys: ["executionProfiles", "defaultExecutionProfileId"],
   });
   const [selectedProfileId, setSelectedProfileId] = useState<ExecutionProfileId | null>(null);
+  const [editedProfile, setEditedProfile] = useState<{
+    readonly profileId: ExecutionProfileId;
+    readonly draft: ExecutionProfile;
+  } | null>(null);
   const profiles = settings.executionProfiles;
   const defaultProfileValue =
     settings.defaultExecutionProfileId !== null &&
@@ -573,10 +622,21 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
   });
   const selectedProfile =
     profiles.find((profile) => profile.id === selectedProfileId) ?? profiles[0] ?? null;
+  const selectedDraft =
+    selectedProfile === null
+      ? null
+      : editedProfile?.profileId === selectedProfile.id
+        ? editedProfile.draft
+        : selectedProfile;
+  const selectedDirty =
+    selectedProfile !== null &&
+    selectedDraft !== null &&
+    JSON.stringify(selectedDraft) !== JSON.stringify(selectedProfile);
   const selectedResolution =
     selectedProfile === null
       ? null
       : (resolutions.find((resolution) => resolution.profile.id === selectedProfile.id) ?? null);
+  useUnsavedSettingsGuard(selectedDirty);
   const affectedTeamNames =
     selectedProfile === null
       ? []
@@ -586,7 +646,34 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
           )
           .map((preset) => preset.name);
 
+  const confirmDiscard = async () =>
+    !selectedDirty || confirmDiscardSettingsChanges(gt`Discard unsaved changes?`);
+
+  const updateSelectedProfile = (patch: Partial<ExecutionProfile>) => {
+    if (selectedProfile === null) return;
+    setEditedProfile((current) => ({
+      profileId: selectedProfile.id,
+      draft: {
+        ...(current?.profileId === selectedProfile.id ? current.draft : selectedProfile),
+        ...patch,
+      },
+    }));
+  };
+
+  const discardSelectedProfile = async () => {
+    if (!(await confirmDiscard())) return;
+    setEditedProfile(null);
+  };
+
+  const editProfile = async (profileId: ExecutionProfileId) => {
+    if (profileId === selectedProfile?.id) return;
+    if (!(await confirmDiscard())) return;
+    setSelectedProfileId(profileId);
+    setEditedProfile(null);
+  };
+
   const saveProfile = (profile: ExecutionProfile) => {
+    setEditedProfile({ profileId: profile.id, draft: profile });
     updateSettings({
       executionProfiles: profiles.map((candidate) =>
         candidate.id === profile.id ? profile : candidate,
@@ -594,8 +681,9 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
     });
   };
 
-  const addProfile = () => {
+  const addProfile = async () => {
     if (!canWrite || profiles.length >= EXECUTION_PROFILES_MAX) return;
+    if (!(await confirmDiscard())) return;
     const { id, index } = nextCustomProfile(profiles);
     const profile: ExecutionProfile = {
       id,
@@ -605,11 +693,12 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
       instructions: "",
       modelSelection: null,
       reasoningPreference: "backend-default",
-      runtimeMode: "auto",
+      runtimeMode: clampManagedRuntimeMode(managedPolicy, "auto") ?? "auto",
       interactionMode: "default",
     };
     updateSettings({ executionProfiles: [...profiles, profile] });
     setSelectedProfileId(id);
+    setEditedProfile(null);
   };
 
   const deleteProfile = (profileId: ExecutionProfileId) => {
@@ -621,14 +710,17 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
         : {}),
     });
     setSelectedProfileId(remaining[0]?.id ?? null);
+    setEditedProfile(null);
   };
 
-  const restoreDefaults = () => {
+  const restoreDefaults = async () => {
+    if (!(await confirmDiscard())) return;
     const builtInIds = new Set(DEFAULT_EXECUTION_PROFILES.map((profile) => profile.id));
     const customProfiles = profiles.filter((profile) => !builtInIds.has(profile.id));
     updateSettings({
       executionProfiles: [...DEFAULT_EXECUTION_PROFILES, ...customProfiles],
     });
+    setEditedProfile(null);
   };
 
   return (
@@ -642,7 +734,12 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
         description={gt`Reusable model, reasoning, policy, and role instructions for DeepSeek agents.`}
         headerAction={
           <div className="flex items-center gap-1.5">
-            <Button size="xs" variant="outline" disabled={!canWrite} onClick={restoreDefaults}>
+            <Button
+              size="xs"
+              variant="outline"
+              disabled={!canWrite}
+              onClick={() => void restoreDefaults()}
+            >
               <RotateCcwIcon aria-hidden="true" />
               <span className="max-sm:sr-only">
                 <T>Restore defaults</T>
@@ -651,7 +748,7 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
             <Button
               size="xs"
               disabled={!canWrite || profiles.length >= EXECUTION_PROFILES_MAX}
-              onClick={addProfile}
+              onClick={() => void addProfile()}
             >
               <PlusIcon aria-hidden="true" />
               <T>New profile</T>
@@ -708,7 +805,11 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
         ) : (
           resolutions.map((resolution) => {
             const profile = resolution.profile;
-            const ready = resolution.status === "ready";
+            const unavailableReason =
+              firstExecutionProfileDiagnosticText(resolution.reasonDiagnostics, messages) ??
+              runtimeModeDenial(managedPolicy, profile.runtimeMode, messages) ??
+              resolution.reasons[0];
+            const ready = resolution.status === "ready" && unavailableReason === undefined;
             return (
               <SettingsRow
                 key={profile.id}
@@ -719,7 +820,7 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
                 status={
                   ready && resolution.model
                     ? gt`Resolved model: ${{ model: resolution.model.name }}`
-                    : resolution.reasons[0]
+                    : unavailableReason
                 }
                 control={
                   <div className="flex items-center gap-1.5">
@@ -729,7 +830,7 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
                     <Button
                       size="xs"
                       variant={profile.id === selectedProfile?.id ? "secondary" : "outline"}
-                      onClick={() => setSelectedProfileId(profile.id)}
+                      onClick={() => void editProfile(profile.id)}
                     >
                       {profile.id === selectedProfile?.id ? <T>Editing</T> : <T>Edit</T>}
                     </Button>
@@ -741,14 +842,18 @@ export function ExecutionProfilesSettings(props: { environmentId: EnvironmentId 
         )}
       </SettingsSection>
 
-      {selectedProfile && selectedResolution ? (
+      {selectedProfile && selectedDraft && selectedResolution ? (
         <ExecutionProfileEditor
-          key={JSON.stringify(selectedProfile)}
-          profile={selectedProfile}
+          key={selectedProfile.id}
+          draft={selectedDraft}
+          dirty={selectedDirty}
+          managedPolicy={managedPolicy}
           providers={providers}
           settings={settings}
           canWrite={canWrite}
           affectedTeamNames={affectedTeamNames}
+          onChange={updateSelectedProfile}
+          onDiscard={() => void discardSelectedProfile()}
           onSave={saveProfile}
           onDelete={deleteProfile}
         />

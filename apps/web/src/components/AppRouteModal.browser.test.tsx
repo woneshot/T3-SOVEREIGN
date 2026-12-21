@@ -6,12 +6,18 @@ import "~/index.css";
 
 import { render } from "../../test/render";
 import { useCommitOnBlur } from "../hooks/useCommitOnBlur";
-import { AppRouteModal } from "./AppRouteModal";
+import { AppRouteModal, AppRouteModalClose } from "./AppRouteModal";
+import { useAppRouteModalCloseGuard } from "./appRouteModalCloseGuard";
 
 vi.mock("./chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
 
 function CommitOnBlurField({ onCommit }: { onCommit: (next: string) => void }) {
   return <input aria-label="Instructions" {...useCommitOnBlur("", onCommit)} />;
+}
+
+function GuardedModal(props: { readonly guard: () => Promise<boolean> }) {
+  useAppRouteModalCloseGuard(props.guard);
+  return <p>Guarded settings</p>;
 }
 
 describe("AppRouteModal", () => {
@@ -55,5 +61,26 @@ describe("AppRouteModal", () => {
 
     await expect.element(page.getByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
     expect(onCommit).toHaveBeenCalledWith("Keep titles short");
+  });
+
+  it("keeps the modal open when its close guard declines, then closes when it allows", async () => {
+    let allowClose = false;
+    const guard = vi.fn(async () => allowClose);
+    await using _screen = await render(
+      <AppRouteModal label="Settings">
+        <GuardedModal guard={guard} />
+        <AppRouteModalClose />
+      </AppRouteModal>,
+      { router: "/settings/general" },
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "Close" }));
+    await vi.waitFor(() => expect(guard).toHaveBeenCalledTimes(1));
+    await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeInTheDocument();
+
+    allowClose = true;
+    await userEvent.click(page.getByRole("button", { name: "Close" }));
+    await expect.element(page.getByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
+    expect(guard).toHaveBeenCalledTimes(2);
   });
 });

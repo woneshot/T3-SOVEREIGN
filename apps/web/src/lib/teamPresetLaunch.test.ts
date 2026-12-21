@@ -31,6 +31,8 @@ const resolution = (status: TeamPresetResolution["status"]): TeamPresetResolutio
   unavailableMemberCount: 0,
   reasons: [],
   warnings: [],
+  reasonDiagnostics: [],
+  warningDiagnostics: [],
   members: [
     {
       member: preset.members[0]!,
@@ -38,6 +40,8 @@ const resolution = (status: TeamPresetResolution["status"]): TeamPresetResolutio
       status: "ready",
       reasons: [],
       warnings: [],
+      reasonDiagnostics: [],
+      warningDiagnostics: [],
       modelSelection: {
         instanceId: ProviderInstanceId.make("deepseek"),
         model: "vendor/chat",

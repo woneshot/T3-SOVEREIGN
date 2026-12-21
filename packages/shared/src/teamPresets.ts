@@ -16,8 +16,10 @@ import {
 } from "@t3tools/contracts";
 
 import {
+  executionProfileDiagnosticMessage,
   isNativeSlashCommandPrompt,
   resolveExecutionProfile,
+  type ExecutionProfileDiagnostic,
   type ExecutionProfileReasoningResolution,
 } from "./executionProfiles.ts";
 import { truncate } from "./String.ts";
@@ -31,6 +33,8 @@ export interface TeamPresetMemberResolution {
   readonly status: "ready" | "unavailable";
   readonly reasons: ReadonlyArray<string>;
   readonly warnings: ReadonlyArray<string>;
+  readonly reasonDiagnostics: ReadonlyArray<ExecutionProfileDiagnostic>;
+  readonly warningDiagnostics: ReadonlyArray<ExecutionProfileDiagnostic>;
   readonly modelSelection: ModelSelection | null;
   readonly provider: ServerProvider | null;
   readonly model: ServerProviderModel | null;
@@ -38,6 +42,11 @@ export interface TeamPresetMemberResolution {
   readonly runtimeMode: RuntimeMode;
   readonly runtimeModeAdjusted: boolean;
   readonly interactionMode: ProviderInteractionMode;
+}
+
+export interface TeamPresetDiagnostic {
+  readonly memberName: string;
+  readonly diagnostic: ExecutionProfileDiagnostic;
 }
 
 export interface TeamPresetResolution {
@@ -48,6 +57,8 @@ export interface TeamPresetResolution {
   readonly unavailableMemberCount: number;
   readonly reasons: ReadonlyArray<string>;
   readonly warnings: ReadonlyArray<string>;
+  readonly reasonDiagnostics: ReadonlyArray<TeamPresetDiagnostic>;
+  readonly warningDiagnostics: ReadonlyArray<TeamPresetDiagnostic>;
 }
 
 export interface ResolveTeamPresetInput {
@@ -69,8 +80,15 @@ function resolveMember(
       member,
       profile: null,
       status: "unavailable",
-      reasons: [`Execution profile ${member.profileId} was not found in this environment.`],
+      reasons: [
+        executionProfileDiagnosticMessage({
+          code: "execution_profile_missing",
+          profileId: member.profileId,
+        }),
+      ],
       warnings: [],
+      reasonDiagnostics: [{ code: "execution_profile_missing", profileId: member.profileId }],
+      warningDiagnostics: [],
       modelSelection: null,
       provider: null,
       model: null,
@@ -93,6 +111,8 @@ function resolveMember(
     status: resolution.status,
     reasons: resolution.reasons,
     warnings: resolution.warnings,
+    reasonDiagnostics: resolution.reasonDiagnostics,
+    warningDiagnostics: resolution.warningDiagnostics,
     modelSelection: resolution.modelSelection,
     provider: resolution.provider,
     model: resolution.model,
@@ -115,14 +135,28 @@ export function resolveTeamPreset(input: ResolveTeamPresetInput): TeamPresetReso
   const unavailableMemberCount = members.length - readyMemberCount;
   const reasons: Array<string> = [];
   const warnings: Array<string> = [];
+  const reasonDiagnostics: Array<TeamPresetDiagnostic> = [];
+  const warningDiagnostics: Array<TeamPresetDiagnostic> = [];
   const seenReasons = new Set<string>();
   const seenWarnings = new Set<string>();
   for (const member of members) {
-    for (const reason of member.reasons) {
-      appendUnique(reasons, seenReasons, `${member.member.name}: ${reason}`);
+    for (const [index, reason] of member.reasons.entries()) {
+      const prefixed = `${member.member.name}: ${reason}`;
+      if (seenReasons.has(prefixed)) continue;
+      appendUnique(reasons, seenReasons, prefixed);
+      const diagnostic = member.reasonDiagnostics[index];
+      if (diagnostic !== undefined) {
+        reasonDiagnostics.push({ memberName: member.member.name, diagnostic });
+      }
     }
-    for (const warning of member.warnings) {
-      appendUnique(warnings, seenWarnings, `${member.member.name}: ${warning}`);
+    for (const [index, warning] of member.warnings.entries()) {
+      const prefixed = `${member.member.name}: ${warning}`;
+      if (seenWarnings.has(prefixed)) continue;
+      appendUnique(warnings, seenWarnings, prefixed);
+      const diagnostic = member.warningDiagnostics[index];
+      if (diagnostic !== undefined) {
+        warningDiagnostics.push({ memberName: member.member.name, diagnostic });
+      }
     }
   }
   return {
@@ -138,6 +172,8 @@ export function resolveTeamPreset(input: ResolveTeamPresetInput): TeamPresetReso
     unavailableMemberCount,
     reasons,
     warnings,
+    reasonDiagnostics,
+    warningDiagnostics,
   };
 }
 

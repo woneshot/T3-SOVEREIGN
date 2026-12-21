@@ -361,7 +361,6 @@ export function AgentsPage() {
           </>
         ) : (
           <InspectorWindows
-            key={threadKeyOf(selectedThread)}
             thread={selectedThread}
             projects={activeProjects}
             onNewSession={(project) =>
@@ -827,6 +826,7 @@ function InspectorWindows({ thread, projects, onNewSession }: InspectorWindowsPr
             </h3>
             {selectedProject ? (
               <TeamPresetLaunchCard
+                key={`${thread.environmentId}:${selectedProject.id}`}
                 environmentId={thread.environmentId}
                 project={selectedProject}
                 baseBranch={thread.branch}

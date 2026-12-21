@@ -23732,5 +23732,57 @@
   "4e15e440ba9dc3f5": "Repositories",
   "2bd1115338731b8e": "Some repositories were not checked.",
   "7de6cc7b1fe0d9e6": "Threads",
-  "df61d75353597d65": "Coordination"
+  "df61d75353597d65": "Coordination",
+  "b9737b4ab6117d87": ["Execution profile ", ["profile"], " was not found in this environment."],
+
+  "7b84c7f833fdb9a6": [
+    "Provider instance ",
+    ["instance"],
+    " is not registered in this environment."
+  ],
+  "5cce70362e4559c7": ["Provider instance ", ["instance"], " is disabled for this project."],
+  "88ff7d37cd608cf9": ["Provider instance ", ["instance"], " is unavailable."],
+  "1bb128ccc8120dac": ["Provider instance ", ["instance"], " is not installed."],
+  "1c46f874eac01568": ["Provider instance ", ["instance"], " has status ", ["status"], "."],
+  "9e850fdadd06059f": ["Provider instance ", ["instance"], " is not authenticated."],
+  "40c823b78cca5db8": ["Model ", ["model"], " is not advertised by provider ", ["instance"], "."],
+  "4e400b9484c18c11": "No provider with advertised models is available. Configure a provider or pin a model in the profile.",
+  "aec5d70ff75f49c3": "No available provider advertises a DeepSeek model. Configure a DeepSeek model or pin one in the profile.",
+  "8cbabe4be40687f9": "The selected model does not advertise a reasoning control; the backend default is used.",
+
+  "cfbc9817c254ff41": [
+    "The reasoning control ",
+    ["option"],
+    " has no selectable choices; the backend default is used."
+  ],
+  "4a7330a2ea26d622": "The selected model does not advertise option descriptors; the reasoning preference was not applied.",
+  "3c26dd755c31c095": ["Option ", ["option"], " controls the agent's own mode and was omitted."],
+
+  "c25f58fbe3f932c7": [
+    "The selected model no longer advertises option ",
+    ["option"],
+    "; it was omitted."
+  ],
+
+  "3f8a748726978364": [
+    "Option ",
+    ["option"],
+    " does not accept ",
+    ["value"],
+    " on this model; it was omitted."
+  ],
+
+  "a1f1efef23f0f910": [
+    "Provider instance ",
+    ["instance"],
+    " does not offer runtime mode ",
+    ["requested"],
+    "; ",
+    ["fallback"],
+    " is used instead."
+  ],
+  "7873b02e1f0ee6df": [["member"], ": ", ["message"]],
+  "691c553fdb46fd9f": "Launch remaining",
+  "3e8d6c78185ffb31": "Discard unsaved changes?",
+  "86b7c5fc6a743f9c": "Leave without saving? Your changes will be lost."
 }

@@ -72,11 +72,96 @@ export interface ExecutionProfileReasoningResolution {
   readonly label: string | null;
 }
 
+export type ExecutionProfileDiagnostic =
+  | { readonly code: "execution_profile_missing"; readonly profileId: string }
+  | { readonly code: "provider_not_registered"; readonly instanceId: string }
+  | { readonly code: "provider_disabled_for_project"; readonly instanceId: string }
+  | {
+      readonly code: "provider_unavailable";
+      readonly instanceId: string;
+      readonly detail: string | null;
+    }
+  | { readonly code: "provider_not_installed"; readonly instanceId: string }
+  | {
+      readonly code: "provider_status";
+      readonly instanceId: string;
+      readonly status: ServerProvider["status"];
+      readonly detail: string | null;
+    }
+  | { readonly code: "provider_not_authenticated"; readonly instanceId: string }
+  | {
+      readonly code: "model_not_advertised";
+      readonly instanceId: string;
+      readonly model: string;
+    }
+  | { readonly code: "no_provider_models" }
+  | { readonly code: "no_deepseek_model" }
+  | { readonly code: "reasoning_control_missing" }
+  | { readonly code: "reasoning_control_empty"; readonly optionId: string }
+  | { readonly code: "option_descriptors_missing" }
+  | { readonly code: "option_mode_omitted"; readonly optionId: string }
+  | { readonly code: "option_not_advertised"; readonly optionId: string }
+  | {
+      readonly code: "option_value_not_accepted";
+      readonly optionId: string;
+      readonly value: ProviderOptionSelection["value"];
+    }
+  | {
+      readonly code: "runtime_mode_adjusted";
+      readonly instanceId: string;
+      readonly requested: RuntimeMode;
+      readonly fallback: RuntimeMode;
+    };
+
+export function executionProfileDiagnosticMessage(diagnostic: ExecutionProfileDiagnostic): string {
+  switch (diagnostic.code) {
+    case "execution_profile_missing":
+      return `Execution profile ${diagnostic.profileId} was not found in this environment.`;
+    case "provider_not_registered":
+      return `Provider instance ${diagnostic.instanceId} is not registered in this environment.`;
+    case "provider_disabled_for_project":
+      return `Provider instance ${diagnostic.instanceId} is disabled for this project.`;
+    case "provider_unavailable":
+      return diagnostic.detail ?? `Provider instance ${diagnostic.instanceId} is unavailable.`;
+    case "provider_not_installed":
+      return `Provider instance ${diagnostic.instanceId} is not installed.`;
+    case "provider_status":
+      return (
+        diagnostic.detail ??
+        `Provider instance ${diagnostic.instanceId} has status ${diagnostic.status}.`
+      );
+    case "provider_not_authenticated":
+      return `Provider instance ${diagnostic.instanceId} is not authenticated.`;
+    case "model_not_advertised":
+      return `Model ${diagnostic.model} is not advertised by provider ${diagnostic.instanceId}.`;
+    case "no_provider_models":
+      return "No provider with advertised models is available. Configure a provider or pin a model in the profile.";
+    case "no_deepseek_model":
+      return "No available provider advertises a DeepSeek model. Configure a DeepSeek model or pin one in the profile.";
+    case "reasoning_control_missing":
+      return "The selected model does not advertise a reasoning control; the backend default is used.";
+    case "reasoning_control_empty":
+      return `The reasoning control ${diagnostic.optionId} has no selectable choices; the backend default is used.`;
+    case "option_descriptors_missing":
+      return "The selected model does not advertise option descriptors; the reasoning preference was not applied.";
+    case "option_mode_omitted":
+      return `Option ${diagnostic.optionId} controls the agent's own mode and was omitted.`;
+    case "option_not_advertised":
+      return `The selected model no longer advertises option ${diagnostic.optionId}; it was omitted.`;
+    case "option_value_not_accepted":
+      return `Option ${diagnostic.optionId} does not accept ${String(diagnostic.value)} on this model; it was omitted.`;
+    case "runtime_mode_adjusted":
+      return `Provider instance ${diagnostic.instanceId} does not offer runtime mode ${diagnostic.requested}; ${diagnostic.fallback} is used instead.`;
+  }
+}
+
 export interface ExecutionProfileResolution {
   readonly profile: ExecutionProfile;
   readonly status: "ready" | "unavailable";
   readonly reasons: ReadonlyArray<string>;
   readonly warnings: ReadonlyArray<string>;
+  readonly reasonDiagnostics: ReadonlyArray<ExecutionProfileDiagnostic>;
+  readonly warningDiagnostics: ReadonlyArray<ExecutionProfileDiagnostic>;
   readonly modelSelection: ModelSelection | null;
   readonly provider: ServerProvider | null;
   readonly model: ServerProviderModel | null;
@@ -114,27 +199,34 @@ function runtimeModeRank(mode: RuntimeMode): number {
   }
 }
 
-function providerUsabilityReason(
+function providerUsabilityDiagnostic(
   provider: ServerProvider,
   settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">,
   projectId: ProjectId | null,
-): string | null {
+): ExecutionProfileDiagnostic | null {
   if (!resolveProjectProviderInstanceEnabled(settings, projectId, provider.instanceId)) {
-    return `Provider instance ${provider.instanceId} is disabled for this project.`;
+    return { code: "provider_disabled_for_project", instanceId: provider.instanceId };
   }
   if (!isProviderAvailable(provider)) {
-    return provider.unavailableReason ?? `Provider instance ${provider.instanceId} is unavailable.`;
+    return {
+      code: "provider_unavailable",
+      instanceId: provider.instanceId,
+      detail: provider.unavailableReason ?? null,
+    };
   }
   if (!provider.installed) {
-    return `Provider instance ${provider.instanceId} is not installed.`;
+    return { code: "provider_not_installed", instanceId: provider.instanceId };
   }
   if (provider.status === "error" || provider.status === "disabled") {
-    return (
-      provider.message ?? `Provider instance ${provider.instanceId} has status ${provider.status}.`
-    );
+    return {
+      code: "provider_status",
+      instanceId: provider.instanceId,
+      status: provider.status,
+      detail: provider.message ?? null,
+    };
   }
   if (provider.auth.status === "unauthenticated") {
-    return `Provider instance ${provider.instanceId} is not authenticated.`;
+    return { code: "provider_not_authenticated", instanceId: provider.instanceId };
   }
   return null;
 }
@@ -163,7 +255,7 @@ function deepSeekCandidates(
 ): ReadonlyArray<ModelCandidate> {
   const candidates: Array<ModelCandidate> = [];
   providers.forEach((provider, providerIndex) => {
-    if (providerUsabilityReason(provider, settings, projectId) !== null) return;
+    if (providerUsabilityDiagnostic(provider, settings, projectId) !== null) return;
     provider.models.forEach((model, modelIndex) => {
       if (!mentionsDeepSeek(provider, model)) return;
       candidates.push({ provider, model, providerIndex, modelIndex });
@@ -278,17 +370,15 @@ function resolveReasoning(input: {
   readonly descriptor: ProviderOptionDescriptor | undefined;
   readonly preference: ExecutionReasoningPreference;
   readonly existing: ProviderOptionSelection | undefined;
-  readonly warnings: Array<string>;
+  readonly warningDiagnostics: Array<ExecutionProfileDiagnostic>;
 }): {
   readonly selection: ProviderOptionSelection | undefined;
   readonly resolution: ExecutionProfileReasoningResolution;
 } {
-  const { descriptor, preference, existing, warnings } = input;
+  const { descriptor, preference, existing, warningDiagnostics } = input;
   if (descriptor === undefined) {
     if (preference !== "backend-default") {
-      warnings.push(
-        "The selected model does not advertise a reasoning control; the backend default is used.",
-      );
+      warningDiagnostics.push({ code: "reasoning_control_missing" });
     }
     return {
       selection: existing,
@@ -361,9 +451,7 @@ function resolveReasoning(input: {
       ? defaultChoice
       : choices[reasoningIndex(choices.length, preference)];
   if (choice === undefined) {
-    warnings.push(
-      `The reasoning control ${descriptor.id} has no selectable choices; the backend default is used.`,
-    );
+    warningDiagnostics.push({ code: "reasoning_control_empty", optionId: descriptor.id });
     return {
       selection: undefined,
       resolution: {
@@ -389,23 +477,21 @@ function resolveOptions(input: {
   readonly model: ServerProviderModel;
   readonly selection: ModelSelection;
   readonly preference: ExecutionReasoningPreference;
-  readonly warnings: Array<string>;
+  readonly warningDiagnostics: Array<ExecutionProfileDiagnostic>;
 }): {
   readonly options: ReadonlyArray<ProviderOptionSelection> | undefined;
   readonly reasoning: ExecutionProfileReasoningResolution;
 } {
-  const { model, selection, preference, warnings } = input;
+  const { model, selection, preference, warningDiagnostics } = input;
   const descriptors = model.capabilities?.optionDescriptors;
   const rawOptions = normalizeOptionSelections(selection.options);
   if (descriptors === undefined) {
     if (preference !== "backend-default") {
-      warnings.push(
-        "The selected model does not advertise option descriptors; the reasoning preference was not applied.",
-      );
+      warningDiagnostics.push({ code: "option_descriptors_missing" });
     }
     const options = rawOptions.filter((option) => {
       if (!BLOCKED_PROFILE_OPTION_IDS.has(option.id)) return true;
-      warnings.push(`Option ${option.id} controls the agent's own mode and was omitted.`);
+      warningDiagnostics.push({ code: "option_mode_omitted", optionId: option.id });
       return false;
     });
     const reasoningOption = options.find((option) => REASONING_OPTION_IDS.has(option.id));
@@ -423,17 +509,19 @@ function resolveOptions(input: {
   for (const option of rawOptions) {
     const descriptor = descriptors.find((candidate) => candidate.id === option.id);
     if (BLOCKED_PROFILE_OPTION_IDS.has(option.id) || descriptor?.role === "mode") {
-      warnings.push(`Option ${option.id} controls the agent's own mode and was omitted.`);
+      warningDiagnostics.push({ code: "option_mode_omitted", optionId: option.id });
       continue;
     }
     if (descriptor === undefined) {
-      warnings.push(`The selected model no longer advertises option ${option.id}; it was omitted.`);
+      warningDiagnostics.push({ code: "option_not_advertised", optionId: option.id });
       continue;
     }
     if (!descriptorAcceptsSelection(descriptor, option)) {
-      warnings.push(
-        `Option ${option.id} does not accept ${String(option.value)} on this model; it was omitted.`,
-      );
+      warningDiagnostics.push({
+        code: "option_value_not_accepted",
+        optionId: option.id,
+        value: option.value,
+      });
       continue;
     }
     kept.set(option.id, option);
@@ -445,7 +533,7 @@ function resolveOptions(input: {
     descriptor: reasoningDescriptor,
     preference,
     existing: existingReasoning,
-    warnings,
+    warningDiagnostics,
   });
   if (resolvedReasoning.selection !== undefined) {
     kept.set(resolvedReasoning.selection.id, resolvedReasoning.selection);
@@ -460,7 +548,7 @@ function resolveOptions(input: {
 function resolveRuntimeMode(
   provider: ServerProvider | null,
   requested: RuntimeMode,
-  warnings: Array<string>,
+  warningDiagnostics: Array<ExecutionProfileDiagnostic>,
 ): { readonly mode: RuntimeMode; readonly adjusted: boolean } {
   const supported = provider?.supportedRuntimeModes;
   if (supported === undefined || supported.length === 0 || supported.includes(requested)) {
@@ -471,22 +559,29 @@ function resolveRuntimeMode(
       .filter((mode) => runtimeModeRank(mode) <= runtimeModeRank(requested))
       .sort((left, right) => runtimeModeRank(right) - runtimeModeRank(left))[0] ??
     "approval-required";
-  warnings.push(
-    `Provider instance ${provider?.instanceId ?? "unknown"} does not offer runtime mode ${requested}; ${fallback} is used instead.`,
-  );
+  warningDiagnostics.push({
+    code: "runtime_mode_adjusted",
+    instanceId: provider?.instanceId ?? "unknown",
+    requested,
+    fallback,
+  });
   return { mode: fallback, adjusted: true };
 }
 
 function unavailableResolution(input: {
   readonly profile: ExecutionProfile;
-  readonly reasons: ReadonlyArray<string>;
-  readonly warnings?: ReadonlyArray<string>;
+  readonly reasonDiagnostics: ReadonlyArray<ExecutionProfileDiagnostic>;
+  readonly warningDiagnostics?: ReadonlyArray<ExecutionProfileDiagnostic>;
 }): ExecutionProfileResolution {
+  const reasonDiagnostics = input.reasonDiagnostics;
+  const warningDiagnostics = input.warningDiagnostics ?? [];
   return {
     profile: input.profile,
     status: "unavailable",
-    reasons: input.reasons,
-    warnings: input.warnings ?? [],
+    reasons: reasonDiagnostics.map(executionProfileDiagnosticMessage),
+    warnings: warningDiagnostics.map(executionProfileDiagnosticMessage),
+    reasonDiagnostics,
+    warningDiagnostics,
     modelSelection: null,
     provider: null,
     model: null,
@@ -513,24 +608,31 @@ export function resolveExecutionProfile(
   const profile = input.profile;
   let provider: ServerProvider | null = null;
   let model: ServerProviderModel | null = null;
-  const reasons: Array<string> = [];
+  const reasonDiagnostics: Array<ExecutionProfileDiagnostic> = [];
 
   if (profile.modelSelection !== null) {
     provider =
       providers.find((candidate) => candidate.instanceId === profile.modelSelection?.instanceId) ??
       null;
     if (provider === null) {
-      reasons.push(
-        `Provider instance ${profile.modelSelection.instanceId} is not registered in this environment.`,
-      );
+      reasonDiagnostics.push({
+        code: "provider_not_registered",
+        instanceId: profile.modelSelection.instanceId,
+      });
     } else {
-      const usabilityReason = providerUsabilityReason(provider, input.settings, input.projectId);
-      if (usabilityReason !== null) reasons.push(usabilityReason);
+      const usabilityDiagnostic = providerUsabilityDiagnostic(
+        provider,
+        input.settings,
+        input.projectId,
+      );
+      if (usabilityDiagnostic !== null) reasonDiagnostics.push(usabilityDiagnostic);
       model = findAdvertisedModel(provider, profile.modelSelection.model) ?? null;
       if (model === null) {
-        reasons.push(
-          `Model ${profile.modelSelection.model} is not advertised by provider ${provider.instanceId}.`,
-        );
+        reasonDiagnostics.push({
+          code: "model_not_advertised",
+          instanceId: provider.instanceId,
+          model: profile.modelSelection.model,
+        });
       }
     }
   } else {
@@ -538,10 +640,10 @@ export function resolveExecutionProfile(
     const candidate = candidates[0];
     if (candidate === undefined) {
       const providersWithModels = providers.filter((entry) => entry.models.length > 0);
-      reasons.push(
+      reasonDiagnostics.push(
         providersWithModels.length === 0
-          ? "No provider with advertised models is available. Configure a provider or pin a model in the profile."
-          : "No available provider advertises a DeepSeek model. Configure a DeepSeek model or pin one in the profile.",
+          ? { code: "no_provider_models" }
+          : { code: "no_deepseek_model" },
       );
     } else {
       provider = candidate.provider;
@@ -549,25 +651,27 @@ export function resolveExecutionProfile(
     }
   }
 
-  if (provider === null || model === null || reasons.length > 0) {
-    return unavailableResolution({ profile, reasons });
+  if (provider === null || model === null || reasonDiagnostics.length > 0) {
+    return unavailableResolution({ profile, reasonDiagnostics });
   }
 
   const baseSelection =
     profile.modelSelection ?? createModelSelection(provider.instanceId, model.slug);
-  const warnings: Array<string> = [];
+  const warningDiagnostics: Array<ExecutionProfileDiagnostic> = [];
   const resolvedOptions = resolveOptions({
     model,
     selection: baseSelection,
     preference: profile.reasoningPreference,
-    warnings,
+    warningDiagnostics,
   });
-  const runtime = resolveRuntimeMode(provider, profile.runtimeMode, warnings);
+  const runtime = resolveRuntimeMode(provider, profile.runtimeMode, warningDiagnostics);
   return {
     profile,
     status: "ready",
     reasons: [],
-    warnings,
+    warnings: warningDiagnostics.map(executionProfileDiagnosticMessage),
+    reasonDiagnostics: [],
+    warningDiagnostics,
     modelSelection: createModelSelection(provider.instanceId, model.slug, resolvedOptions.options),
     provider,
     model,

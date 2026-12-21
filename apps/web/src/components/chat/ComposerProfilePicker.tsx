@@ -13,6 +13,7 @@ import { T, useGT, useMessages } from "gt-react";
 
 import { cn } from "~/lib/utils";
 import { EXECUTION_PROFILE_ROLE_LABELS } from "../executionProfileLabels";
+import { firstExecutionProfileDiagnosticText } from "../executionProfileDiagnostics";
 import {
   Menu,
   MenuGroup,
@@ -148,7 +149,10 @@ export const ComposerProfilePicker = memo(function ComposerProfilePicker(props: 
                       <span className="truncate">{profile.name}</span>
                       <span className="text-pretty text-muted-foreground/80 text-xs">
                         {unavailable
-                          ? resolution.reasons[0]
+                          ? (firstExecutionProfileDiagnosticText(
+                              resolution.reasonDiagnostics,
+                              messages,
+                            ) ?? resolution.reasons[0])
                           : profile.description ||
                             messages(EXECUTION_PROFILE_ROLE_LABELS[profile.role])}
                       </span>
