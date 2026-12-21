@@ -2193,6 +2193,11 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.executionOverviewSubscribe,
       idleTtlMs: 0,
     }),
+    benchmarks: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:benchmarks",
+      tag: WS_METHODS.benchmarksSubscribe,
+      idleTtlMs: 0,
+    }),
     workflowsLive,
     workflowsLiveAcross,
     workflowRun: createEnvironmentRpcQueryAtomFamily(runtime, {

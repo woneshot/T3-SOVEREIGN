@@ -161,6 +161,7 @@ import * as ProjectEnrichmentService from "../src/project/ProjectEnrichmentServi
 import * as ProjectFaviconResolver from "../src/project/ProjectFaviconResolver.ts";
 import * as ProjectService from "../src/project/ProjectService.ts";
 import * as ProjectIntelligence from "../src/intelligence/ProjectIntelligence.ts";
+import * as BenchmarkLab from "../src/benchmarks/BenchmarkLab.ts";
 import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
 import * as ThreadWorkspaceService from "../src/project/ThreadWorkspaceService.ts";
@@ -1395,6 +1396,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(StorageCleanup.StorageCleanup)({}),
         Layer.mock(DatabaseStorage.DatabaseStorage)({}),
         Layer.mock(ThreadLaunchService.ThreadLaunchService)({}),
+        Layer.mock(BenchmarkLab.BenchmarkLab)({}),
         Layer.mock(ThreadSearch.ThreadSearch)({}),
         Layer.mock(UsageService.UsageService)({}),
         Layer.mock(VcsProvisioningService.VcsProvisioningService)({}),

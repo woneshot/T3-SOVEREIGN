@@ -62,6 +62,13 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.projectsCreateFromThread]: AuthOrchestrationOperateScope,
   [WS_METHODS.threadsMoveWorkspace]: AuthOrchestrationOperateScope,
   [WS_METHODS.projectIntelligenceRefresh]: AuthFilesystemWriteScope,
+  [WS_METHODS.benchmarksSubscribe]: AuthOrchestrationReadScope,
+  [WS_METHODS.benchmarksUpsertSuite]: AuthOrchestrationOperateScope,
+  [WS_METHODS.benchmarksDeleteSuite]: AuthOrchestrationOperateScope,
+  [WS_METHODS.benchmarksStartRun]: AuthOrchestrationOperateScope,
+  [WS_METHODS.benchmarksCancelRun]: AuthOrchestrationOperateScope,
+  [WS_METHODS.benchmarksUpdateAttempt]: AuthOrchestrationOperateScope,
+  [WS_METHODS.benchmarksDeleteRun]: AuthOrchestrationOperateScope,
   [WS_METHODS.sourceControlCloneRepository]: AuthSourceControlWriteScope,
   [WS_METHODS.sourceControlPublishRepository]: AuthSourceControlWriteScope,
   [WS_METHODS.sourceControlStar]: AuthSourceControlWriteScope,
@@ -126,6 +133,9 @@ export function clientRpcRequiredScopes(
   method: string,
   input: unknown,
 ): readonly AuthEnvironmentScope[] {
+  if (method === WS_METHODS.benchmarksStartRun) {
+    return [AuthOrchestrationOperateScope, AuthTerminalOperateScope];
+  }
   if (method === WS_METHODS.gitPreparePullRequestThread && input !== undefined) {
     const payload = decodePrepareThread(input);
     if (payload.mode === "worktree" && payload.threadId !== undefined)

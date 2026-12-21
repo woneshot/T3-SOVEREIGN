@@ -14,6 +14,7 @@ import {
   type UsagePricing,
   UsageSummary,
   type UsageSummaryInput,
+  type UsageTokenTotals,
   UsageReadError,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -61,6 +62,7 @@ import {
   createOverrideRateTable,
   isUnlistedModel,
   parseRateTable,
+  priceUsage,
   type RateTable,
 } from "./usagePricing.ts";
 import { piLaunchSessionDir } from "@t3tools/provider-pi/server/usage";
@@ -303,6 +305,20 @@ export class UsageService extends Context.Service<
   {
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
+    readonly priceModelUsage: (input: {
+      readonly model: string;
+      readonly totals: UsageTokenTotals;
+      readonly speed?: "standard" | "fast" | "ultrafast";
+      readonly modelCalls?: number;
+      readonly cacheCreation1hTokens?: number;
+      readonly reportedCostUsd?: number | null;
+    }) => Effect.Effect<
+      {
+        readonly costUsd: number | null;
+        readonly costSource: "providerReported" | "modelPriced" | null;
+      },
+      UsageReadError
+    >;
   }
 >()("t3/usage/UsageService") {}
 
@@ -2388,7 +2404,41 @@ export const make = Effect.gen(function* () {
     return summary;
   });
 
-  return { readSummary, refreshRates, awaitPersisted } as const;
+  const priceModelUsage = Effect.fn("UsageService.priceModelUsage")(function* (input: {
+    readonly model: string;
+    readonly totals: UsageTokenTotals;
+    readonly speed?: "standard" | "fast" | "ultrafast";
+    readonly modelCalls?: number;
+    readonly cacheCreation1hTokens?: number;
+    readonly reportedCostUsd?: number | null;
+  }) {
+    // Benchmark pricing must not hold a finished run behind a network fetch. Rates saved by a
+    // usage scan or an explicit refresh are enough; a missing table stays unknown.
+    yield* loadSavedRates;
+    const settings = yield* readSettings;
+    const rawModel = input.model.trim();
+    const modelAliases = resolveModelAliases(settings.usageModelAliases);
+    const model = modelAliases.get(rawModel) ?? rawModel;
+    const priced = priceUsage(
+      rates,
+      {
+        model,
+        totals: input.totals,
+        ...(input.cacheCreation1hTokens === undefined
+          ? {}
+          : { cacheCreation1hTokens: input.cacheCreation1hTokens }),
+        speed: input.speed ?? "standard",
+        ...(input.modelCalls === undefined ? {} : { modelCalls: input.modelCalls }),
+        reportedCostUsd: input.reportedCostUsd ?? null,
+      },
+      createOverrideRateTable(settings.usagePriceOverrides),
+    );
+    return priced.costSource === "unpriced"
+      ? ({ costUsd: null, costSource: null } as const)
+      : ({ costUsd: priced.costUsd, costSource: priced.costSource } as const);
+  });
+
+  return { readSummary, refreshRates, priceModelUsage, awaitPersisted } as const;
 });
 
 const encodeRevisionPayload = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));

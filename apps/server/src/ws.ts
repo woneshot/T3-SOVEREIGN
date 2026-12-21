@@ -290,6 +290,7 @@ import { threadWorkspaceRoot } from "./project/threadWorkspaceRoot.ts";
 import * as ManagedProjectFolders from "./project/ManagedProjectFolders.ts";
 import * as ProjectIntelligence from "./intelligence/ProjectIntelligence.ts";
 import * as ExecutionOverview from "./executionOverview/ExecutionOverview.ts";
+import * as BenchmarkLab from "./benchmarks/BenchmarkLab.ts";
 import * as ThreadWorkspaceService from "./project/ThreadWorkspaceService.ts";
 import { mutateProjectWithClone } from "./project/ProjectMutation.ts";
 import * as ProjectCloneTracker from "./project/ProjectCloneTracker.ts";
@@ -2081,6 +2082,7 @@ export const layerWsRpc = (
       const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
       const workflows = yield* Workflows.Workflows;
       const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
+      const benchmarkLab = yield* BenchmarkLab.BenchmarkLab;
       // The service's messages are built from its own attributes, so they are safe to send.
       const toWorkflowRequestError = (error: Workflows.WorkflowError) =>
         new WorkflowRequestError({ message: error.message });
@@ -3310,6 +3312,13 @@ export const layerWsRpc = (
           input.changes === true ? workflows.watch : Workflows.wholeLists(workflows.watch),
         [WS_METHODS.executionOverviewSubscribe]: (input) =>
           ExecutionOverview.subscribeExecutionOverview(input),
+        [WS_METHODS.benchmarksSubscribe]: (input) => benchmarkLab.subscribe(input),
+        [WS_METHODS.benchmarksUpsertSuite]: (input) => benchmarkLab.upsertSuite(input),
+        [WS_METHODS.benchmarksDeleteSuite]: (input) => benchmarkLab.deleteSuite(input),
+        [WS_METHODS.benchmarksStartRun]: (input) => benchmarkLab.startRun(input),
+        [WS_METHODS.benchmarksCancelRun]: (input) => benchmarkLab.cancelRun(input),
+        [WS_METHODS.benchmarksUpdateAttempt]: (input) => benchmarkLab.updateAttempt(input),
+        [WS_METHODS.benchmarksDeleteRun]: (input) => benchmarkLab.deleteRun(input),
         [WS_METHODS.workflowsCounts]: (_input) => workflows.counts,
         [WS_METHODS.workflowsGet]: (input) =>
           workflows.get(input.runId).pipe(Effect.mapError(toWorkflowRequestError)),

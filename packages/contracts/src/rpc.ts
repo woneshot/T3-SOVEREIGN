@@ -529,6 +529,21 @@ import {
   ExecutionOverviewInput,
   ExecutionOverviewSnapshot,
 } from "./executionOverview.ts";
+import {
+  BenchmarkAttemptUpdateInput,
+  BenchmarkCancelRunInput,
+  BenchmarkDeleteRunInput,
+  BenchmarkDeleteRunResult,
+  BenchmarkError,
+  BenchmarkRunDetail,
+  BenchmarkSnapshot,
+  BenchmarkStartRunInput,
+  BenchmarkSubscribeInput,
+  BenchmarkSuite,
+  BenchmarkSuiteDeleteInput,
+  BenchmarkSuiteDeleteResult,
+  BenchmarkSuiteUpsertInput,
+} from "./benchmarks.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -709,6 +724,13 @@ export const WS_METHODS = {
   workflowsSaveDefinition: "workflows.saveDefinition",
   workflowsDeleteDefinition: "workflows.deleteDefinition",
   executionOverviewSubscribe: "executionOverview.subscribe",
+  benchmarksSubscribe: "benchmarks.subscribe",
+  benchmarksUpsertSuite: "benchmarks.upsertSuite",
+  benchmarksDeleteSuite: "benchmarks.deleteSuite",
+  benchmarksStartRun: "benchmarks.startRun",
+  benchmarksCancelRun: "benchmarks.cancelRun",
+  benchmarksUpdateAttempt: "benchmarks.updateAttempt",
+  benchmarksDeleteRun: "benchmarks.deleteRun",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
@@ -2593,6 +2615,49 @@ const WsExecutionOverviewSubscribeRpc = Rpc.make(WS_METHODS.executionOverviewSub
   stream: true,
 });
 
+const WsBenchmarksSubscribeRpc = Rpc.make(WS_METHODS.benchmarksSubscribe, {
+  payload: BenchmarkSubscribeInput,
+  success: BenchmarkSnapshot,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsBenchmarksUpsertSuiteRpc = Rpc.make(WS_METHODS.benchmarksUpsertSuite, {
+  payload: BenchmarkSuiteUpsertInput,
+  success: BenchmarkSuite,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+});
+
+const WsBenchmarksDeleteSuiteRpc = Rpc.make(WS_METHODS.benchmarksDeleteSuite, {
+  payload: BenchmarkSuiteDeleteInput,
+  success: BenchmarkSuiteDeleteResult,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+});
+
+const WsBenchmarksStartRunRpc = Rpc.make(WS_METHODS.benchmarksStartRun, {
+  payload: BenchmarkStartRunInput,
+  success: BenchmarkRunDetail,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+});
+
+const WsBenchmarksCancelRunRpc = Rpc.make(WS_METHODS.benchmarksCancelRun, {
+  payload: BenchmarkCancelRunInput,
+  success: BenchmarkRunDetail,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+});
+
+const WsBenchmarksUpdateAttemptRpc = Rpc.make(WS_METHODS.benchmarksUpdateAttempt, {
+  payload: BenchmarkAttemptUpdateInput,
+  success: BenchmarkRunDetail,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+});
+
+const WsBenchmarksDeleteRunRpc = Rpc.make(WS_METHODS.benchmarksDeleteRun, {
+  payload: BenchmarkDeleteRunInput,
+  success: BenchmarkDeleteRunResult,
+  error: Schema.Union([BenchmarkError, EnvironmentAuthorizationError]),
+});
+
 const WsWorkflowsCountsRpc = Rpc.make(WS_METHODS.workflowsCounts, {
   payload: WorkflowRunsSubscribeInput,
   success: WorkflowCounts,
@@ -2828,6 +2893,13 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerRefreshUsageRatesRpc,
   WsServerSignalProcessRpc,
   WsExecutionOverviewSubscribeRpc,
+  WsBenchmarksSubscribeRpc,
+  WsBenchmarksUpsertSuiteRpc,
+  WsBenchmarksDeleteSuiteRpc,
+  WsBenchmarksStartRunRpc,
+  WsBenchmarksCancelRunRpc,
+  WsBenchmarksUpdateAttemptRpc,
+  WsBenchmarksDeleteRunRpc,
   WsWorkflowsSubscribeRpc,
   WsWorkflowsCountsRpc,
   WsWorkflowsGetRpc,

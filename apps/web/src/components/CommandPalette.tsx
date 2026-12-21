@@ -72,6 +72,7 @@ import {
   ChevronRightIcon,
   CornerLeftUpIcon,
   FileSearchIcon,
+  FlaskConicalIcon,
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
@@ -2061,6 +2062,17 @@ function OpenCommandPaletteDialog(props: {
     icon: <ListTreeIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       await navigate({ to: "/execution" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:benchmarks",
+    searchTerms: ["benchmark", "lab", "compare", "eval", "cost", "quality", "profiles", "teams"],
+    title: gt`Open benchmark lab`,
+    icon: <FlaskConicalIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/benchmarks" });
     },
   });
 
