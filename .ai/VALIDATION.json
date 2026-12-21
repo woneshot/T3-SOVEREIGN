@@ -413,6 +413,34 @@
       "command": "Desktop QA and paid evals/mcp-tool-use",
       "summary": "Not exercised. Paid validation was limited to four short DeepSeek calls in an isolated QA state; desktop was not separately tested, paid evals require API keys, and mobile remains out of scope by explicit user instruction.",
       "checkedAt": "2026-12-21T17:25:48.769Z"
+    },
+    {
+      "name": "nexus-mobile-scope-audit",
+      "status": "passed",
+      "command": "git history audit for apps/mobile and apps/mobile-nitro across c8f22a77^..HEAD",
+      "summary": "No files under apps/mobile or apps/mobile-nitro changed in the NEXUS commit range and no mobile feature was implemented. Mobile is outside scope; mentions in notes and commit 06d1ddb1 refer only to out-of-scope statements and responsive web QA at mobile viewport widths.",
+      "checkedAt": "2026-12-21T18:09:26.935Z"
+    },
+    {
+      "name": "nexus-desktop-qa",
+      "status": "passed",
+      "command": "Isolated Electron desktop QA (T3 Code (Dev) 44.10.1, win32, CDP 9223)",
+      "summary": "Verified Home, Agents, Execution, Telemetry, Coordination, Intelligence, Benchmark Lab, execution-profile and team-preset settings, paid thread, and benchmark thread in the real Electron renderer. Windows 1100x780, 520x720, and 402x600 (minimum width 400 px) had zero horizontal overflow across pages and settings dialogs; consoleErrors and pageErrors were empty, and server trace showed no runtime errors. Only environment warnings were pwsh.exe ENOENT shell probes and a pre-existing legend-list recycleItems console warning.",
+      "checkedAt": "2026-12-21T18:09:26.935Z"
+    },
+    {
+      "name": "paid-deepseek-desktop-smoke",
+      "status": "passed",
+      "command": "Paid DeepSeek desktop composer smoke (Electron, codex → opencode-go / deepseek-v4.1-flash, Supervised, Custom, Low)",
+      "summary": "Fifth real paid call was sent from the Electron composer in isolated C:\\Users\\woneshot\\.t3\\nexus-paid-qa and replied DESKTOP_OK after 5.1s (196 uncached input, 32,256 cached input, 6 output, 1 reasoning token). Completion streamed and persisted in the desktop renderer with no console or page errors.",
+      "checkedAt": "2026-12-21T18:09:26.935Z"
+    },
+    {
+      "name": "paid-deepseek-usage-after-desktop",
+      "status": "passed",
+      "command": "Usage summary and telemetry after fifth paid DeepSeek call",
+      "summary": "5 billed records across 4 sessions: 162,767 total input tokens (100,656 uncached + 62,111 cached), 69 output tokens (47 reasoning), estimated $0.030652266 (Usage UI rounds to $0.03) with 100% pricing coverage and 0 unpriced records; cache savings $0.018260634. Live userdata and live .codex-opencode were not written.",
+      "checkedAt": "2026-12-21T18:09:26.935Z"
     }
   ]
 }
