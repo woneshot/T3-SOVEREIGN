@@ -6,11 +6,12 @@ T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provid
 
 ## Current implementation focus
 
-- NEXUS workspace UI in `apps/web` with Home, Agents, and Project Intelligence views.
+- NEXUS workspace UI in `apps/web` with Home, Agents, Execution, Telemetry, and Project Intelligence views.
 - Parallel Agents workbench backed by real thread, subagent, workflow, popout, and context-window state.
 - Environment-scoped DeepSeek execution profiles (Instant, Standard, High, Maximum, Orchestrator, Reviewer, Monitor, Research) with editable model, reasoning, permission, role, and instruction settings; resolved server-side against live provider capabilities for threads, delegation, and MCP tools.
 - Environment-scoped default execution profile seeded into new and reusable empty web drafts, with selected drafts reconciled after profile edits and dangling references cleared during normalization.
 - Environment-scoped team presets (built-in DeepSeek Core Team and DeepSeek Review Board) composed of execution-profile members with instructions, editable in Settings, launchable from the Agents workbench with partial-retry progress and thread groups, and exposed through MCP capabilities/create_threads with idempotent replay metadata.
+- Live execution graph and telemetry views (`/execution`, `/telemetry`) over persisted orchestration v2 projections, backed by a bounded `executionOverview.subscribe` RPC with coalesced live updates, selected-node inspection, and localized provider/model/timing/token summaries.
 - Project Intelligence server service and file-based memory under `.ai/`, exposed through contracts, WebSocket RPC, and the Intelligence page.
 - Existing orchestration v2, subagents, workflows, worktrees, provider adapters, and settings remain the execution backbone.
 
@@ -25,12 +26,12 @@ T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provid
 
 ## Verification snapshot
 
-- `vp run check:changed 86db2b1f --compact`: format, check, Knip, GraphQL, Astro, i18n, and React Compiler passed. Only two pre-existing Windows symlink `EPERM` tests in `apps/server/src/serverSettings.test.ts` failed; `unused patches` still fails on the local Node 24 vs 26.14.0 and `apps/docs` peer-dependency setup.
-- `vp test run` over 14 team-preset-related files (189 tests): passed, covering contracts, shared resolver/context, MCP capabilities/create_threads and replay, environment handlers, context budget, telemetry, launch/draft logic, and settings navigation/search.
-- `vp test run apps/server/src/serverSettings.test.ts -t "persists team preset updates and deletions"`: passed; team presets persist to and clear from `settings.json`.
-- `vp run knip:check`, `vp run i18n:check`, and `vp run --filter @t3tools/web build`: passed.
-- Isolated web QA at 1280 px and 390 px verified `/settings/team-presets`, the Agents launch card, preset create/edit/delete/restore, and team launches; `settings.json` contains `teamPresets`, and the launch card has no horizontal overflow at 390 px. An ephemeral browser test verified partial launch progress survives prompt edits and was deleted after proof.
-- Paid `evals/mcp-tool-use` were not run because no `.env`/API keys are present; the MCP schema budget test passes at 66002 bytes.
+- `vp test run` over 6 execution-overview-related files (90 tests): passed, covering persisted graph/telemetry projections, live completion streaming, fingerprint deduplication, RPC authorization, graph view grouping/capping, command-palette/sidebar logic, and client wire efficiency. Sidebar/CommandPalette browser suites (3 files, 33 tests) also passed.
+- `vp run check:changed HEAD --compact`: format, check, Knip, GraphQL, Astro, i18n, and React Compiler passed; 258 of 259 affected tests passed, with only the pre-existing Windows symlink `EPERM` in `apps/server/src/ws.test.ts`. Unused patch checking was skipped because no dependency files changed.
+- `vp run knip:check`, `vp run i18n:check`, and `vp run --filter @t3tools/web build` (8167 modules): passed.
+- `vp run report:wire run --only server`: server wire-transfer ceilings passed in Remote (250.5 KiB composite / 3.73 MiB decoded) and Uncompressed (3.75 MiB / 3.74 MiB) modes; client wire-efficiency tests passed.
+- Isolated dev-state browser QA at 1280 px and 390 px verified `/execution` and `/telemetry`, selected-node inspection, sidebar/command-palette navigation, no horizontal overflow at 390 px, hidden-tab pause behavior, and live event updates (`#662 -> #707 -> #720`) during a free DevReplay showcase turn. A stale waiting approval node from an interrupted run was verified no longer to count as active.
+- No paid DeepSeek/ACP provider run or desktop build was exercised during this QA cycle.
 
 The generated repository snapshot follows. A Project Intelligence refresh updates only the marked block below.
 
@@ -38,7 +39,7 @@ The generated repository snapshot follows. A Project Intelligence refresh update
 
 # Project State
 
-> Generated by T3 Code Project Intelligence at 2026-12-16T12:35:57.915Z.
+> Generated by T3 Code Project Intelligence at 2026-12-21T11:18:43.342Z.
 
 ## Identity
 
@@ -49,7 +50,7 @@ The generated repository snapshot follows. A Project Intelligence refresh update
 ## Confirmed repository facts
 
 - Branch: `nexus`
-- HEAD: `eef7a4fb7b97` (feat(teams): add team presets over execution profiles)
+- HEAD: `277e4ddb53ef` (feat(nexus): add live execution graph and telemetry)
 - Working tree: clean
 
 ### Detected stacks
@@ -138,9 +139,17 @@ The generated repository snapshot follows. A Project Intelligence refresh update
 - [passed] team-preset-web-build, `vp run --filter @t3tools/web build`: Built 8152 modules successfully.
 - [passed] team-preset-web-qa, `Isolated dev-state browser QA at 1280 px and 390 px`: Team presets settings, create/edit/delete/restore, Agents launch card, and responsive layout verified; partial-retry prompt edit preserved started members in an ephemeral browser test.
 - [not-run] team-preset-mcp-evals, `evals/mcp-tool-use`: No API keys are present (.env absent). The MCP schema budget test covers the new tool schema at 66002 bytes.
+- [passed] execution-overview-tests, `vp test run` on 6 files: 90 tests passed covering persisted graph/telemetry projections, live completion streaming, fingerprint deduplication, RPC authorization, graph view grouping/capping, command-palette/sidebar logic, and client wire efficiency.
+- [passed] execution-overview-browser-tests, `vp test run` on 3 files: 33 tests passed covering sidebar and command-palette navigation.
+- [partial] execution-overview-changed-checks, `vp run check:changed HEAD --compact`: Format, check, Knip, GraphQL, i18n, Astro, and React Compiler passed. 258 of 259 tests passed; only the pre-existing Windows symlink EPERM in apps/server/src/ws.test.ts failed; unused patch check was skipped because no dependency files changed.
+- [passed] execution-overview-web-build, `vp run --filter @t3tools/web build`: Built 8167 modules successfully with React Compiler.
+- [passed] execution-overview-wire-benchmark, `vp run report:wire run --only server`: Remote and Uncompressed wire ceilings passed (250.5 KiB / 3.75 MiB composite); client wire-efficiency tests passed.
+- [passed] execution-overview-web-qa, `Isolated dev-state browser QA at 1280 px and 390 px`: Verified /execution and /telemetry, live updates (#662 -> #707 -> #720), selected-node inspection, navigation, hidden-tab pause, and no horizontal overflow at 390 px.
+- [not-run] execution-overview-paid-provider, `Paid DeepSeek/ACP run in a live account`: QA used persisted isolated state and free DevReplay; no paid provider or desktop run was performed.
 
 ## Decisions to preserve unless reviewed
 
+- D-20261221-01 [accepted]: Add executionOverview.subscribe over persisted orchestration v2 projections with split graph/telemetry snapshots, bounded caps, coalesced live updates (750 ms normal / 50 ms urgent), fingerprint deduplication, turnTokenUsage-only totals with local/dropped/other separation, and stale active-node/subagent filtering; expose /execution and /telemetry web views. (Reuses orchestration projections/events and keeps payloads and unknown metrics honest)
 - D-20261216-07 [accepted]: Store environment-scoped teamPresets in ServerSettings; each member references an execution profile by id and may add a name and instructions. Resolve each member through the shared execution-profile resolver, expose team presets in settings, the Agents launch card, orchestrator_capabilities, and create_threads, and persist a compact team launch roster marker in the first created thread so accepted MCP launches can replay idempotently even after presets or profiles change. (Reuses execution profiles and live provider resolution instead of duplicating routing rules)
 - D-20261216-06 [accepted]: Reject catalog values where literal question marks outnumber letters in i18n-check, and keep every locale catalog as valid UTF-8 translations. (Prevents corrupted UI text from passing key-parity checks)
 - D-20261216-05 [accepted]: Store defaultExecutionProfileId in environment ServerSettings, clear dangling references during normalization, seed new and reusable empty web drafts from the resolved default profile, and reconcile selected drafts whenever profile settings or provider catalogs change. (Keeps the default profile portable across providers and model catalogs)

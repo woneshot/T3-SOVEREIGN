@@ -126,6 +126,55 @@
       "command": "evals/mcp-tool-use",
       "summary": "No API keys are present (.env absent). The MCP tool schema budget is covered by AgentContextBudget.test.ts at 66002 bytes.",
       "checkedAt": "2026-12-16T12:35:57.915Z"
+    },
+    {
+      "name": "execution-overview-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/executionOverview/ExecutionOverview.test.ts apps/server/src/auth/RpcAuthorization.test.ts apps/web/src/components/execution/executionGraphView.test.ts apps/web/src/components/CommandPalette.logic.test.ts apps/web/src/components/Sidebar.logic.test.ts packages/client-runtime/src/state/wireEfficiency.test.ts",
+      "summary": "6 test files, 90 tests passed covering persisted graph/telemetry projections, node and subagent status handling, live completion streaming, fingerprint deduplication, RPC authorization, graph view grouping/capping, command-palette/sidebar logic, and client wire efficiency.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "execution-overview-browser-tests",
+      "status": "passed",
+      "command": "vp test run apps/web/src/components/Sidebar.browser.test.tsx apps/web/src/components/CommandPalette.browser.test.tsx apps/web/src/components/CommandPalette.composition.browser.test.tsx",
+      "summary": "3 test files, 33 tests passed covering sidebar and command-palette navigation after adding Execution and Telemetry entries.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "execution-overview-changed-checks",
+      "status": "partial",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, GraphQL, i18n, Astro, and React Compiler passed. 258 of 259 affected tests passed; the single failure is the pre-existing Windows symlink EPERM in apps/server/src/ws.test.ts. Unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "execution-overview-web-build",
+      "status": "passed",
+      "command": "vp run --filter @t3tools/web build",
+      "summary": "Built 8167 modules successfully with React Compiler.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "execution-overview-wire-benchmark",
+      "status": "passed",
+      "command": "vp run report:wire run --only server --out C:\\Users\\woneshot\\AppData\\Local\\Temp\\nexus-wire-after.json",
+      "summary": "Server wire transfer benchmark passed: Remote 250.5 KiB composite wire (3.73 MiB decoded), Uncompressed 3.75 MiB composite wire (3.74 MiB decoded). Client wire-efficiency tests also passed.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "execution-overview-web-qa",
+      "status": "passed",
+      "command": "Isolated dev-state browser QA at 1280 px and 390 px",
+      "summary": "Verified /execution and /telemetry with persisted orchestration data, selected-node inspection and context window, sidebar and command-palette navigation, no horizontal overflow at 390 px, hidden-tab pause behavior, and live event updates (#662 -> #707 -> #720) during a free DevReplay showcase turn. Confirmed stale waiting approval nodes from an interrupted run are no longer counted as active.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "execution-overview-paid-provider",
+      "status": "not-run",
+      "command": "Paid DeepSeek/ACP run in a live account",
+      "summary": "QA used persisted isolated state and the free DevReplay provider; no paid provider was invoked, and desktop was not separately exercised.",
+      "checkedAt": "2026-12-21T11:18:43.342Z"
     }
   ]
 }
