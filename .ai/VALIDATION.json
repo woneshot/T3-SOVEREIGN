@@ -175,6 +175,34 @@
       "command": "Paid DeepSeek/ACP run in a live account",
       "summary": "QA used persisted isolated state and the free DevReplay provider; no paid provider was invoked, and desktop was not separately exercised.",
       "checkedAt": "2026-12-21T11:18:43.342Z"
+    },
+    {
+      "name": "project-intelligence-mcp-tests",
+      "status": "passed",
+      "command": "vp test run apps/server/src/mcp/toolkits/projectIntelligence/handlers.test.ts apps/server/src/provider/AgentContextBudget.test.ts apps/server/src/intelligence/ProjectIntelligence.test.ts apps/server/src/mcp/advertisedJsonSchema.test.ts packages/contracts/src/orchestratorMcp.test.ts apps/server/src/mcp/McpToolAccess.test.ts apps/server/src/mcp/McpHttpServer.test.ts apps/server/src/mcp/threadAccess.test.ts",
+      "summary": "Targeted MCP and Project Intelligence suites passed: 17 tests across handlers, context budget, service, and advertised schema; 94 tests across contracts, tool access, HTTP server, and thread access; and 4 read-only Claude adapter tests with 339 skipped. Coverage includes compact inspect summaries without file contents, quick-default context packs, refresh full-access/read-only/linked refusals, error mapping, linked-environment target declarations, and Claude read-only allowlist parity.",
+      "checkedAt": "2026-12-21T11:52:44.733Z"
+    },
+    {
+      "name": "project-intelligence-mcp-changed-checks",
+      "status": "partial",
+      "command": "vp run check:changed HEAD --compact",
+      "summary": "Format, check, Knip, GraphQL, i18n, and Astro passed. The test step failed only in two pre-existing Windows-only cases in apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.test.ts: a POSIX /workspace versus C:\\workspace path assertion and a symlink EPERM in the background wake test. Separate targeted MCP and read-only allowlist tests passed. Unused patch checking was skipped because no dependency files changed.",
+      "checkedAt": "2026-12-21T11:52:44.733Z"
+    },
+    {
+      "name": "project-intelligence-mcp-knip",
+      "status": "passed",
+      "command": "vp run knip:check",
+      "summary": "No unused files, exports, or dependencies were reported.",
+      "checkedAt": "2026-12-21T11:52:44.733Z"
+    },
+    {
+      "name": "project-intelligence-mcp-evals",
+      "status": "not-run",
+      "command": "evals/mcp-tool-use",
+      "summary": "No API keys or .env are present. MCP tool schema changes are covered by AgentContextBudget.test.ts at 67419 bytes; paid model evals were not run.",
+      "checkedAt": "2026-12-21T11:52:44.733Z"
     }
   ]
 }
