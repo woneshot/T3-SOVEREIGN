@@ -1,123 +1,154 @@
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
-</p>
-
-<h1 align="center">T3 Code</h1>
-
-<p align="center">The open-source control plane for coding agents.</p>
+<div align="center">
+  <img src="./.github/readme/banner.svg" alt="T3 Sovereign — a personal workspace layer over T3 Code" width="100%" />
+</div>
 
 <p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
+  <strong>A personal workspace layer over T3 Code for running coding agents in parallel.</strong><br />
+  <a href="./README.ru.md">Русский</a> ·
+  <a href="#what-i-built">What I built</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#attribution-and-license">Attribution</a>
 </p>
 
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
+> [!NOTE]
+> T3 Sovereign is an independent, unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code). It is not affiliated with or endorsed by T3 Tools, Inc.
 
-T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
+## What this is
 
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+T3 Code is a local control plane for coding agents: it runs Claude Code, Codex, OpenCode, and other CLIs on your machine and gives them one interface.
 
-## What you get
+I forked it because I wanted a smaller, more opinionated workflow on top of that engine:
 
-- **Your subscriptions.** T3 Code does not resell tokens. It drives the agents you are already signed in to.
-- **Every agent in one place.** Change models in the middle of a thread. Let Claude hand a task to Codex.
-- **Desktop, web, and phone.** One server, and every client shows the same threads. There are apps for iOS and Android.
-- **Remote ready.** Run agents on any machine. Connect over your local network, Tailscale, or [T3 Connect](./docs/user/remote-access.md).
-- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request with one button.
-- **Fast.** Performance is a feature here. We measure it, and we treat a dropped frame as a bug.
-- **Open.** Source code is MIT licensed. If you don't like something, fork it under your own branding (see [Trademarks and forks](#trademarks-and-forks)).
+- start a session from a project or a scratch workspace without hunting through menus;
+- define **execution profiles** once, then reuse them across new threads, delegation, and MCP;
+- launch a named **team** of agents in parallel, each in its own Git worktree;
+- keep durable **project memory** in the repository so the next agent starts with context instead of starting cold.
 
-## Install
+T3 Sovereign is where I build and use that layer. It is a working desktop app I use on my own repositories.
 
-### Desktop app
+## What I built
 
-[Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
+### Agent workspace
 
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask t3-code`                                        |
-| Windows        | `winget install T3Tools.T3Code` or `scoop install extras/t3code`     |
-| Arch Linux     | `yay -S t3code-bin`                                                  |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
+A focused home screen for starting sessions and seeing recent work, plus an Agents page with active sessions, context usage, subagents, and team launches.
 
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+Code: [`apps/web/src/nexus/`](./apps/web/src/nexus), [`apps/web/src/components/agents/`](./apps/web/src/components/agents)
 
-### Command line
+### Execution profiles
 
-This installs the `t3` command. Run `t3` to start the server and open the web app.
+Reusable role presets that bundle model and reasoning preference, permission mode, interaction mode, and instructions. The server resolves each profile against the live provider and model catalog before a thread or delegation starts.
 
-```bash
-curl -fsSL https://t3.codes/install.sh | sh
+Code: [`packages/contracts/src/executionProfiles.ts`](./packages/contracts/src/executionProfiles.ts), [`packages/shared/src/executionProfiles.ts`](./packages/shared/src/executionProfiles.ts), [`apps/server/src/executionProfiles/`](./apps/server/src/executionProfiles), [`apps/web/src/components/settings/ExecutionProfilesSettings.tsx`](./apps/web/src/components/settings/ExecutionProfilesSettings.tsx)
+
+### Team presets
+
+Named rosters of profiles. Launching a team starts one thread per member in an isolated worktree based on the selected session's branch. If only part of a team starts, the card keeps that progress and retries only the remaining members.
+
+Code: [`packages/contracts/src/teamPresets.ts`](./packages/contracts/src/teamPresets.ts), [`apps/web/src/components/agents/TeamPresetLaunchCard.tsx`](./apps/web/src/components/agents/TeamPresetLaunchCard.tsx), [`apps/web/src/components/agents/useTeamPresetLaunch.ts`](./apps/web/src/components/agents/useTeamPresetLaunch.ts)
+
+### Project memory
+
+A compact, marked block in the repository's `AGENTS.md` gives every agent the same durable context. You can initialize, inspect, and refresh it from the app, and everything outside the markers stays untouched.
+
+Code: [`AGENTS.md`](./AGENTS.md), [`apps/server/src/intelligence/`](./apps/server/src/intelligence), [`apps/web/src/components/intelligence/`](./apps/web/src/components/intelligence), [`packages/contracts/src/intelligence.ts`](./packages/contracts/src/intelligence.ts)
+
+### Desktop shell
+
+The Electron app runs the same local server and web client. The fork includes Windows packaging fixes for larger payloads and side-by-side installs.
+
+Code: [`apps/desktop/`](./apps/desktop), [`scripts/build-desktop-artifact.ts`](./scripts/build-desktop-artifact.ts)
+
+The branch also holds a few earlier exploration screens: a live execution graph, telemetry, read-only Git worktree coordination, and a benchmark lab. They help while I iterate, and the workflow above is the part I use every day.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    Web["Web UI<br/>apps/web"]
+    Desktop["Desktop shell<br/>apps/desktop"]
+  end
+
+  subgraph Server["Local server · apps/server"]
+    RPC["WebSocket RPC<br/>Effect services"]
+    Orchestrator["Orchestration v2"]
+    Memory["Project memory<br/>AGENTS.md"]
+  end
+
+  DB[("SQLite")]
+  Agents["Agent CLIs<br/>Claude Code · Codex · OpenCode · …"]
+  Repo["Your repository<br/>working tree + Git worktrees"]
+
+  Web --> RPC
+  Desktop --> RPC
+  RPC --> Orchestrator
+  Orchestrator --> DB
+  Orchestrator --> Agents
+  Agents --> Repo
+  Orchestrator --> Repo
+  RPC --> Memory
+  Memory --> Repo
 ```
 
-On Windows, in PowerShell:
+Three ideas keep the codebase manageable:
 
-```powershell
-irm https://t3.codes/install.ps1 | iex
+- **Contracts first.** Wire shapes live in `packages/contracts` as Effect schemas, so the server, web, desktop, and tests all share the same definitions.
+- **Effect services on the server.** Orchestration, providers, Git, and persistence are composed as Effect services instead of being buried in route handlers.
+- **Keep the fork close to upstream.** Most of `apps/server`, the provider adapters, and the mobile clients are still T3 Code. My changes concentrate in the web workspace, the execution-profile and team-preset contracts, project memory, and desktop packaging. That keeps rebasing against a fast-moving upstream realistic.
+
+```text
+apps/web        React workspace UI
+apps/desktop    Electron shell around the local server and web app
+apps/server     WebSocket RPC, orchestration, providers, persistence
+packages/       Contracts, shared logic, client runtime, provider adapters
+docs/           User guides and engineering notes
 ```
 
-To try it once without an install, run `npx t3@latest`.
+## Getting started
 
-### Phone
+Requirements: [Vite+](https://viteplus.dev/guide/) (`vp`, which provides the pinned Node version) and at least one authenticated agent CLI on the machine, such as `claude auth login` or `codex login`.
 
-Get the app from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+```sh
+vp i
+vp run dev          # server + web UI
+vp run dev:desktop  # Electron desktop app
+```
 
-### Sign in to an agent
+Dev state defaults to `~/.t3/dev`; pass `--home-dir <path>` to keep experiments isolated. Use `vp run dev --share` to expose the web UI over Tailscale.
 
-T3 Code needs one agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
+Local desktop artifacts:
 
-[Provider setup](./docs/user/install.md#providers) has the steps for each agent. [Install T3 Code](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
+```sh
+vp run dist:desktop:win    # Windows installer
+vp run dist:desktop:dmg    # macOS (run on macOS)
+vp run dist:desktop:linux  # AppImage (run on Linux)
+```
 
-## "Wait, what are you selling me?"
+See [Development](./docs/operations/00_development.md) for prerequisites, WSL, packaging, and troubleshooting.
 
-Nothing. We built T3 Code because we wanted the best possible development experience with agents. We were inspired by existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass, but none met our bar.
+## Checks
 
-We wanted something performant, remote-ready, and truly open. If we ever go the wrong direction, we want you to have everything you need to fork the source code and build the tool that you want, under your own name and branding.
+```sh
+vp run check:changed HEAD              # fast checks for the current diff
+vp run check                           # format, lint, type check, Astro check
+vp run i18n:check                      # UI catalogs match source
+vp test run packages/shared/src/executionProfiles.test.ts packages/shared/src/teamPresets.test.ts
+```
 
-## Documentation
+The repo uses Effect-aware linting (`effect-tsgo` via `vp run check`), the React Compiler, and eleven localized web catalogs. Mobile clients come from upstream T3 Code and are not customized in this fork.
 
-- [Install and first run](./docs/user/install.md)
-- [Remote access from a phone or another machine](./docs/user/remote-access.md)
-- [Permission modes](./docs/user/permission-modes.md)
-- [Source control](./docs/user/source-control.md)
-- [Connect outside agents over MCP](./docs/user/outside-agents.md)
-- [FAQ](./docs/user/faq.md)
+## Scope and known limits
 
-[All docs](./docs/README.md) has the full list.
+- This is a personal fork, not a hosted product. You bring the agent subscriptions or API keys you already use.
+- Web and desktop are the focus. Mobile remains the upstream T3 Code app.
+- Team launches create independent worktrees; they do not automatically split a task, merge branches, or resolve conflicts. Use an orchestrator profile or explicit follow-up steps when integration is needed.
+- Upstream T3 Code moves quickly. I sync selected changes instead of mirroring every commit.
 
-## Contributing
+## Attribution and license
 
-We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
+T3 Sovereign is built on [T3 Code](https://github.com/pingdotgg/t3code), which is licensed under the MIT License. The T3 Code server, provider adapters, mobile clients, and documentation remain the work of the T3 Code authors and contributors.
 
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
-- Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
-- Get help in [Discord](https://discord.gg/jn4EGJjrvv).
+This repository is **unofficial and not affiliated with T3 Tools, Inc.** The T3 Code name, wordmark, logo, and application icons belong to T3 Tools, Inc. and are not covered by the MIT license; see [TRADEMARK.md](./TRADEMARK.md).
 
-## License
-
-The source code in this repository is licensed under the [MIT License](./LICENSE).
-
-## Trademarks and forks
-
-The MIT license applies **only to the source code**. It does not grant any rights to T3 Tools, Inc.'s trademarks, branding, or trade dress, including the **T3 Code** name, wordmark, logos, and application icons.
-
-If you fork, redistribute, or build on T3 Code's source code:
-
-- **Use your own branding.** Replace the T3 Code name, wordmark, logos, and application icons in any public fork, redistributed build, website, package, or app store listing.
-- **Be explicitly clear that your project is unofficial.** Do not use the T3 Code name, wordmark, logo, or branding in your own projects without making it unmistakably clear that your project is unofficial and not affiliated with or endorsed by T3 Tools, Inc.
-
-Using our name, wordmark, logo, or branding in a way that suggests official status or affiliation is trademark infringement and unlawful. **Any project indicating or implying that it is an official version of T3 Code when it is not will be pursued to the full extent of the law.**
-
-See [TRADEMARK.md](./TRADEMARK.md) for the full trademark and branding policy.
+My changes in this fork are released under the same [MIT License](./LICENSE).

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="T3 Sovereign — a personal workspace layer over T3 Code">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080d1a"/>
+      <stop offset="0.55" stop-color="#0d1324"/>
+      <stop offset="1" stop-color="#101827"/>
+    </linearGradient>
+    <radialGradient id="glow-violet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(200 20) rotate(35) scale(520 360)">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-cyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1180 300) rotate(-135) scale(430 300)">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94a3b8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#glow-violet)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#glow-cyan)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#grid)"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="17.5" fill="none" stroke="#94a3b8" stroke-opacity="0.18"/>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="86" fill="#94a3b8" font-size="14" font-weight="600" letter-spacing="3.2">PERSONAL FORK OF T3 CODE</text>
+    <text x="64" y="158" fill="#f8fafc" font-size="64" font-weight="700" letter-spacing="-2">T3 Sovereign</text>
+    <text x="64" y="202" fill="#cbd5e1" font-size="22">Run coding agents in parallel. Keep their context.</text>
+
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">
+      <rect x="64" y="236" width="156" height="34" rx="17" fill="#818cf8" fill-opacity="0.12" stroke="#818cf8" stroke-opacity="0.45"/>
+      <text x="142" y="258" text-anchor="middle" fill="#c7d2fe">execution profiles</text>
+
+      <rect x="234" y="236" width="132" height="34" rx="17" fill="#818cf8" fill-opacity="0.12" stroke="#818cf8" stroke-opacity="0.45"/>
+      <text x="300" y="258" text-anchor="middle" fill="#c7d2fe">team presets</text>
+
+      <rect x="380" y="236" width="146" height="34" rx="17" fill="#22d3ee" fill-opacity="0.09" stroke="#22d3ee" stroke-opacity="0.38"/>
+      <text x="453" y="258" text-anchor="middle" fill="#a5f3fc">project memory</text>
+
+      <rect x="540" y="236" width="112" height="34" rx="17" fill="#94a3b8" fill-opacity="0.08" stroke="#94a3b8" stroke-opacity="0.3"/>
+      <text x="596" y="258" text-anchor="middle" fill="#cbd5e1">desktop</text>
+    </g>
+
+    <g>
+      <text x="812" y="58" fill="#94a3b8" font-size="12" font-weight="600" letter-spacing="2.4">ONE WORKSPACE</text>
+
+      <rect x="806" y="96" width="164" height="84" rx="16" fill="#111a2e" stroke="#475569" stroke-opacity="0.7"/>
+      <text x="888" y="133" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="600">Workspace</text>
+      <text x="888" y="157" text-anchor="middle" fill="#94a3b8" font-size="13">T3 Code core</text>
+
+      <path d="M 970 118 C 1020 118, 1016 74, 1072 74" fill="none" stroke="#64748b" stroke-width="2"/>
+      <path d="M 970 138 C 1020 138, 1016 138, 1072 138" fill="none" stroke="#64748b" stroke-width="2"/>
+      <path d="M 970 158 C 1020 158, 1016 202, 1072 202" fill="none" stroke="#64748b" stroke-width="2"/>
+      <circle cx="970" cy="118" r="4" fill="#818cf8"/>
+      <circle cx="970" cy="138" r="4" fill="#818cf8"/>
+      <circle cx="970" cy="158" r="4" fill="#818cf8"/>
+
+      <g>
+        <rect x="1072" y="52" width="150" height="44" rx="12" fill="#111a2e" stroke="#818cf8" stroke-opacity="0.45"/>
+        <circle cx="1094" cy="74" r="4" fill="#818cf8"/>
+        <text x="1110" y="79" fill="#e2e8f0" font-size="14" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Claude Code</text>
+
+        <rect x="1072" y="116" width="150" height="44" rx="12" fill="#111a2e" stroke="#22d3ee" stroke-opacity="0.4"/>
+        <circle cx="1094" cy="138" r="4" fill="#22d3ee"/>
+        <text x="1110" y="143" fill="#e2e8f0" font-size="14" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Codex</text>
+
+        <rect x="1072" y="180" width="150" height="44" rx="12" fill="#111a2e" stroke="#94a3b8" stroke-opacity="0.4"/>
+        <circle cx="1094" cy="202" r="4" fill="#94a3b8"/>
+        <text x="1110" y="207" fill="#e2e8f0" font-size="14" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">OpenCode</text>
+      </g>
+
+      <path d="M 888 180 L 888 224" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 5"/>
+      <rect x="806" y="224" width="164" height="40" rx="12" fill="#0b1220" stroke="#94a3b8" stroke-opacity="0.35"/>
+      <circle cx="828" cy="244" r="4" fill="#22d3ee"/>
+      <text x="842" y="249" fill="#cbd5e1" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">AGENTS.md</text>
+    </g>
+  </g>
+</svg>
